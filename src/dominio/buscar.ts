@@ -26,7 +26,9 @@ for (const c of COLORES) if (!NOMBRES_COLOR.has(c.iec.toLowerCase())) NOMBRES_CO
 NOMBRES_COLOR.set('cafe', 'BN').set('lila', 'VT').set('morado', 'VT').set('celeste', 'BU').set('rosado', 'PK');
 const color = (p: string): ColorIec | undefined => NOMBRES_COLOR.get(FEMENINOS[p] ?? p);
 
-function puntosPieza(p: Pieza, buscadas: string[], conErrores: boolean): number {
+/** Cuánto se parece una pieza a lo que se busca. 0 si alguna palabra no aparece en ningún lado. */
+export function puntosPieza(p: Pieza, buscadas: string[], conErrores: boolean): number {
+  if (!buscadas.length) return 0;
   const codigo = sinAcentos(p.codigo).replace(/[^a-z0-9]/g, '');
   const grupos: [string[], number][] = [
     [palabras(p.nombre), 50], [palabras((p.otros_nombres ?? []).join(' ')), 45],
