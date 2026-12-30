@@ -14,7 +14,7 @@ import { avisoFijo } from '../dominio/falta';
 import { carroPedido, conPropias, idDePedido, laminasPropias, type LaminaPropia } from '../dominio/laminaPropia';
 import { vigentes } from '../dominio/registro';
 import { armarTextos } from '../dominio/armarTextos';
-import { cuenta, fechaLocal } from '../dominio/textos';
+import { cuenta, fechaLocal, nombreCompleto } from '../dominio/textos';
 import type { Evento, Idioma } from '../dominio/tipos';
 import { ensambladoPorVin } from '../dominio/vin';
 import { crearPlataforma, type Plataforma } from '../plataforma';
@@ -205,7 +205,7 @@ export async function ponerCarro(c: CarroTaller): Promise<void> {
 
 export async function quitarAuto(id: string): Promise<void> {
   const fila = leer().filas.find((f) => f.id === id);
-  if (!fila || !(await preguntar({ titulo: `¿Quitar ${fila.contenido.manifest.titulo}?`, texto: 'Las notas se conservan. Para verlo otra vez hay que abrir de nuevo su archivo.', si: 'Quitar', no: 'Dejarlo', peligro: true }))) return;
+  if (!fila || !(await preguntar({ titulo: `¿Quitar ${nombreCompleto(fila.contenido.auto)}?`, texto: 'Las notas se conservan. Para verlo otra vez hay que abrir de nuevo su archivo.', si: 'Quitar', no: 'Dejarlo', peligro: true }))) return;
   await quitarPaquete(base, id);
   await releerPaquetes();
   refrescarAuto(id);
@@ -312,7 +312,7 @@ async function instalar(p: PaqueteAbierto): Promise<void> {
   refrescarAuto(id);
   if (!igual) await abrirAuto(id);
   if (r.sinPieza) await preguntar({ titulo: `${cuenta(r.sinPieza, 'nota quedó', 'notas quedaron')} sin su pieza`, texto: 'Este paquete ya no trae algo que tenías anotado. No se perdió nada: está en Notas, en «Notas sin pieza».', si: 'Entendido' });
-  else avisar(r.anterior ? `Actualizado a la versión ${version}. ${novedades?.[0] ?? ''}`.trim() : `Listo, ya está ${p.contenido.manifest.titulo}.`);
+  else avisar(r.anterior ? `Actualizado a la versión ${version}. ${novedades?.[0] ?? ''}`.trim() : `Listo, ya está ${nombreCompleto(p.contenido.auto)}.`);
 }
 
 export async function cargarEjemplos(): Promise<void> {

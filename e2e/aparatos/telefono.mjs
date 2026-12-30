@@ -198,16 +198,20 @@ await paso('«Abrir con» y «Compartir», desde otra app', async () => {
   sh('content call --uri content://media --method scan_volume --arg external_primary');
   const id = await hasta('Android conoce el archivo', () => /_id=(\d+)/.exec(sh(`content query --uri content://media/external/file --projection _id --where "_display_name='manual-de-prueba.pdf'"`))?.[1], 40 * LENTO);
   const archivo = `content://media/external/file/${id}`, dar = ['-t', 'application/pdf', '--grant-read-uri-permission'];
+  const llego = async () => {
+    await titulo().waitFor();
+    exigir((await page.locator('.capa').innerText()).includes('manual de prueba, 3 hojas'), 'No trajo el nombre del archivo');
+    await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await titulo().waitFor({ state: 'detached' });
+  };
+  // Con la app cerrada, y después con la app ya abierta.
   await cerrar();
   await abrir(['-a', 'android.intent.action.VIEW', '-d', archivo, ...dar]);
   await titulo().waitFor(); foto('10-abrir-con');
-  exigir((await page.locator('.capa').innerText()).includes('manual de prueba, 3 hojas'), 'No trajo el nombre del archivo');
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
-  await titulo().waitFor({ state: 'detached' });
+  await llego();
   sh('am', 'start', '-n', ACTIVIDAD, '-a', 'android.intent.action.SEND', '--eu', 'android.intent.extra.STREAM', archivo, ...dar);
-  await titulo().waitFor();
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
-}, conFoto);
+  await llego();
+}, { alFallar: async () => { await conFoto.alFallar(); await cerrar(); await abrir(); } });
 
 if (apkNuevo) await paso('La versión siguiente se instala encima, y las notas y los diagramas siguen', async () => {
   const antes = await versionQueDice(page), habia = (await notas()).length;

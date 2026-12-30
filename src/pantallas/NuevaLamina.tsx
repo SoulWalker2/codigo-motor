@@ -4,6 +4,7 @@ import { abrirFoto, enderezar, type Foto } from '../datos/papel';
 import type { Pdf } from '../datos/pdf';
 import { esPedido, idDePedido } from '../dominio/laminaPropia';
 import { enteras, girar, sirven, type Cuatro } from '../dominio/papel';
+import { nombreCompleto } from '../dominio/textos';
 import { idiomaDe } from '../dominio/textosLamina';
 import type { Coord, Idioma } from '../dominio/tipos';
 import { useAuto, useVigentes } from '../estado/selectores';
@@ -144,7 +145,7 @@ function Esquinas({ foto, valor, listo }: { foto: Foto; valor: Cuatro; listo: (e
 
 function Datos({ abierto: a, carro: deCapa, volver, alGuardar }: { abierto: Abierto; carro: string | undefined; volver: () => void; alGuardar: () => void }) {
   const auto = useAuto(), filas = useTienda((s) => s.filas), notas = useVigentes(), esPdf = 'pdf' in a;
-  const carros = useMemo(() => [...filas.map((f) => ({ id: f.id, nombre: f.contenido.manifest.titulo })), ...notas.filter((e) => e.tipo === 'pedido_auto' && !filas.some((f) => f.id === idDePedido(e))).map((e) => ({ id: idDePedido(e), nombre: e.carro?.descripcion || 'Carro sin nombre' }))], [filas, notas]);
+  const carros = useMemo(() => [...filas.map((f) => ({ id: f.id, nombre: nombreCompleto(f.contenido.auto) })), ...notas.filter((e) => e.tipo === 'pedido_auto' && !filas.some((f) => f.id === idDePedido(e))).map((e) => ({ id: idDePedido(e), nombre: e.carro?.descripcion || 'Carro sin nombre' }))], [filas, notas]);
   const [carro, setCarro] = useState(deCapa ?? auto?.fila.id ?? OTRO), [otro, setOtro] = useState(''), [nombre, setNombre] = useState(() => (esPdf ? a.pdf.titulo : '') || (/^(img|image|foto|photo|screenshot|captura|pxl|whatsapp|scan)?[\s\d_.-]*(at [\d.\s]*)?(am|pm)?$/i.test(sinPunto(a.nombre)) ? '' : sinPunto(a.nombre)));
   const [idioma, setIdioma] = useState<Idioma | 'nose' | null>(null), [error, setError] = useState('');
   useEffect(() => {

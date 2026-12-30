@@ -1,6 +1,9 @@
 {
   "0.0.1": [
     "Primera versión para probar: circuito que se toca, fichas con cuánto debe medir, computadora por pines y notas que se exportan.",
+    "Abre tus propios diagramas: un PDF o la foto de un papel. Tocas una línea y la sigue, y si continúa en otra hoja te lleva.",
+    "La computadora se ve en 3D, y sus pines y su placa se tocan ahí mismo.",
+    "Un diagrama o un paquete que te mandan por WhatsApp se abre con «Compartir» o «Abrir con». En la PC, arrastrándolo.",
     "Trae dos autos de ejemplo: uno inventado para practicar y el piloto del Fox 1.6, que todavía no tiene nada confirmado."
   ]
 }

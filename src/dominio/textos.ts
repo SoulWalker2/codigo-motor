@@ -52,6 +52,9 @@ export function tamano(bytes: number): string {
 
 export const nombreAuto = (a: Pick<Auto, 'marca' | 'modelo'>): string => `${a.marca} ${a.modelo}`.trim();
 
+/** El nombre que alcanza para no confundir dos carros en una lista: «Volkswagen Fox 1.6 8V, 2004 a 2009». */
+export const nombreCompleto = (a: Auto): string => [nombreAuto(a), aniosAuto(a)].filter(Boolean).join(' ');
+
 /** «1.6 8V, 2004 a 2009». Vacío en un carro que todavía no tiene datos. */
 export const aniosAuto = (a: Pick<Auto, 'motor' | 'anio_desde' | 'anio_hasta'>): string =>
   [a.motor.nombre, a.anio_desde && (a.anio_desde === a.anio_hasta ? a.anio_desde : `${a.anio_desde} a ${a.anio_hasta}`)].filter(Boolean).join(', ');

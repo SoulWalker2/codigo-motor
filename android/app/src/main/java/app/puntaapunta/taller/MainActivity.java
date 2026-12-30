@@ -16,12 +16,13 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Si Android vuelve a armar la pantalla, o se la abre desde las recientes, el archivo ya se trajo la primera vez.
         boolean yaSeTrajo = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        setIntent(yaSeTrajo ? new Intent(Intent.ACTION_MAIN) : conArchivo(getIntent()));
+        if (yaSeTrajo) setIntent(new Intent(Intent.ACTION_MAIN));
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         achicarLetraEnorme();
     }
 
+    /** Capacitor pasa por aquí también la primera vez, al abrirse. */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(conArchivo(intent));
