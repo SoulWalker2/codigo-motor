@@ -4,10 +4,11 @@ import { abrevColor, cambianEntre, colorDe, nombreColor, traducir } from '../src
 import { buscarEtiqueta, distancia, parecenNumeros, proponerDesdeFoto, verNumero } from '../src/dominio/etiqueta';
 import { cableCercano, cajaDe, medioDeRuta, queToco, zonaCercana } from '../src/dominio/geometria';
 import { INFINITO, comparar, compararSiNo, esDeSiONo, escalasDe, leerNumero, puntasAlReves, rango, unidadDe, verMedida } from '../src/dominio/medir';
+import { enDuda, revisados } from '../src/dominio/revision';
 import { corregirVin, ensambladoPorVin, revisarVin } from '../src/dominio/vin';
 import { avisoFijo, huecos, paraArmarPerfil } from '../src/dominio/falta';
 import { enLista, enMinuscula, fechaCorta, fechaLocal, num, sinAcentos } from '../src/dominio/textos';
-import type { Contenido, Dato } from '../src/dominio/tipos';
+import type { Contenido, Dato, Evento } from '../src/dominio/tipos';
 import { ejemplo } from './ayudas';
 
 const demo = ejemplo('demo-inventado');
@@ -187,5 +188,21 @@ describe('textos', () => {
     expect([enLista(['a']), enLista(['a', 'b']), enLista(['a', 'b', 'c'], 'o')]).toEqual(['a', 'a y b', 'a, b o c']);
     expect([enMinuscula('Sensor de giro'), enMinuscula('ECU')]).toEqual(['sensor de giro', 'ECU']);
     expect(fechaLocal(new Date(2026, 11, 30, 9, 5, 7))).toMatch(/^2026-12-30T09:05:07\.000[+-]\d\d:\d\d$/);
+  });
+});
+
+describe('comparar con el diagrama', () => {
+  const cables = ejemplo('demo-inventado').circuitos[0]!.cables;
+  const nota = (tipo: Evento['tipo'], cable: string, version = '1.0.0') => ({ id: `${tipo}-${cable}-${version}`, tipo, texto: '', fecha: '2026-12-30T10:00:00.000-03:00', equipo: 'telefono', app: '0.0.1', sobre: { auto: 'demo-inventado', cable }, paquete: { id: 'demo-inventado', version } }) as Evento;
+
+  it('quedan en duda los que nadie confirmó, por el camino o por el color', () => {
+    expect(cables.filter((c) => enDuda(c, 'br')).map((c) => c.id)).toEqual(['c12', 'c13']);
+    expect(ejemplo('fox-16-2005').circuitos[0]!.cables.every((c) => enDuda(c, 'br'))).toBe(true);
+  });
+
+  it('lo que ya miró vale solo para esa versión del paquete, y manda lo último que dijo', () => {
+    const notas = [nota('confirmacion', 'c13'), nota('correccion', 'c13'), nota('confirmacion', 'c14', '0.9.0')];
+    expect([...revisados(notas, { id: 'demo-inventado', version: '1.0.0' })]).toEqual([['c13', 'mal']]);
+    expect(revisados(notas, { id: 'otro', version: '1.0.0' }).size).toBe(0);
   });
 });

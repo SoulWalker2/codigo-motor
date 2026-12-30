@@ -1,10 +1,11 @@
 // Los autos cargados, lo que le falta a cada uno y los que pidió.
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { huecos, paraArmarPerfil, resumenConfianza } from '../dominio/falta';
+import { enDuda, revisados } from '../dominio/revision';
 import { fechaCorta, enLista, tamano } from '../dominio/textos';
 import type { FilaPaquete } from '../datos/base';
 import { useVigentes } from '../estado/selectores';
-import { abrirAuto, cargarEjemplos, importar, nav, quitarAuto, useTienda, usarAnterior } from '../estado/tienda';
+import { abrirAuto, cargarEjemplos, importar, nav, quitarAuto, revisarAuto, useTienda, usarAnterior } from '../estado/tienda';
 import { Icono } from './comunes/Icono';
 import { plural } from './comunes/datos';
 import { Nota } from './NotasDe';
@@ -21,12 +22,15 @@ export function BotonAbrir({ lleno, texto = 'Abrir un archivo' }: { lleno?: bool
 function Tarjeta({ fila }: { fila: FilaPaquete }) {
   const { manifest: m, auto: a, ...resto } = fila.contenido, anterior = useTienda((s) => s.conAnterior[fila.id]), abierto = useTienda((s) => s.auto?.fila.id === fila.id);
   const falta = a.falta, mas = huecos({ manifest: m, auto: a, ...resto });
+  const notas = useVigentes(), lugar = useTienda((s) => s.ajustes.ensamblado[fila.id]) ?? a.ensamblado[0]?.id ?? null, vistos = useMemo(() => revisados(notas, fila), [notas, fila]);
+  const enDudaYSinVer = resto.circuitos.flatMap((c) => c.cables).filter((k) => !vistos.has(k.id) && enDuda(k, lugar)).length;
   return (
     <article className="tarjeta" data-auto={fila.id}>
       <h2>{a.marca} {a.modelo} {a.generacion}</h2>
       <p className="gris">{a.motor.nombre}{a.motor.familia ? ` ${a.motor.familia}` : ''}, {a.anio_desde === a.anio_hasta ? a.anio_desde : `${a.anio_desde} a ${a.anio_hasta}`}. Armado en {enLista(a.ensamblado.map((e) => e.pais), 'o')}</p>
       <p className={`confianza ${m.ficticio ? 'inventado' : ''}`}>{m.ficticio ? 'Auto inventado, para practicar. No midas con estos datos.' : resumenConfianza(fila.conteo)}</p>
       <button className="btn lleno ancho" onClick={() => void abrirAuto(fila.id)}>{abierto ? 'Seguir con este' : 'Abrir'}</button>
+      {enDudaYSinVer > 0 && <button className="btn ancho" onClick={() => void revisarAuto(fila.id)}>Comparar con el diagrama ({plural(enDudaYSinVer, 'cable', 'cables')})</button>}
       {(falta.length > 0 || mas.length > 0) && (
         <details><summary>Falta: {plural(falta.length || mas.length, 'cosa', 'cosas')}</summary>
           {falta.length > 0 && <ul className="lista">{falta.map((f) => <li key={f.que}>{f.que}. {f.como_conseguirlo && <span className="gris">{f.como_conseguirlo}</span>}</li>)}</ul>}

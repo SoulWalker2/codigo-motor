@@ -157,6 +157,12 @@ export async function abrirAuto(id: string, mas: Partial<Vista> = {}): Promise<v
   await ajustar({ autoAbierto: id });
 }
 
+/** Abre el auto directo en la comparación con el diagrama, en el primer circuito que tenga cables en duda. */
+export async function revisarAuto(id: string): Promise<void> {
+  await abrirAuto(id);
+  nav.ir({ circuito: null, capa: { tipo: 'revision' } });
+}
+
 /** Refresca el auto abierto cuando entra un paquete nuevo del mismo, sin sacar a la persona de donde está. */
 function refrescarAuto(id: string): void {
   if (leer().auto?.fila.id !== id) return;

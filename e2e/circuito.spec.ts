@@ -116,6 +116,19 @@ test('la lámina: tocar una zona abre su ficha, y se puede marcar una pieza nuev
   expect(eventos[0]).toMatchObject({ tipo: 'correccion', sobre: { lamina: 'lam-bomba', componente: 'b30' }, propuesta: { campo: 'zona', valor: { componente: 'b30' } } });
 });
 
+test('desde Carros se entra directo a comparar, y la cuenta baja con cada cable', async ({ page }) => {
+  await pestana(page, 'Carros');
+  const auto = page.locator('[data-auto="demo-inventado"]');
+  await auto.getByRole('button', { name: 'Comparar con el diagrama (2 cables)' }).click();
+  await page.locator('.capa').getByLabel('¿Cómo te llamas?').fill('Ñandú');
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  await page.getByRole('button', { name: 'Coincide' }).click();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(page.locator('.lienzo .mundo')).toBeVisible();
+  await pestana(page, 'Carros');
+  await expect(auto).toContainText('Comparar con el diagrama (1 cable)');
+});
+
 test('revisión: compara los cables dudosos uno por uno y guarda quién lo dijo', async ({ page }) => {
   await tocarCable(page, 'c13');
   await page.getByRole('button', { name: 'Compararlo con la lámina' }).click();

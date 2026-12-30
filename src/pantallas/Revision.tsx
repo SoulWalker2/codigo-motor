@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { abrevColor, colorDe, nombreColor } from '../dominio/colores';
 import { cajaDe } from '../dominio/geometria';
+import { enDuda, revisados } from '../dominio/revision';
 import { num, verPin } from '../dominio/textos';
-import type { Circuito, Evento } from '../dominio/tipos';
+import type { Circuito } from '../dominio/tipos';
 import { encender, useAuto, useVigentes } from '../estado/selectores';
 import { anotar, contarError, nav, ponerNombre, useEnsamblado, useTienda, useVista } from '../estado/tienda';
 import type { AutoAbierto, Capa as DatosCapa } from '../estado/tipos';
@@ -15,26 +16,15 @@ import { Capa } from './comunes/Capa';
 import { Chip, Estado, Partes, plural } from './comunes/datos';
 import { useImagen } from './comunes/Imagen';
 
-/** Qué cables ya revisó él en esta versión del paquete, y qué dijo. */
-function revisados(notas: Evento[], auto: AutoAbierto): Map<string, 'bien' | 'mal'> {
-  const m = new Map<string, 'bien' | 'mal'>();
-  for (const e of notas) {
-    if (!e.sobre?.cable || e.paquete?.id !== auto.fila.id || e.paquete.version !== auto.fila.version) continue;
-    if (e.tipo === 'confirmacion') m.set(e.sobre.cable, 'bien');
-    if (e.tipo === 'correccion') m.set(e.sobre.cable, 'mal');
-  }
-  return m;
-}
-
 export function Revision({ capa }: { capa: Extract<DatosCapa, { tipo: 'revision' }> }) {
   const auto = useAuto()!, vista = useVista(), notas = useVigentes(), lugar = useEnsamblado(), nombre = useTienda((s) => s.ajustes.nombre);
-  const circuito: Circuito | undefined = (capa.cable ? auto.cables.get(capa.cable)?.circuito : undefined) ?? auto.datos.circuitos.find((c) => c.id === vista.circuito) ?? auto.datos.circuitos[0];
-  const marcas = useMemo(() => revisados(notas, auto), [notas, auto]);
+  const marcas = useMemo(() => revisados(notas, auto.fila), [notas, auto]);
   const [cuales, setCuales] = useState<'dudosos' | 'todos'>('dudosos'), [quien, setQuien] = useState('');
+  const faltan = (c: Circuito) => c.cables.filter((k) => !marcas.has(k.id) && (cuales === 'todos' || enDuda(k, lugar))), { circuitos } = auto.datos;
+  const circuito: Circuito | undefined = (capa.cable ? auto.cables.get(capa.cable)?.circuito : undefined) ?? circuitos.find((c) => c.id === vista.circuito) ?? circuitos.find((c) => faltan(c).length) ?? circuitos[0];
   // Cuál se mira y cuáles se saltaron viajan en la pantalla: así siguen ahí al volver de «Está mal».
   const saltados = useMemo(() => capa.saltados ?? [], [capa.saltados]);
-  const pendientes = useMemo(() => (circuito?.cables ?? []).filter((c) => !marcas.has(c.id) && !saltados.includes(c.id)
-    && (cuales === 'todos' || [c.conexion, colorDe(c, lugar)].some((d) => d.estado !== 'medido' && d.estado !== 'con_fuente'))), [circuito, marcas, saltados, cuales, lugar]);
+  const pendientes = circuito ? faltan(circuito).filter((c) => !saltados.includes(c.id)) : [], otro = circuitos.find((c) => c !== circuito && faltan(c).length);
   const cable = circuito?.cables.find((c) => c.id === capa.cable) ?? pendientes[0];
   const lamina = auto.datos.laminas.find((l) => l.zonas.some((z) => z.circuito === circuito?.id)) ?? auto.datos.laminas[0];
   if (!circuito) return <Capa titulo="Revisar"><p>Este carro todavía no tiene circuitos.</p></Capa>;
@@ -59,7 +49,8 @@ export function Revision({ capa }: { capa: Extract<DatosCapa, { tipo: 'revision'
         <div className="botonera">
           {!!saltados.length && <button className="btn" onClick={() => seguir([])}>Volver a los que salté ({saltados.length})</button>}
           {cuales === 'dudosos' && <button className="btn" onClick={() => setCuales('todos')}>Revisar también los confirmados</button>}
-          <button className="btn lleno" onClick={() => nav.ir({ capa: { tipo: 'exportar' } })}>Exportar</button>
+          {otro && <button className="btn lleno" onClick={() => nav.cambiar({ circuito: otro.id, capa: { tipo: 'revision' } })}>Seguir con {otro.titulo}</button>}
+          <button className={`btn ${otro ? '' : 'lleno'}`} onClick={() => nav.ir({ capa: { tipo: 'exportar' } })}>Exportar</button>
         </div>
       </Capa>
     );
