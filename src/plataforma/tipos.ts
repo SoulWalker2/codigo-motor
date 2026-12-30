@@ -1,6 +1,10 @@
 // Lo único que cambia entre el teléfono, la PC y la web. Ninguna pantalla pregunta en qué sistema está:
 // usa esto, y lo que aquí es null no se puede hacer en este aparato.
 
+import type { TextoPx } from '../dominio/textosLamina';
+
+export type TextoSuelto = Omit<TextoPx, 'n'>;
+
 export interface Archivo { nombre: string; datos: Uint8Array; titulo: string }
 
 export interface Escaneo {
@@ -31,4 +35,6 @@ export interface Plataforma {
   escanear: null | ((alLeer: (texto: string) => void, alFallar: (mensaje: string) => void) => Promise<Escaneo>);
   /** Lee el texto y los códigos de una foto de la etiqueta, sin internet. */
   leerEtiqueta: null | ((foto: Blob) => Promise<{ renglones: string[]; codigos: string[] }>);
+  /** Lee todo lo que dice una hoja y en qué lugar, en los píxeles de la imagen. */
+  leerTextos: null | ((hoja: Blob) => Promise<TextoSuelto[]>);
 }

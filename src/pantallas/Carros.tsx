@@ -1,16 +1,17 @@
 // Los autos cargados, lo que le falta a cada uno y los que pidió.
 import { useMemo, useRef } from 'react';
 import { huecos, paraArmarPerfil, resumenConfianza } from '../dominio/falta';
+import { idDePedido, laminasPropias } from '../dominio/laminaPropia';
 import { enDuda, revisados } from '../dominio/revision';
 import { fechaCorta, enLista, tamano } from '../dominio/textos';
 import type { FilaPaquete } from '../datos/base';
 import { useVigentes } from '../estado/selectores';
-import { abrirAuto, cargarEjemplos, importar, nav, quitarAuto, revisarAuto, useTienda, usarAnterior } from '../estado/tienda';
+import { abrirAuto, agregarDiagrama, cargarEjemplos, importar, nav, quitarAuto, revisarAuto, useTienda, usarAnterior } from '../estado/tienda';
 import { Icono } from './comunes/Icono';
 import { plural } from './comunes/datos';
 import { Nota } from './NotasDe';
 
-/** Abre un .vwpack o un .vwnotas. No filtra por extensión: Android no las conoce y las mostraría en gris. */
+/** Abre un .vwpack, un .vwnotas o un diagrama. No filtra por extensión: Android no las conoce y las mostraría en gris. */
 export function BotonAbrir({ lleno, texto = 'Abrir un archivo' }: { lleno?: boolean; texto?: string }) {
   const ref = useRef<HTMLInputElement>(null);
   return <>
@@ -50,7 +51,7 @@ function Tarjeta({ fila }: { fila: FilaPaquete }) {
 }
 
 export function Carros() {
-  const filas = useTienda((s) => s.filas), pedidos = useVigentes().filter((e) => e.tipo === 'pedido_auto').reverse();
+  const filas = useTienda((s) => s.filas), notas = useVigentes(), pedidos = notas.filter((e) => e.tipo === 'pedido_auto' && !filas.some((f) => f.id === idDePedido(e))).reverse();
   const nueva = useTienda((s) => s.versionNueva), plataforma = useTienda((s) => s.plataforma);
   return (
     <section className="vista"><div className="hoja">
@@ -66,15 +67,20 @@ export function Carros() {
           <BotonAbrir lleno /><button className="btn ancho" onClick={() => void cargarEjemplos()}>Cargar los de ejemplo</button></div>
       )}
       <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'pedido' } })}><Icono de="mas" />Llega un carro nuevo</button>
+      <button className="btn ancho" onClick={() => agregarDiagrama()}><Icono de="circuito" />Abrir un diagrama, en PDF o en foto</button>
       {!!filas.length && <BotonAbrir />}
       {!!pedidos.length && <><h2>Los que pediste</h2>
-        {pedidos.map((e) => (
-          <div key={e.id}><Nota e={e} />
-            <div className="tarjeta pegada"><p><b>Para armar su perfil hace falta:</b></p>
-              <ul className="tildes">{paraArmarPerfil(e).map((x) => <li key={x.que} className={x.listo ? 'listo' : ''}><Icono de={x.listo ? 'tilde' : 'menos'} grueso={2.6} />{x.que}</li>)}</ul>
+        {pedidos.map((e) => {
+          const id = idDePedido(e), diagramas = laminasPropias(notas, id).length;
+          return <div key={e.id}><Nota e={e} />
+            <div className="tarjeta pegada">
+              <div className="fila">{diagramas > 0 && <button className="btn lleno ancho" onClick={() => void abrirAuto(id)}>Abrir</button>}
+                <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'lamina-nueva', carro: id } })}><Icono de="mas" />{diagramas ? 'Otro diagrama' : 'Agregar su diagrama'}</button></div>
+              <p><b>Para armar su perfil hace falta:</b></p>
+              <ul className="tildes">{paraArmarPerfil(e, diagramas).map((x) => <li key={x.que} className={x.listo ? 'listo' : ''}><Icono de={x.listo ? 'tilde' : 'menos'} grueso={2.6} />{x.que}</li>)}</ul>
               <p className="gris con-aire">Exporta las notas y mándalas. El carro vuelve en un archivo.</p></div>
-          </div>
-        ))}</>}
+          </div>;
+        })}</>}
       <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'ajustes' } })}><Icono de="ajustes" />Ajustes y copia de seguridad</button>
     </div></section>
   );

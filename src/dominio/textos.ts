@@ -1,4 +1,5 @@
 // Cómo se escriben los números, las fechas y las palabras en pantalla.
+import type { Auto } from './tipos';
 
 /** Quita acentos y mayúsculas: «Rotação» y «rotacao» quedan iguales. */
 export function sinAcentos(texto: string): string {
@@ -48,3 +49,9 @@ export function tamano(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} kB`;
   return `${num(Math.round(bytes / 1024 / 1024 * 10) / 10)} MB`;
 }
+
+export const nombreAuto = (a: Pick<Auto, 'marca' | 'modelo'>): string => `${a.marca} ${a.modelo}`.trim();
+
+/** «1.6 8V, 2004 a 2009». Vacío en un carro que todavía no tiene datos. */
+export const aniosAuto = (a: Pick<Auto, 'motor' | 'anio_desde' | 'anio_hasta'>): string =>
+  [a.motor.nombre, a.anio_desde && (a.anio_desde === a.anio_hasta ? a.anio_desde : `${a.anio_desde} a ${a.anio_hasta}`)].filter(Boolean).join(', ');

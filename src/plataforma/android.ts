@@ -27,6 +27,13 @@ async function escribir(path: string, directory: Directory, datos: Uint8Array): 
   return uri;
 }
 
+/** Lo que lee imágenes en el teléfono las quiere como archivo: se deja uno por un momento y se borra. */
+async function conArchivo<T>(imagen: Blob, hacer: (uri: string) => Promise<T>): Promise<T> {
+  const path = `leer/${crypto.randomUUID()}.${imagen.type === 'image/png' ? 'png' : 'jpg'}`;
+  try { return await hacer(await escribir(path, Directory.Cache, new Uint8Array(await imagen.arrayBuffer()))); }
+  finally { await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {}); }
+}
+
 export function crearAndroid(): Plataforma {
   return {
     ...crearWeb(),
@@ -66,17 +73,25 @@ export function crearAndroid(): Plataforma {
       try { await BarcodeScanner.startScan(); } catch (e) { await detener(); throw e; }
       return { detener, linterna: () => BarcodeScanner.toggleTorch().catch(() => {}) };
     },
+    async leerTextos(hoja) {
+      return conArchivo(hoja, async (path) => {
+        const { blocks } = await TextRecognition.processImage({ path });
+        // Palabra por palabra: en un diagrama, lo que está en el mismo renglón casi nunca es una sola frase.
+        return blocks.flatMap((b) => b.lines.flatMap((l) => l.elements)).flatMap(({ text: t, boundingBox: c, cornerPoints: p }) => {
+          const v = Boolean(p?.[0] && p[1] && Math.abs(p[1].y - p[0].y) > Math.abs(p[1].x - p[0].x));
+          return c ? [{ t, x: c.left, y: c.top, ancho: c.right - c.left, alto: c.bottom - c.top, v }] : [];
+        });
+      });
+    },
     async leerEtiqueta(foto) {
-      const path = `etiqueta/${Date.now()}.jpg`;
-      const uri = await escribir(path, Directory.Cache, new Uint8Array(await foto.arrayBuffer()));
-      try {
+      return conArchivo(foto, async (uri) => {
         const [texto, codigos] = await Promise.allSettled([TextRecognition.processImage({ path: uri }), BarcodeScanner.readBarcodesFromImage({ path: uri })]);
         if (texto.status === 'rejected' && codigos.status === 'rejected') throw texto.reason;
         return {
           renglones: texto.status === 'fulfilled' ? texto.value.blocks.flatMap((b) => b.lines.map((l) => l.text)) : [],
           codigos: codigos.status === 'fulfilled' ? codigos.value.barcodes.map((b) => b.rawValue ?? b.displayValue).filter(Boolean) : [],
         };
-      } finally { await Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {}); }
+      });
     },
   };
 }

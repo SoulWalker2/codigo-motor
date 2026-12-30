@@ -1,10 +1,12 @@
 // El dibujo a pantalla completa: el circuito armado desde los datos, o la lámina original.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cajaDe, queToco, zonaCercana, RADIO_DEDO, type Caja } from '../dominio/geometria';
+import { leerDesignacion } from '../dominio/nomenclatura';
+import { textoEn, textosDe } from '../dominio/textosLamina';
 import type { Circuito as DatosCircuito, Coord, Lamina, Zona } from '../dominio/tipos';
 import { encender, useAuto, useVigentes, zonasPropias } from '../estado/selectores';
 import { leerLamina, lineaEn, useLinea, type LineaVista } from '../estado/lineas';
-import { avisar, nav, ponerEnsamblado, useEnsamblado, useVista } from '../estado/tienda';
+import { agregarDiagrama, avisar, nav, ponerEnsamblado, useEnsamblado, useVista } from '../estado/tienda';
 import { DibujoCircuito } from './DibujoCircuito';
 import { Lienzo, type CamaraGuardada, type MandoLienzo, type Margen } from './Lienzo';
 import { Partes } from './comunes/datos';
@@ -25,7 +27,7 @@ function lugarDeBotones(): Margen {
  * Al abrir la ficha, lo elegido queda a la vista: en el teléfono la ficha tapa la parte de abajo y el dibujo sube.
  * En la PC el dibujo se queda quieto, salvo que lo elegido haya quedado afuera. Al cerrarla, vuelve a donde estaba.
  */
-export function useSeguirElegido(mando: React.RefObject<MandoLienzo | null>, clave: string | null, caja: () => Caja | null) {
+export function useSeguirElegido(mando: React.RefObject<MandoLienzo | null>, clave: string | null, caja: () => (Caja & { escalaMinima?: number }) | null) {
   const antes = useRef<CamaraGuardada | null>(null), acostado = useAcostado();
   useEffect(() => {
     const m = mando.current;
@@ -37,11 +39,12 @@ export function useSeguirElegido(mando: React.RefObject<MandoLienzo | null>, cla
       const ficha = document.querySelector<HTMLElement>('.ficha'), marco = document.querySelector('.vista .lienzo')?.getBoundingClientRect();
       if (!c || !marco) return;
       const alCostado = fichaAlCostado(), guardada = m.camara();
-      if (alCostado && !acostado && m.seVe(c)) return;
-      antes.current ??= guardada;
+      if (alCostado && !acostado && !c.escalaMinima && m.seVe(c)) return;
+      // Si se buscó algo para leerlo de cerca, al cerrar la ficha se queda ahí.
+      antes.current = c.escalaMinima ? null : antes.current ?? guardada;
       // Con la ficha agrandada el dibujo no se ve: se acomoda para cuando la bajen a la mitad.
       const cont = ficha?.offsetParent, tope = !ficha || !cont ? 0 : Math.max(ficha.offsetTop, cont.clientHeight * (1 - MEDIA)) + cont.getBoundingClientRect().top;
-      m.mostrar(c, alCostado || !tope ? marco.height : Math.max(120, tope - marco.top));
+      m.mostrar(c, alCostado || !tope ? marco.height : Math.max(120, tope - marco.top), c.escalaMinima);
     });
     return () => cancelAnimationFrame(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -53,37 +56,42 @@ export function Circuito() {
   if (!auto) return <Vacia titulo="Elige un carro" texto="Abre uno desde Carros para ver su circuito." />;
   const { circuitos, laminas, auto: datos } = auto.datos;
   const circuito = circuitos.find((c) => c.id === vista.circuito) ?? circuitos[0], lamina = laminas.find((l) => l.id === vista.lamina) ?? laminas[0];
-  const enLamina = (vista.modo === 'lamina' && lamina) || !circuito;
-  if (!circuito && !lamina) return <Vacia titulo="Este carro todavía no tiene diagramas" texto="Cuando consigan uno, mándenlo para que lo carguen. Vuelve en un archivo que se abre desde Carros." />;
+  const enLamina = vista.modo === 'lamina' || !circuito;
+  if (!circuito && !lamina) return <Vacia titulo="Este carro todavía no tiene diagramas" texto="Agrega el tuyo, en PDF o en foto, y toca sus líneas enseguida. Para tener sus piezas y sus medidas, manda el archivo de las notas: el carro vuelve cargado." agregar />;
   return (
     <section className="vista lienzo-vista">
       <div className="sobre arriba">
         {datos.ensamblado.length > 1 && !enLamina && <Partes que="Dónde se armó" valor={lugar} opciones={datos.ensamblado.map((e) => [e.id, e.pais])} elegir={(id) => void ponerEnsamblado(id)} />}
-        {circuito && lamina && <Partes que="Qué ver" valor={enLamina ? 'lamina' : 'circuito'} opciones={[['circuito', 'Circuito'], ['lamina', 'Lámina']]} elegir={(modo) => nav.irAPestana('circuito', { modo })} />}
+        {circuito && <Partes que="Qué ver" valor={enLamina ? 'lamina' : 'circuito'} opciones={[['circuito', 'Circuito'], ['lamina', 'Lámina']]} elegir={(modo) => nav.irAPestana('circuito', { modo })} />}
         {(enLamina ? laminas : circuitos).length > 1 && (
           <select className="elegir" aria-label={enLamina ? 'Elegir lámina' : 'Elegir circuito'} value={(enLamina ? lamina : circuito)!.id} onChange={(e) => nav.irAPestana('circuito', enLamina ? { lamina: e.target.value } : { circuito: e.target.value })}>
             {(enLamina ? laminas : circuitos).map((x) => <option key={x.id} value={x.id}>{x.titulo}</option>)}
           </select>
         )}
+        {enLamina && lamina && <button className="redondo" onClick={() => agregarDiagrama()} aria-label="Agregar un diagrama"><Icono de="mas" grueso={2.2} /></button>}
       </div>
-      {enLamina ? <VerLamina key={lamina!.id} lamina={lamina!} mando={mando} /> : <VerCircuito key={circuito!.id} circuito={circuito!} mando={mando} />}
-      <div className="sobre abajo">
+      {!enLamina ? <VerCircuito key={circuito.id} circuito={circuito} mando={mando} /> : lamina ? <VerLamina key={lamina.id} lamina={lamina} mando={mando} />
+        : <div className="hoja sin-lamina"><SinLamina titulo="Todavía no hay ninguna lámina" texto="Es el diagrama original, tal como sale en el manual. Si tienes el de este carro, en PDF o en papel, agrégalo y toca sus líneas." agregar /></div>}
+      {(!enLamina || lamina) && <div className="sobre abajo">
         <div className="izquierda">
-          {!vista.elegido && <span className="pista">{enLamina ? 'Toca una línea o una pieza marcada' : 'Toca un cable o una pieza'}</span>}
-          {enLamina ? <button className="btn" onClick={() => nav.ir({ capa: { tipo: 'zona', lamina: lamina!.id } })}><Icono de="marcar" />Marcar pieza</button>
+          {!vista.elegido && <span className="pista">{!enLamina ? 'Toca un cable o una pieza' : lamina!.propia ? 'Toca una línea o un código' : 'Toca una línea o una pieza marcada'}</span>}
+          {enLamina ? auto.piezas.size > 0 && <button className="btn" onClick={() => nav.ir({ capa: { tipo: 'zona', lamina: lamina!.id } })}><Icono de="marcar" />Marcar pieza</button>
             : <button className="btn" onClick={() => nav.ir({ capa: { tipo: 'corte' } })}>Buscar un corte</button>}
         </div>
         <button className="redondo" onClick={() => mando.current?.acercar(1.35)} aria-label="Acercar"><Icono de="mas" grueso={2.6} /></button>
         <button className="redondo" onClick={() => mando.current?.acercar(0.74)} aria-label="Alejar"><Icono de="menos" grueso={2.6} /></button>
         <button className="redondo" onClick={() => mando.current?.encuadrar()} aria-label="Ver todo"><Icono de="todo" grueso={2.2} /></button>
-      </div>
+      </div>}
     </section>
   );
 }
 
-const Vacia = ({ titulo, texto }: { titulo: string; texto: string }) => (
-  <section className="vista"><div className="hoja"><div className="tarjeta"><h2>{titulo}</h2><p>{texto}</p><button className="btn lleno ancho" onClick={() => nav.irAPestana('carros')}>Ir a Carros</button></div></div></section>
+const SinLamina = ({ titulo, texto, agregar }: { titulo: string; texto: string; agregar?: boolean }) => (
+  <div className="tarjeta"><h2>{titulo}</h2><p>{texto}</p>
+    {agregar && <button className="btn lleno ancho" onClick={() => agregarDiagrama()}><Icono de="mas" />Agregar un diagrama</button>}
+    <button className={`btn ancho ${agregar ? '' : 'lleno'}`} onClick={() => nav.irAPestana('carros')}>Ir a Carros</button></div>
 );
+const Vacia = (p: Parameters<typeof SinLamina>[0]) => <section className="vista"><div className="hoja"><SinLamina {...p} /></div></section>;
 
 function VerCircuito({ circuito, mando }: { circuito: DatosCircuito; mando: React.RefObject<MandoLienzo | null> }) {
   const auto = useAuto()!, lugar = useEnsamblado(), { elegido } = useVista(), { dibujo } = circuito;
@@ -144,7 +152,9 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
   const linea = useLinea(url, lamina, zonas, punto), encendida = linea?.tramos.length ? linea : null;
   // Se lee por adelantado, cuando la pantalla ya está quieta: el primer toque contesta enseguida.
   useEffect(() => { if (!url) return; const t = setTimeout(() => void leerLamina(url, lamina).catch(() => {}), 700); return () => clearTimeout(t); }, [url, lamina]);
-  useSeguirElegido(mando, id ?? (punto && linea ? JSON.stringify(punto) : null), () => {
+  const textos = textosDe(lamina), dicho = elegido?.tipo === 'texto' && elegido.lamina === lamina.id ? textos[elegido.n] : undefined;
+  useSeguirElegido(mando, id ?? (dicho ? `texto ${dicho.n}` : punto && linea ? JSON.stringify(punto) : null), () => {
+    if (dicho) return { ...dicho, escalaMinima: 12 / Math.min(dicho.ancho, dicho.alto) };
     if (punto) return linea?.borde ?? (encendida && cajaDe(encendida.tramos.flatMap((t) => [t.de, t.a])));
     const z = zonas.find((x) => x.componente === id);
     return z ? { x: z.x * lamina.ancho, y: z.y * lamina.alto, ancho: z.w * lamina.ancho, alto: z.h * lamina.alto } : null;
@@ -159,10 +169,14 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
     const radio = RADIO_DEDO / escala, cerca = zonaCercana(zonas, x, y, lamina.ancho, lamina.alto, radio);
     // Adentro de una pieza marcada, es la pieza. Si no, la línea que pase cerca del dedo.
     if (zonaCercana(zonas, x, y, lamina.ancho, lamina.alto, 0.01) && abrirZona(cerca)) return;
+    const t = textoEn(textos, x, y), codigo = t && leerDesignacion(t.t);
+    // Un código («T80/12») se elige él. Lo demás que esté escrito al lado de un cable es del cable.
+    if (t && codigo) { nav.elegir({ tipo: 'texto', lamina: lamina.id, n: t.n }); return; }
     const tarda = setTimeout(() => setBuscando(true), 250);
     let v: LineaVista | null = null;
     try { if (url) v = await lineaEn(url, lamina, zonas, x, y, radio); } catch { /* si la imagen no se deja leer, quedan las piezas marcadas */ } finally { clearTimeout(tarda); setBuscando(false); }
     if (v && !(v.borde && abrirZona(cerca))) nav.elegir({ tipo: 'linea', lamina: lamina.id, x: Math.round(v.desde[0] * 10) / 10, y: Math.round(v.desde[1] * 10) / 10 });
+    else if (!v && t) nav.elegir({ tipo: 'texto', lamina: lamina.id, n: t.n });
     else if (!v && !abrirZona(cerca)) { if (elegido) nav.cerrarFicha(); else avisar('Aquí no hay ninguna línea. Acércate y toca justo encima.'); }
   };
   return <>
@@ -170,6 +184,7 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
       {url && <img className={`lamina ${encendida ? 'apagada' : ''}`} src={url} width={lamina.ancho} height={lamina.alto} alt="" draggable={false} decoding="async" />}
       {url && encendida && <LineaEncendida lamina={lamina} url={url} lineas={[encendida]} />}
       <ZonasLamina lamina={lamina} zonas={zonas} elegidas={id ? [id] : linea?.piezas ?? []} />
+      {dicho && <svg className="zonas" width={lamina.ancho} height={lamina.alto} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true">{textos.filter((t) => t.t === dicho.t).map((t) => { const m = Math.min(t.ancho, t.alto) * 0.35; return <rect key={t.n} className={`dicho ${t === dicho ? 'este' : ''}`} x={t.x - m} y={t.y - m} width={t.ancho + m * 2} height={t.alto + m * 2} rx={m} />; })}</svg>}
       {linea?.borde && <svg className="zonas" width={lamina.ancho} height={lamina.alto} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true"><rect className="zona nueva" x={linea.borde.x} y={linea.borde.y} width={linea.borde.ancho} height={linea.borde.alto} /></svg>}
     </Lienzo>
     {buscando && <p className="buscando" role="status">Siguiendo la línea…</p>}

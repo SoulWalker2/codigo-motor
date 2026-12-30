@@ -1,10 +1,11 @@
 // Que se lea y se pueda usar: contraste, tamaños, nombres para el lector de pantalla. Lo revisa axe, de Deque, pantalla por pantalla.
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { PAUSA, abrir, abrirAuto, pestana, tocarCable, tocarPieza } from './ayudas';
+import { PAUSA, abrir, abrirAuto, foto, pestana, tocarCable, tocarPieza } from './ayudas';
+import { X, pdfDePrueba } from './pdf-de-prueba';
 
 for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, ninguna pantalla tiene algo que no se lea o no se pueda usar`, async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(150_000);
   const problemas: string[] = [];
   const revisar = async (donde: string) => {
     await page.waitForTimeout(PAUSA);
@@ -36,6 +37,16 @@ for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, ninguna p
   await page.getByRole('button', { name: 'Por dentro' }).click(); await page.locator('.placa img').waitFor(); await revisar('placa');
   await page.getByRole('button', { name: 'Girar' }).click(); await revisar('girar');
   await pestana(page, 'Notas'); await revisar('notas');
+
+  await pestana(page, 'Carros'); await page.getByRole('button', { name: /Abrir un diagrama/ }).click(); await revisar('agregar un diagrama');
+  await page.locator('[data-prueba="elegir-diagrama"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: (await foto(page, 'papel')).buffer }); await page.locator('.esquinas img').waitFor(); await revisar('enderezar una foto'); await cerrar();
+  await page.getByRole('button', { name: /Abrir un diagrama/ }).click();
+  await page.locator('[data-prueba="elegir-diagrama"]').setInputFiles({ name: 'manual.pdf', mimeType: 'application/pdf', buffer: pdfDePrueba() }); await page.locator('.hojas img').nth(2).waitFor(); await page.getByRole('button', { name: 'Hoja 2' }).click(); await revisar('elegir hojas');
+  await page.getByRole('button', { name: 'Seguir con 1 hoja' }).click(); await revisar('nombre del diagrama');
+  await page.getByRole('button', { name: 'Guardar' }).click(); await expect(page.locator('.cab p')).toHaveText('manual'); await page.waitForTimeout(600); await revisar('diagrama propio');
+  const m = (await page.locator('.lienzo .mundo').boundingBox())!;
+  await page.touchscreen.tap(m.x + m.width * X(1) / 842, m.y + m.height * 200 / 595); await page.locator('.ficha').waitFor(); await revisar('ficha de línea con textos'); await cerrarFicha();
+  await buscar('sensor de giro'); await revisar('buscar en las láminas'); await page.locator('.hallazgo').filter({ hasText: 'manual' }).click(); await page.locator('.ficha').waitFor(); await revisar('ficha de texto');
   expect(problemas).toEqual([]);
 });
 

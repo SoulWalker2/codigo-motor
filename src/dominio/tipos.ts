@@ -1,5 +1,6 @@
 // La forma de los datos. Sigue datos/esquema/paquete-1.schema.json y notas-1.schema.json:
 // si cambia el esquema, cambia también aquí.
+import type { TextoLamina } from './textosLamina';
 
 export type EstadoDato = 'medido' | 'con_fuente' | 'sin_verificar' | 'contradictorio' | 'no_encontrado';
 export type Idioma = 'pt' | 'de' | 'en' | 'es';
@@ -121,6 +122,10 @@ export interface Zona {
 
 export interface Lamina {
   id: string; titulo: string; imagen: string; ancho: number; alto: number; cita: Cita; zonas: Zona[];
+  /** Solo en las que agregó él: lo que dice la hoja y en qué lugar, y en qué idioma están los colores. */
+  textos?: TextoLamina[];
+  idioma?: Idioma;
+  propia?: true;
 }
 
 export type SentidoPin =

@@ -2,7 +2,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { COLORES, colorDe, nombreColor } from '../dominio/colores';
 import { revisarVin, corregirVin } from '../dominio/vin';
-import { enMinuscula } from '../dominio/textos';
+import { enMinuscula, nombreAuto } from '../dominio/textos';
 import type { ColorIec, Evento, Sobre } from '../dominio/tipos';
 import { useBorrador } from '../estado/borrador';
 import { useAuto } from '../estado/selectores';
@@ -34,7 +34,7 @@ function useSobreQue(sobre: Sobre | undefined): string {
   if (sobre.cable) { const c = auto.cables.get(sobre.cable)?.cable; return c ? `Cable ${nombreColor(colorDe(c, lugar))}, de ${auto.piezas.get(c.de.componente)?.codigo} a ${auto.piezas.get(c.a.componente)?.codigo}` : ''; }
   const p = sobre.componente && auto.piezas.get(sobre.componente);
   const chip = sobre.pieza_placa && auto.datos.ecus.flatMap((e) => e.placa ?? []).flatMap((l) => l.piezas).find((x) => x.id === sobre.pieza_placa);
-  return chip ? `${chip.marcado ?? ''} ${enMinuscula(chip.que_es)}`.trim() : p ? `${p.codigo}, ${enMinuscula(p.nombre)}${sobre.pin ? `, pin ${sobre.pin}` : ''}` : `${auto.datos.auto.marca} ${auto.datos.auto.modelo}`;
+  return chip ? `${chip.marcado ?? ''} ${enMinuscula(chip.que_es)}`.trim() : p ? `${p.codigo}, ${enMinuscula(p.nombre)}${sobre.pin ? `, pin ${sobre.pin}` : ''}` : nombreAuto(auto.datos.auto);
 }
 
 interface Escrito {
@@ -167,7 +167,7 @@ export function FormCarro() {
   if (!auto) return null;
   const guardar = async (e: FormEvent) => { e.preventDefault(); await ponerCarro({ descripcion: f.descripcion.trim(), vin: f.vin.trim() ? corregirVin(f.vin) : '', sano: f.sano }); nav.cerrarCapa(); };
   return (
-    <Capa titulo="El carro que tienes ahora" bajada={`${auto.datos.auto.marca} ${auto.datos.auto.modelo}`}>
+    <Capa titulo="El carro que tienes ahora" bajada={nombreAuto(auto.datos.auto)}>
       <form className="formulario" onSubmit={(e) => void guardar(e)}>
         <Campo nombre="Cuál es" ayuda="Para distinguirlo de otros iguales."><input className="campo" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })} placeholder="Fox gris" /></Campo>
         <CampoVin valor={f.vin} poner={(vin) => setF({ ...f, vin })} ayuda="Con los tres primeros caracteres se sabe dónde se armó, y los colores se acomodan solos." />

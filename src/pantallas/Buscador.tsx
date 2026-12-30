@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { buscar, listaDePiezas, type Hallazgo } from '../dominio/buscar';
 import { buscarCodigos, leerCodigo } from '../dominio/codigos';
 import { colorDe, nombreColor } from '../dominio/colores';
-import { verPin } from '../dominio/textos';
+import { nombreAuto, verPin } from '../dominio/textos';
+import { buscarEnLaminas } from '../dominio/textosLamina';
 import type { Cable, Contenido } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
 import { abrirAuto, nav, useEnsamblado, useTienda } from '../estado/tienda';
 import type { Elegido, Vista } from '../estado/tipos';
 import { FilaCodigo, TarjetaCodigo } from './Codigo';
+import { irATexto, queEs } from './FichaTexto';
 import { Capa } from './comunes/Capa';
 import { Chip, Plegado, plural } from './comunes/datos';
 import { FilaPieza } from './comunes/FilaPieza';
@@ -51,22 +53,27 @@ export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
   // Si en este auto no hay nada, mira en los otros: a veces se busca con el auto equivocado abierto.
   const otros = useMemo(() => (texto.trim() && !aqui.length && !codigo ? filas.filter((f) => f.id !== auto?.fila.id).map((f) => ({ f, r: buscar(texto, f.contenido, null).slice(0, 5) })).filter((x) => x.r.length) : []), [texto, aqui, filas, auto, codigo]);
   const codigos = useMemo(() => (codigo ? [] : buscarCodigos(texto)), [texto, codigo]);
+  const enLaminas = useMemo(() => (auto && !codigo?.dato ? buscarEnLaminas(texto, auto.datos.laminas) : []), [texto, auto, codigo]);
   const abrir = (e: Elegido) => nav.irAPestana(e.tipo === 'pin' ? 'computadora' : 'circuito', e.tipo === 'pin' ? { elegido: e, ecu: e.ecu, ecuModo: 'pines' } : destino(auto!.datos, e));
   return (
-    <Capa titulo="Buscar" bajada={auto ? `En ${auto.datos.auto.marca} ${auto.datos.auto.modelo}` : 'En todos los carros'} clase="buscador">
+    <Capa titulo="Buscar" bajada={auto ? `En ${nombreAuto(auto.datos.auto)}` : 'En todos los carros'} clase="buscador">
       <input ref={ref} className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="G28, bulbo, verde, 53, P0321…" aria-label="Qué buscas" value={texto} onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && aqui[0]) document.querySelector<HTMLButtonElement>('.hallazgo')?.click(); }} />
       <div className="hallazgos">
         {codigo && <TarjetaCodigo leido={codigo} abrir={abrir} />}
         {!texto.trim() && auto && listaDePiezas(auto.datos.componentes).map((p) => <FilaPieza key={p.id} pieza={p} abrir={abrir} />)}
         {auto && aqui.slice(0, DE_ENTRADA).map((h) => <Resultado key={h.tipo === 'cable' ? `c${h.cable.id}` : h.tipo === 'pin' ? `n${h.pieza.id}.${h.pin.n}` : `p${h.pieza.id}`} h={h} datos={auto.datos} lugar={lugar} abrir={abrir} />)}
-        {otros.map(({ f, r }) => <div key={f.clave}><h3>En {f.contenido.auto.marca} {f.contenido.auto.modelo}</h3>{r.map((h, i) => <Resultado key={i} h={h} datos={f.contenido} lugar={null} abrir={(e) => void abrirAuto(f.id, e.tipo === 'pin' ? { pestana: 'computadora', elegido: e, ecu: e.ecu } : destino(f.contenido, e))} />)}</div>)}
+        {!!enLaminas.length && <div><h3>En las láminas</h3>{enLaminas.slice(0, DE_ENTRADA).map((h) => {
+          const que = queEs(h.t, auto!.datos.laminas)?.que, corto = h.t.length < 12;
+          return <button key={`${h.lamina.id} ${h.n}`} className="hallazgo" onClick={() => irATexto(h.lamina, h.n)}>{corto && <span className="cod">{h.t}</span>}<span>{(que || !corto) && <b>{que ?? h.t}</b>}<span className="gris bloque">{h.lamina.titulo}{h.veces > 1 && `, ${h.veces} veces`}</span></span></button>;
+        })}</div>}
+        {otros.map(({ f, r }) => <div key={f.clave}><h3>En {nombreAuto(f.contenido.auto)}</h3>{r.map((h, i) => <Resultado key={i} h={h} datos={f.contenido} lugar={null} abrir={(e) => void abrirAuto(f.id, e.tipo === 'pin' ? { pestana: 'computadora', elegido: e, ecu: e.ecu } : destino(f.contenido, e))} />)}</div>)}
         {!!codigos.length && (
           <Plegado key={aqui.length || otros.length ? 'con' : 'sin'} abierto={!aqui.length && !otros.length} titulo={plural(codigos.length, 'código del escáner', 'códigos del escáner')}>
             {codigos.map((c) => <FilaCodigo key={c.codigo} codigo={c} abrir={() => setTexto(c.codigo)} />)}
           </Plegado>
         )}
-        {texto.trim() && !aqui.length && !otros.length && !codigo && !codigos.length && (
+        {texto.trim() && !aqui.length && !otros.length && !codigo && !codigos.length && !enLaminas.length && (
           <div className="tarjeta"><p>No encontré «{texto.trim()}». Prueba con el código del diagrama, el nombre del taller, el color del cable o el número del pin.</p>
             <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'nota', clase: 'pedido_dato', sobre: {}, causa: texto.trim() } })}>Pedir este dato</button></div>
         )}

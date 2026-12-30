@@ -50,6 +50,33 @@ export function abrirNotas(archivo) {
   return eventos;
 }
 
+/**
+ * Abre el PDF de prueba, agrega sus dos hojas a un carro nuevo, toca un cable y lo sigue a la otra hoja.
+ * Pasa por todo lo que puede faltar en un aparato: el trabajador de pdf.js, las letras que el PDF no trae y el guardado de imágenes.
+ */
+export async function seguirEnUnPdf(page, pdf) {
+  const { X } = await import('../pdf-de-prueba.ts');
+  await pestana(page, 'Carros');
+  await page.getByRole('button', { name: /Abrir un diagrama/ }).click();
+  await page.locator('[data-prueba="elegir-diagrama"]').setInputFiles({ name: 'manual.pdf', mimeType: 'application/pdf', buffer: pdf });
+  for (const n of [2, 3]) await page.getByRole('button', { name: `Hoja ${n}` }).click();
+  await page.getByRole('button', { name: 'Seguir con 2 hojas' }).click();
+  await page.locator('select.campo').selectOption('otro');
+  await page.getByPlaceholder(/Gol G4/).fill('Gol de prueba');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await page.locator('.lienzo .lamina').first().waitFor({ timeout: 90_000 });
+  await page.locator('.ocupado').waitFor({ state: 'detached' });
+  await esperar(1500);
+  const m = await page.locator('.lienzo .mundo').boundingBox();
+  await page.mouse.click(m.x + m.width * X(4) / 842, m.y + m.height * 200 / 595);
+  const ficha = page.locator('.ficha');
+  await ficha.getByText('rojo con raya negra').waitFor();
+  const titulo = await ficha.locator('h2').innerText();
+  exigir(titulo.includes('J220'), `La primera hoja dice: ${titulo}`);
+  await ficha.getByRole('button', { name: /Sigue en la pista 19/ }).click();
+  await hasta('pasa a la otra hoja con el cable encendido', async () => (await ficha.locator('h2').innerText()).includes('J17'), 60);
+}
+
 export const pestana = (page, nombre) => page.locator('.nav').getByRole('button', { name: nombre, exact: true }).click();
 export async function versionQueDice(page) {
   await pestana(page, 'Carros');

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import ejemplos from 'virtual:ejemplos';
 import { abrirArchivo, type PaqueteAbierto } from '../datos/abrir';
 import { abrirBase, type Base, type FilaPaquete } from '../datos/base';
+import type { Hoja } from '../datos/papel';
 import {
   NOMBRE_RESPALDO, compararVersion, crearNota, exportarNotas, guardarNota, guardarPaquete, importarNotas,
   nombreExportado, quitarPaquete, volverAnterior, type NotaNueva,
@@ -10,8 +11,11 @@ import {
 import { hayVersionNueva, type VersionNueva } from '../datos/version';
 import { ErrorArchivo } from '../datos/zip';
 import { avisoFijo } from '../dominio/falta';
+import { carroPedido, conPropias, idDePedido, laminasPropias, type LaminaPropia } from '../dominio/laminaPropia';
+import { vigentes } from '../dominio/registro';
+import { armarTextos } from '../dominio/textosLamina';
 import { cuenta, fechaLocal } from '../dominio/textos';
-import type { Evento } from '../dominio/tipos';
+import type { Evento, Idioma } from '../dominio/tipos';
 import { ensambladoPorVin } from '../dominio/vin';
 import { crearPlataforma, type Plataforma } from '../plataforma';
 import { VISTA_INICIAL, crearNavegacion } from './navegar';
@@ -52,6 +56,8 @@ interface Estado {
   pregunta: (Pregunta & { responder: (si: boolean) => void }) | null;
   ocupado: string | null;
   versionNueva: VersionNueva | null;
+  /** Un PDF o una imagen que se abrió con el botón de los carros: lo toma la pantalla de agregar un diagrama. */
+  diagrama: File | null;
 }
 
 let base: Base;
@@ -59,7 +65,7 @@ let base: Base;
 export const useTienda = create<Estado>(() => ({
   listo: false, roto: null, plataforma: null as never, queda: true, protegido: null,
   filas: [], conAnterior: {}, auto: null, eventos: [], ajustes: AJUSTES, tema: temaInicial(), pila: [VISTA_INICIAL],
-  aviso: null, pregunta: null, ocupado: null, versionNueva: null,
+  aviso: null, pregunta: null, ocupado: null, versionNueva: null, diagrama: null,
 }));
 const leer = useTienda.getState, poner = useTienda.setState;
 
@@ -125,8 +131,15 @@ export const borradores = {
 
 // ---------------------------------------------------------------- Autos
 
+/** Un carro por su identificador: el de un paquete, o uno que pidió y todavía no lo tiene. */
+function filaDe(id: string): FilaPaquete | undefined {
+  const { filas, eventos } = leer(), pedido = () => vigentes(eventos).find((e) => e.tipo === 'pedido_auto' && idDePedido(e) === id);
+  const p = filas.find((f) => f.id === id) ?? pedido();
+  return !p || 'clave' in p ? p : { ...carroPedido(p), clave: `${id}@0.0.0`, activo: 1, instalado: p.fecha, tamano: 0 };
+}
+
 function armarAuto(fila: FilaPaquete): AutoAbierto {
-  const d = fila.contenido;
+  const d = conPropias(fila.contenido, vigentes(leer().eventos));
   return {
     fila, datos: d, conteo: fila.conteo,
     piezas: new Map(d.componentes.map((p) => [p.id, p])),
@@ -148,7 +161,7 @@ const inicioDe = (a: AutoAbierto): Partial<Vista> => ({
 });
 
 export async function abrirAuto(id: string, mas: Partial<Vista> = {}): Promise<void> {
-  const fila = leer().filas.find((f) => f.id === id);
+  const fila = filaDe(id);
   if (!fila) return;
   const auto = armarAuto(fila);
   imagenes.soltar();
@@ -166,7 +179,7 @@ export async function revisarAuto(id: string): Promise<void> {
 /** Refresca el auto abierto cuando entra un paquete nuevo del mismo, sin sacar a la persona de donde está. */
 function refrescarAuto(id: string): void {
   if (leer().auto?.fila.id !== id) return;
-  const fila = leer().filas.find((f) => f.id === id);
+  const fila = filaDe(id);
   const auto = fila ? armarAuto(fila) : null;
   imagenes.soltar();
   poner({ auto, pila: [{ ...VISTA_INICIAL, pestana: auto ? leer().pila[0]!.pestana : 'carros', ...(auto ? inicioDe(auto) : {}) }] });
@@ -226,19 +239,61 @@ export const imagenes = (() => {
 })();
 
 export async function guardarFoto(datos: Blob): Promise<string> {
-  const ruta = `fotos/${crypto.randomUUID()}.jpg`;
+  const ruta = `fotos/${crypto.randomUUID()}.${datos.type === 'image/png' ? 'png' : 'jpg'}`;
   await base.fotos.put({ ruta, datos });
   return ruta;
 }
 
+// ---------------------------------------------------------------- Diagramas que agrega él
+
+export interface DiagramaNuevo {
+  carro: { id: string } | { nuevo: string };
+  archivo: string;
+  idioma?: Idioma;
+  hojas: { titulo: string; pagina?: number; traer: () => Promise<Hoja> }[];
+  alTerminar: () => void;
+}
+
+/** Una nota por hoja, con su imagen y lo que dice. Queda abierto en la primera. */
+export async function guardarDiagrama(d: DiagramaNuevo): Promise<void> {
+  const total = d.hojas.length, { plataforma } = leer();
+  let primera: string | null = null;
+  try {
+    await ocupado('Guardando…', async () => {
+      await abrirAuto('id' in d.carro ? d.carro.id : idDePedido(await anotar({ tipo: 'pedido_auto', texto: '', deEsteAuto: false, carro: { descripcion: d.carro.nuevo } })));
+      for (const [i, h] of d.hojas.entries()) {
+        if (total > 1) poner({ ocupado: `Guardando ${i + 1} de ${total}…` });
+        const { datos, ancho, alto, textos: delPdf } = await h.traer();
+        // Un escaneo o una foto no traen texto. El teléfono sabe leerlos; la PC, no.
+        const leidos = delPdf.length || !plataforma.leerTextos ? delPdf : await plataforma.leerTextos(datos).then((t) => armarTextos(t, ancho, alto), (e) => { console.warn('No se pudo leer el texto', e); return []; });
+        const imagen = await guardarFoto(datos), id = `mia-${crypto.randomUUID().slice(0, 8)}`;
+        const valor: LaminaPropia = { id, titulo: h.titulo, imagen, ancho, alto, archivo: d.archivo, ...(h.pagina ? { pagina: h.pagina } : {}), ...(d.idioma ? { idioma: d.idioma } : {}), ...(leidos.length ? { textos: leidos } : {}) };
+        await anotar({ tipo: 'nota', texto: `${h.titulo}. Sale de ${d.archivo}${h.pagina ? `, hoja ${h.pagina}` : ''}.`, propuesta: { campo: 'lamina', valor }, fotos: [imagen] });
+        primera ??= id;
+      }
+    });
+    avisar('Listo. Toca una línea y la app la sigue.');
+  } catch (e) { await contarError(e, 'No se pudo guardar el diagrama.'); } finally { d.alTerminar(); }
+  if (primera) nav.irAPestana('circuito', { modo: 'lamina', lamina: primera });
+}
+
 // ---------------------------------------------------------------- Traer archivos
+
+/** Reconoce un PDF o una imagen por cómo empieza, porque WhatsApp a veces cambia el nombre. */
+async function esDiagrama(f: File): Promise<boolean> {
+  const b = new Uint8Array(await f.slice(0, 12).arrayBuffer()), letras = String.fromCharCode(...b);
+  return letras.startsWith('%PDF') || letras.startsWith('\x89PNG') || (b[0] === 0xff && b[1] === 0xd8) || (letras.startsWith('RIFF') && letras.endsWith('WEBP')) || letras.slice(4, 8) === 'ftyp';
+}
+
+export const agregarDiagrama = (archivo: File | null = null): void => { poner({ diagrama: archivo }); nav.ir({ capa: { tipo: 'lamina-nueva' } }); };
 
 export async function importar(archivo: File): Promise<void> {
   try {
+    if (await esDiagrama(archivo)) { agregarDiagrama(archivo); return; }
     const abierto = await ocupado('Abriendo…', async () => abrirArchivo(new Uint8Array(await archivo.arrayBuffer())));
     if (abierto.clase === 'notas') {
       const r = await importarNotas(base, abierto);
-      poner({ eventos: await base.eventos.toArray() });
+      ponerEventos(await base.eventos.toArray());
       if (r.nuevas) await contarNotas(r.nuevas);
       avisar(r.nuevas ? `Se agregaron ${cuenta(r.nuevas, 'nota', 'notas')}.${r.repetidas ? ` ${r.repetidas} ya estaban.` : ''}` : 'Esas notas ya estaban todas.');
       return;
@@ -271,6 +326,17 @@ export async function cargarEjemplos(): Promise<void> {
 
 // ---------------------------------------------------------------- Notas
 
+/** Los diagramas que agrega él viajan en las notas: si cambiaron, el carro abierto se rearma sin sacarlo de donde está. */
+function ponerEventos(eventos: Evento[]): void {
+  poner({ eventos });
+  const { auto } = leer();
+  if (!auto) return;
+  const fila = filaDe(auto.fila.id), ver = (l: { id: string; titulo: string; imagen: string }) => `${l.id} ${l.titulo} ${l.imagen}`;
+  if (!fila) { poner({ auto: null }); return; }
+  const antes = auto.datos.laminas.filter((l) => l.propia).map(ver).join(), ahora = laminasPropias(vigentes(eventos), auto.datos.auto.id).map(ver).join();
+  if (antes !== ahora) poner({ auto: armarAuto(fila) });
+}
+
 /** Agrega al registro. Completa sola el paquete, el auto y el carro que está en el taller. */
 export async function anotar(n: Omit<NotaNueva, 'paquete'> & { deEsteAuto?: boolean }): Promise<Evento> {
   const { auto, plataforma } = leer(), { deEsteAuto = true, ...nota } = n, carro = carroDe(leer());
@@ -281,7 +347,7 @@ export async function anotar(n: Omit<NotaNueva, 'paquete'> & { deEsteAuto?: bool
   } : {};
   const e = crearNota({ ...nota, ...conAuto }, { equipo: plataforma.equipo, app: __VERSION__ });
   await guardarNota(base, e);
-  poner((s) => ({ eventos: [...s.eventos, e] }));
+  ponerEventos([...leer().eventos, e]);
   await contarNotas(1);
   return e;
 }

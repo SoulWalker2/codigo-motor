@@ -1,5 +1,6 @@
 // El registro de notas solo crece: corregir o anular es agregar otra nota que apunta a la anterior.
 import { colorDe, nombreColor } from './colores';
+import { conPropias, carroPedido, idDePedido } from './laminaPropia';
 import { verMedida } from './medir';
 import { enMinuscula, fechaCorta } from './textos';
 import type { ColorIec, Contenido, Evento, Resultado, Sobre, TipoEvento } from './tipos';
@@ -83,6 +84,7 @@ export function verPropuesta(e: Evento, datos?: Contenido): string {
   if (p.campo === 'color' && v && typeof v === 'object') return `debería decir ${nombreColor({ base: v.base as ColorIec, raya: (v.raya as ColorIec) ?? null })}`;
   if (p.campo === 'zona' && v && typeof v === 'object') return `marcó dónde está ${datos?.componentes.find((c) => c.id === v.componente)?.codigo ?? v.componente}`;
   if (p.campo === 'ecu') return 'cargó una computadora';
+  if (p.campo === 'lamina') return 'agregó un diagrama';
   return '';
 }
 
@@ -103,8 +105,14 @@ export function renglon(e: Evento, datos?: Contenido): string {
   return `${titulo}: ${[carro, ...partes].filter(Boolean).join('. ')}.`;
 }
 
-export function resumen(eventos: Evento[], paquete: (id: string) => Contenido | undefined, hoy: string): string {
-  const cuentan = vigentes(eventos);
+/** El contenido de un carro, tenga paquete o no, con los diagramas que agregó él. */
+export function datosDe(id: string, delPaquete: Contenido | undefined, notas: Evento[]): Contenido | undefined {
+  const pedido = delPaquete ? undefined : notas.find((e) => e.tipo === 'pedido_auto' && idDePedido(e) === id), d = delPaquete ?? (pedido && carroPedido(pedido).contenido);
+  return d && conPropias(d, notas);
+}
+
+export function resumen(eventos: Evento[], delPaquete: (id: string) => Contenido | undefined, hoy: string): string {
+  const cuentan = vigentes(eventos), paquete = (id: string) => datosDe(id, delPaquete(id), cuentan);
   const usados = [...new Set(cuentan.map((e) => e.paquete && `${e.paquete.id} ${e.paquete.version}`).filter(Boolean))];
   const versiones = [...new Set(cuentan.map((e) => e.app))];
   const cabeza = [`${cuentan.length} ${cuentan.length === 1 ? 'nota' : 'notas'}.`,

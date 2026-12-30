@@ -108,7 +108,7 @@ select, option { color: var(--tinta); background-color: var(--panel); }
 .sobre.abajo { right: 12px; bottom: 12px; left: 12px; align-items: flex-end; }
 .sobre .izquierda { margin-right: auto; display: grid; gap: 6px; justify-items: start; pointer-events: none; }
 .pista { font-size: 15px; color: var(--tinta2); line-height: 1.25; background: color-mix(in srgb, var(--papel) 80%, transparent); border-radius: 4px; }
-.sobre .redondo { background: var(--panel); border: 1px solid var(--linea); width: 52px; height: 52px; }
+.sobre .redondo { background: var(--panel); pointer-events: auto; border: 1px solid var(--linea); width: 52px; height: 52px; }
 .lienzo { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; background: var(--papel); }
 .lienzo:active { cursor: grabbing; }
 .lienzo.marcando { cursor: crosshair; }
@@ -159,6 +159,9 @@ svg.linea { overflow: visible; pointer-events: none; }
 .zona.propia { stroke-dasharray: calc(2px * var(--g, 1)) calc(5px * var(--g, 1)); stroke-linecap: round; }
 .zona.sigue { stroke-dasharray: none; fill: rgb(16 22 26 / .07); }
 .zona.elegida, .zona.nueva { fill: rgb(16 22 26 / .16); stroke-dasharray: none; stroke-width: calc(5px * var(--g, 1)); }
+/* Dónde está escrito lo que se busca. */
+.dicho { fill: rgb(16 22 26 / .08); stroke: #10161A; stroke-width: calc(2px * var(--z, 1)); }
+.dicho.este { fill: rgb(16 22 26 / .14); stroke-width: calc(5px * var(--z, 1)); }
 .zonas.claras .zona { stroke: #fff; stroke-dasharray: none; paint-order: stroke; }
 .oscuro .zona.nueva { stroke: #fff; fill: rgb(255 255 255 / .25); }
 
@@ -285,6 +288,28 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .codigos .estado { margin: 0 0 8px; }
 .hallazgos > details { border-top: 1px solid var(--linea); }
 
+/* ---- Agregar un diagrama ---- */
+.hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 12px; margin-top: 14px; }
+.hojas button { display: grid; gap: 4px; justify-items: center; font-size: 15px; padding: 4px; border-radius: 10px; content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.hojas button > span { position: relative; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--linea); border-radius: 8px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.hojas img { width: 100%; height: 100%; object-fit: contain; }
+.hojas button[aria-pressed="true"] { font-weight: 600; }
+.hojas button[aria-pressed="true"] > span { border: 4px solid var(--tinta); }
+.hojas .icono { position: absolute; right: 0; top: 0; width: 38px; height: 38px; padding: 8px; background: var(--tinta); color: var(--panel); border-bottom-left-radius: 8px; }
+.esquinas { position: relative; margin: 6px auto 0; width: 100%; user-select: none; -webkit-user-select: none; }
+.esquinas > img, .esquinas > svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; }
+.esquinas path { fill: rgb(8 12 15 / .5); }
+.esquinas polygon { fill: none; stroke: #fff; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.esquinas polygon.mal { stroke: var(--peligro); }
+/* El centro queda libre para ver la punta del papel. */
+.esquinas button { position: absolute; width: 56px; height: 56px; margin: -28px; border-radius: 50%; touch-action: none; cursor: grab; background: radial-gradient(circle, transparent 0 11px, #10161A 12px 14px, #fff 15px 20px, #10161A 21px 22px, transparent 23px); }
+.esquinas .lupa { position: absolute; top: 8px; width: 116px; height: 116px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #10161A; background-repeat: no-repeat; background-color: #10161A; pointer-events: none; }
+.esquinas .lupa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#10161A, #10161A) center / 2px 26px no-repeat, linear-gradient(#10161A, #10161A) center / 26px 2px no-repeat; }
+.textos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.textos .btn { min-width: 48px; font-family: var(--num); font-size: 18px; }
+.que-es { padding: 4px 0 8px; }
+.sin-lamina { padding-top: 84px; }
+
 /* ---- Computadora ---- */
 .grupo { display: grid; gap: 10px; min-width: 0; }
 .conector { background: var(--panel); border: 2.5px solid var(--tinta); border-radius: 12px; padding: 10px; display: grid; gap: 8px; overflow-x: auto; }
@@ -317,6 +342,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .caras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .llegada { padding: 10px 0; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .llegada .bloque { flex-basis: 100%; }
+.llegada .hallazgo { border-top: 0; padding: 0; }
 .tres { margin-top: 12px; border-bottom: 1px solid var(--linea); }
 .tres > div { border-top: 1px solid var(--linea); padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
 .tres b { font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; text-align: right; max-width: 46vw; }
@@ -432,7 +458,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
   .capa { justify-items: end; }
   .capa > section { width: min(560px, 100vw); border-left: 3px solid var(--tinta); }
   .capa.revision > section { width: min(1100px, 96vw); }
-  .capa.alta > section { width: min(820px, 96vw); }
+  .capa.alta > section, .capa.ancha > section { width: min(820px, 96vw); }
   .hoja { max-width: 860px; }
 }
 /* Solo con mouse: en una pantalla táctil, el último botón tocado quedaría marcado. */

@@ -12,7 +12,9 @@ export type Elegido =
   | { tipo: 'pin'; ecu: string; conector: string; n: string }
   | { tipo: 'placa'; ecu: string; lado: number; id: string }
   /** Una línea de la lámina, por el lugar donde se tocó. */
-  | { tipo: 'linea'; lamina: string; x: number; y: number };
+  | { tipo: 'linea'; lamina: string; x: number; y: number }
+  /** Algo escrito en la lámina: su lugar en la lista de textos. */
+  | { tipo: 'texto'; lamina: string; n: number };
 
 export type ClaseNota = Exclude<TipoEvento, 'medicion' | 'anulacion' | 'pedido_auto'>;
 
@@ -27,7 +29,9 @@ export type Capa =
   | { tipo: 'corte'; objetivo?: PuntoPin }
   | { tipo: 'revision'; cable?: string | undefined; saltados?: string[] }
   | { tipo: 'zona'; lamina: string; caja?: Caja }
-  | { tipo: 'nueva-ecu'; evento?: string };
+  | { tipo: 'nueva-ecu'; evento?: string }
+  /** Agregar un diagrama: el archivo, si ya lo eligió, espera en `diagrama`. */
+  | { tipo: 'lamina-nueva'; carro?: string };
 
 export interface Vista {
   pestana: Pestana;

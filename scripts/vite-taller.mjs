@@ -3,8 +3,10 @@
 //   virtual:esquemas   los validadores de datos/esquema/, ya convertidos en funciones. La app usa las mismas
 //                      reglas que validar.mjs y no necesita «eval», que la política de seguridad prohíbe.
 //   virtual:ejemplos   los dos autos de ejemplo, como archivos .vwpack en base64.
+//   virtual:pdf        la parte de pdf.js que trabaja aparte. En la carpeta «pdf» quedan las letras de siempre y lo que
+//                      descomprime los escaneos viejos, que pdf.js busca al lado de la app.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -32,11 +34,17 @@ export function codigoEsquemas() {
 export const codigoEjemplos = () => `export default ${JSON.stringify(['demo-inventado', 'fox-16-2005']
   .map((nombre) => Buffer.from(empaquetar(join(EJEMPLOS, nombre))).toString('base64')))};`;
 
-export default function taller() {
-  const modulos = { 'virtual:esquemas': codigoEsquemas, 'virtual:ejemplos': codigoEjemplos };
+const PDF = join(RAIZ, 'node_modules/pdfjs-dist'), AL_LADO = [['wasm', /_fallback\.js$|^LICENSE_(JBIG2|OPENJPEG|PDFJS_JBIG2|PDFJS_OPENJPEG)$/], ['standard_fonts', /./]];
+
+/** En la vista previa todo va en un solo archivo: no hay carpeta al lado. */
+export default function taller({ unaPagina = false } = {}) {
+  const modulos = { 'virtual:esquemas': codigoEsquemas, 'virtual:ejemplos': codigoEjemplos, 'virtual:pdf': () => (unaPagina ? 'export default null;' : `export { default } from ${JSON.stringify(`${join(RAIZ, 'src/datos/pdf-aparte.ts')}?worker`)};`) };
   return {
     name: 'taller',
     resolveId: (id) => (id in modulos ? `\0${id}` : undefined),
     load: (id) => modulos[id.slice(1)]?.(),
+    generateBundle() {
+      if (!unaPagina) for (const [carpeta, cuales] of AL_LADO) for (const f of readdirSync(join(PDF, carpeta))) if (cuales.test(f)) this.emitFile({ type: 'asset', fileName: `pdf/${carpeta}/${f}`, source: readFileSync(join(PDF, carpeta, f)) });
+    },
   };
 }

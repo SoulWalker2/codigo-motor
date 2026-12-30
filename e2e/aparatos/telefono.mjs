@@ -9,7 +9,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { _android } from '@playwright/test';
-import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, terminar, versionQueDice } from './comun.mjs';
+import { X, pdfDePrueba } from '../pdf-de-prueba.ts';
+import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, versionQueDice } from './comun.mjs';
 
 const [apk, apkNuevo] = process.argv.slice(2);
 if (!apk) { console.error('Uso: node e2e/aparatos/telefono.mjs <app.apk> [<versión siguiente>.apk]'); process.exit(2); }
@@ -26,7 +27,7 @@ const sh = (...args) => adb('shell', ...args).toString();
 const foto = (nombre) => writeFileSync(join(CAPTURAS, `telefono-${nombre}.png`), adb('exec-out', 'screencap', '-p'));
 const alFrente = () => /(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*?([\w.]+)\/([\w.$]+)/.exec(sh('dumpsys', 'activity', 'activities'));
 
-let page;
+let page, origen = null; // la página no empieza arriba de todo: primero está la barra de la hora
 async function abrir() {
   sh('am', 'start', '-n', ACTIVIDAD);
   const [aparato] = await _android.devices({ omitDriverInstall: true });
@@ -34,6 +35,7 @@ async function abrir() {
   page = await hasta('la app abre su ventana', async () => (await aparato.webView({ pkg: APP }, { timeout: 60_000 * LENTO })).page(), 150 * LENTO);
   page.setDefaultTimeout(20_000 * LENTO);
   await page.locator('.nav').waitFor({ timeout: 90_000 * LENTO });
+  if (!origen) origen = await hasta('se sabe dónde empieza la página', () => { sh('uiautomator', 'dump', '/sdcard/ventana.xml'); return /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(sh('cat', '/sdcard/ventana.xml'))?.slice(1).map(Number); }, 60 * LENTO);
 }
 const cerrar = async () => { sh('am', 'force-stop', APP); await esperar(1000); };
 
@@ -41,7 +43,7 @@ const cerrar = async () => { sh('am', 'force-stop', APP); await esperar(1000); }
 async function dedo(lugar) {
   await lugar.scrollIntoViewIfNeeded();
   const c = await lugar.boundingBox(), escala = await page.evaluate(() => devicePixelRatio);
-  sh('input', 'tap', String(Math.round((c.x + c.width / 2) * escala)), String(Math.round((c.y + c.height / 2) * escala)));
+  sh('input', 'tap', String(Math.round(origen[0] + (c.x + c.width / 2) * escala)), String(Math.round(origen[1] + (c.y + c.height / 2) * escala)));
 }
 const volver = () => sh('input', 'keyevent', '4');
 const notas = async () => { await pestana(page, 'Notas'); return page.locator('.nota').allInnerTexts(); };
@@ -161,13 +163,42 @@ await paso('Abre la cámara para leer un código y se puede cancelar', async () 
   return abierta ? 'la cámara abrió' : 'este simulador no tiene cámara: avisó y siguió';
 }, conFoto);
 
-if (apkNuevo) await paso('La versión siguiente se instala encima y las notas siguen', async () => {
-  const antes = await versionQueDice(page);
+await paso('Abre un PDF, lee lo que dice y sigue un cable de una hoja a la otra', async () => { await seguirEnUnPdf(page, pdfDePrueba()); foto('8-pdf'); }, conFoto);
+
+await paso('Lee lo que dice la foto de un diagrama, sin internet', async () => {
+  // La misma hoja, pero como imagen: aquí no hay textos que traer, los tiene que leer el teléfono.
+  const url = await page.evaluate(async () => {
+    const i = document.querySelector('img.lamina'), c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); await i.decode(); x.drawImage(i, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+  });
+  await page.getByRole('button', { name: 'Cerrar ficha' }).click();
+  await page.getByRole('button', { name: 'Agregar un diagrama' }).click();
+  await page.locator('[data-prueba="elegir-diagrama"]').setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(url.split(',')[1], 'base64') });
+  await page.locator('.esquinas img').waitFor();
+  await page.getByRole('button', { name: 'Seguir', exact: true }).click();
+  await page.getByRole('button', { name: 'Alemán' }).click();
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await hasta('se ve la foto', async () => (await page.locator('.cab p').innerText()).includes('foto'), 90 * LENTO);
+  await page.locator('.ocupado').waitFor({ state: 'detached' });
+  await esperar(2500 * LENTO);
+  const m = await page.locator('.lienzo .mundo').boundingBox();
+  await page.mouse.click(m.x + m.width * X(4) / 842, m.y + m.height * 150 / 595);
+  await page.locator('.ficha').waitFor();
+  await esperar(1500 * LENTO); foto('9-foto');
+  const t = (await page.locator('.ficha').innerText()).replace(/\s+/g, ' ');
+  exigir(/J17/.test(t) && /rojo con raya negra/.test(t), `La ficha dice: ${t.slice(0, 300)}`);
+}, conFoto);
+
+if (apkNuevo) await paso('La versión siguiente se instala encima, y las notas y los diagramas siguen', async () => {
+  const antes = await versionQueDice(page), habia = (await notas()).length;
   adb('install', '-r', apkNuevo);
   await abrir();
   const despues = await versionQueDice(page), n = await notas();
   exigir(despues !== antes, `Sigue diciendo ${despues}`);
-  exigir(n.length === 1 && n[0].includes('4,97 V'), `Después de actualizar hay ${n.length} notas`);
+  exigir(n.length === habia && n.some((t) => t.includes('4,97 V')), `Había ${habia} notas y después de actualizar hay ${n.length}`);
+  await pestana(page, 'Circuito');
+  await page.locator('.lienzo .lamina').first().waitFor();
   return `${antes} → ${despues}`;
 }, conFoto);
 
@@ -184,7 +215,7 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
   await page.getByRole('button', { name: 'Ajustes y copia de seguridad' }).click();
   await page.getByRole('button', { name: 'Hacer una copia ahora' }).click();
   const t = await hasta('avisa dónde quedó', async () => /en Documentos, (respaldo-taller[\w-]*\.vwnotas)/.exec(await page.locator('body').innerText())?.[1], 30 * LENTO);
-  foto('8-ajustes');
+  foto('10-ajustes');
   const hay = sh('ls', '/sdcard/Documents/').trim().split(/\s+/);
   exigir(hay.includes('respaldo-taller.vwnotas') && hay.includes(t), hay.join(', '));
   exigir(abrirNotas(adb('exec-out', 'cat', `/sdcard/Documents/${t}`)).length === 1, 'La copia nueva no tiene la nota');

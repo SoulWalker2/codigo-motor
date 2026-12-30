@@ -58,6 +58,17 @@ export async function lineaEn(url: string, lamina: Lamina, zonas: Zona[], x: num
   return s && vestir(s, zonas, l);
 }
 
+/** El cable que llega a un número suelto o a un recuadro: se busca a los cuatro costados del texto, y gana el más largo. */
+export async function lineaDelTexto(url: string, lamina: Lamina, zonas: Zona[], t: Caja): Promise<LineaVista | null> {
+  const g = Math.min(t.ancho, t.alto), cx = t.x + t.ancho / 2, cy = t.y + t.alto / 2, largo = (v: LineaVista) => v.tramos.reduce((s, r) => s + Math.hypot(r.a[0] - r.de[0], r.a[1] - r.de[1]), 0);
+  let mejor: LineaVista | null = null;
+  for (const d of [1.2, 1.8, 2.5]) for (const [x, y] of [[cx, t.y - g * d], [cx, t.y + t.alto + g * d], [t.x - g * d, cy], [t.x + t.ancho + g * d, cy]] as Coord[]) {
+    const v = await lineaEn(url, lamina, zonas, x, y, g * 0.5);
+    if (v && !v.borde && v.finales.some((f) => Math.hypot(f.x - cx, f.y - cy) < g * 3 + t.ancho) && (!mejor || largo(v) > largo(mejor))) mejor = v;
+  }
+  return mejor;
+}
+
 /** undefined mientras se lee la imagen. */
 function useLeida(url: string | null, lamina: Lamina | undefined): Leida | null | undefined {
   const [leida, setLeida] = useState<{ url: string; l: Leida | null } | null>(null);

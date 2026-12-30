@@ -28,14 +28,14 @@ export default defineConfig(({ mode }) => {
   return {
     base: mode === 'web' ? process.env.RUTA_WEB ?? '/' : './',
     plugins: [
-      react(), taller(),
+      react(), taller({ unaPagina: mode === 'muestra' }),
       // Android usa https://localhost y Windows http://ipc.localhost para hablar con la parte de adentro.
       // La vista previa vive en una página que ya trae su propia política.
       mode !== 'muestra' && seguridad(`${urlVersion ? new URL(urlVersion).origin : ''} ${mode === 'web' ? '' : 'ipc: http://ipc.localhost https://ipc.localhost https://localhost'}`),
       ...(mode === 'web' ? [VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icono.svg', 'icono-192.png'],
-        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], navigateFallback: 'index.html', maximumFileSizeToCacheInBytes: 6_000_000 },
+        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,pfb,ttf}'], navigateFallback: 'index.html', maximumFileSizeToCacheInBytes: 6_000_000 },
         manifest: {
           id: './', name: 'Punta a Punta', short_name: 'Punta a Punta', lang: 'es', start_url: './', scope: './', display: 'standalone',
           description: 'Toca un cable o una pieza y mira qué es, a dónde va y cuánto debe medir.', background_color: '#DCE2E6', theme_color: '#FFFFFF',

@@ -10,6 +10,7 @@ export const totalDatos = (c: Conteo): number => Object.values(c).reduce((a, b) 
 /** El aviso fijo de arriba. Un auto inventado lo muestra siempre, y uno sin nada confirmado también. */
 export function avisoFijo(manifest: Manifest, conteo: Conteo): string | null {
   if (manifest.ficticio) return 'Auto inventado. No midas con estos datos.';
+  if (!totalDatos(conteo)) return 'Sin datos cargados: solo lo que agregues tú.';
   if (!confirmados(conteo)) return 'Nada de este auto está confirmado todavía.';
   return null;
 }
@@ -37,11 +38,11 @@ export function huecos(d: Contenido): string[] {
 }
 
 /** Lo que hace falta para armar el perfil de un carro que recién se pidió. */
-export function paraArmarPerfil(e: Evento): { que: string; listo: boolean }[] {
+export function paraArmarPerfil(e: Evento, diagramas = 0): { que: string; listo: boolean }[] {
   return [
     { que: 'Modelo, año y motor', listo: Boolean(e.carro?.descripcion?.trim()) },
     { que: 'El VIN, para saber dónde se armó', listo: Boolean(e.carro?.vin) },
     { que: 'Foto de la etiqueta de la computadora', listo: Boolean(e.fotos?.length) },
-    { que: 'El diagrama eléctrico, con la página de los colores', listo: false },
+    { que: 'El diagrama eléctrico, con la página de los colores', listo: diagramas > 0 },
   ];
 }

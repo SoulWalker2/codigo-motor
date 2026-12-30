@@ -51,5 +51,6 @@ export function crearWeb(): Plataforma {
     async vestirBarras(oscuro) { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#192025' : '#FFFFFF'); },
     escanear: null,
     leerEtiqueta: null,
+    leerTextos: null,
   };
 }

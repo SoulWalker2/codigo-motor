@@ -6,6 +6,13 @@ declare module 'virtual:esquemas' {
   export const circuito: Validador, lamina: Validador, ecu: Validador;
 }
 
+declare module 'pdfjs-dist/legacy/build/pdf.worker.min.mjs';
+
+declare module 'virtual:pdf' {
+  const Trabajador: new () => Worker;
+  export default Trabajador;
+}
+
 declare module 'virtual:ejemplos' {
   const paquetes: string[];
   export default paquetes;

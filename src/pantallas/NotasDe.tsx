@@ -1,7 +1,8 @@
-import { NOMBRE_RESULTADO, NOMBRE_TIPO, pruebaDe, sobreQue, verPropuesta } from '../dominio/registro';
+import { useMemo } from 'react';
+import { NOMBRE_RESULTADO, NOMBRE_TIPO, datosDe, pruebaDe, sobreQue, verPropuesta, vigentes } from '../dominio/registro';
 import { verMedida } from '../dominio/medir';
 import { fechaCorta, horaCorta } from '../dominio/textos';
-import type { Contenido, Evento, Sobre } from '../dominio/tipos';
+import type { Evento, Sobre } from '../dominio/tipos';
 import { useNotasDe } from '../estado/selectores';
 import { anular, useTienda } from '../estado/tienda';
 import { Fotitos } from './comunes/Fotos';
@@ -9,7 +10,10 @@ import { Icono } from './comunes/Icono';
 
 /** Una nota, con todo lo que tiene. */
 export function Nota({ e, conSobre = true }: { e: Evento; conSobre?: boolean }) {
-  const datos = useTienda((s) => s.filas.find((f) => f.id === e.paquete?.id)?.contenido) as Contenido | undefined;
+  const delPaquete = useTienda((s) => s.filas.find((f) => f.id === e.paquete?.id)?.contenido), de = e.paquete?.id;
+  // Las otras notas solo hacen falta para el nombre de un diagrama que agregó él, o de un carro sin paquete.
+  const eventos = useTienda((s) => (de && (e.sobre?.lamina || !delPaquete) ? s.eventos : null));
+  const datos = useMemo(() => (eventos && de ? datosDe(de, delPaquete, vigentes(eventos)) : delPaquete), [eventos, de, delPaquete]);
   const sobre = conSobre ? sobreQue(e, datos) : '', prueba = pruebaDe(e, datos), propuesta = verPropuesta(e, datos);
   const carro = [e.carro?.descripcion, e.carro?.vin && `VIN ${e.carro.vin}`, e.carro?.sano === true && 'anda bien', e.carro?.sano === false && 'tiene falla'].filter(Boolean).join(', ');
   return (

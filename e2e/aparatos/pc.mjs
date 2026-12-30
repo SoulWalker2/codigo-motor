@@ -8,7 +8,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, terminar, versionQueDice } from './comun.mjs';
+import { pdfDePrueba } from '../pdf-de-prueba.ts';
+import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, versionQueDice } from './comun.mjs';
 
 const [instalador, siguiente] = process.argv.slice(2);
 if (!instalador || process.platform !== 'win32') { console.error('Uso, en Windows: node e2e/aparatos/pc.mjs <instalador.exe> [<versión siguiente>.exe]'); process.exit(2); }
@@ -87,12 +88,14 @@ await paso('Se cierra y al volver la nota sigue', async () => {
   exigir(n.length === 1 && n[0].includes('4,97 V'), `Hay ${n.length} notas`);
 }, { imprescindible: true, ...conFoto });
 
+await paso('Abre un PDF, lee lo que dice y sigue un cable de una hoja a la otra', async () => { await seguirEnUnPdf(page, pdfDePrueba()); pantalla('4-pdf'); }, conFoto);
+
 if (siguiente) await paso('La versión siguiente se instala encima y las notas siguen', async () => {
-  const antes = await versionQueDice(page);
+  const antes = await versionQueDice(page), habia = (await notas()).length;
   await cerrar(); instalar(siguiente); await abrir();
   const despues = await versionQueDice(page), n = await notas();
   exigir(despues !== antes, `Sigue diciendo ${despues}`);
-  exigir(n.length === 1 && n[0].includes('4,97 V'), `Después de actualizar hay ${n.length} notas`);
+  exigir(n.length === habia && n.some((t) => t.includes('4,97 V')), `Había ${habia} notas y después de actualizar hay ${n.length}`);
   return `${antes} → ${despues}`;
 }, conFoto);
 

@@ -1,4 +1,4 @@
-// Las fichas: pieza, cable, pin de la computadora y pieza de la placa. La de una línea de la lámina está en FichaLinea.tsx.
+// Las fichas: pieza, cable, pin de la computadora y pieza de la placa. Las de la lámina, una línea o un texto, están en FichaLinea.tsx y FichaTexto.tsx.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { caminosHasta } from '../dominio/mitades';
@@ -18,6 +18,7 @@ import { Imagen } from './comunes/Imagen';
 import { CodigosDeLaPieza } from './Codigo';
 import { noLeLlega } from './Corte';
 import { FichaLinea } from './FichaLinea';
+import { FichaTexto } from './FichaTexto';
 import { Medir } from './Medir';
 import { NotasDe } from './NotasDe';
 
@@ -27,7 +28,7 @@ export function Ficha() {
   useEffect(() => { ref.current?.scrollTo(0, 0); }, [clave]);
   if (!auto || !elegido || (pestana !== 'circuito' && pestana !== 'computadora')) return null;
   const que = contenido(auto, elegido);
-  return que && <aside ref={ref} className={`ficha ${alto}`} key={clave} {...arrastrar} data-elegido={elegido.tipo === 'pin' ? elegido.n : elegido.tipo === 'linea' ? 'linea' : elegido.id} aria-label="Ficha">{que}</aside>;
+  return que && <aside ref={ref} className={`ficha ${alto}`} key={clave} {...arrastrar} data-elegido={elegido.tipo === 'pin' ? elegido.n : 'id' in elegido ? elegido.id : elegido.tipo} aria-label="Ficha">{que}</aside>;
 }
 
 function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
@@ -36,6 +37,7 @@ function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
     case 'cable': { const c = auto.cables.get(e.id); return c && <FichaCable {...c} />; }
     case 'pin': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPin ecu={ecu} conector={e.conector} n={e.n} />; }
     case 'linea': { const lamina = auto.datos.laminas.find((l) => l.id === e.lamina); return lamina && <FichaLinea lamina={lamina} x={e.x} y={e.y} />; }
+    case 'texto': { const lamina = auto.datos.laminas.find((l) => l.id === e.lamina); return lamina?.textos?.[e.n] && <FichaTexto lamina={lamina} n={e.n} />; }
     case 'placa': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPlaca ecu={ecu} lado={e.lado} id={e.id} />; }
   }
 }

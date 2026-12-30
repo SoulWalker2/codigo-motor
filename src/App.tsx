@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { aniosAuto, nombreAuto } from './dominio/textos';
 import { useAuto } from './estado/selectores';
 import { cambiarTema, nav, useTienda, useVista } from './estado/tienda';
 import type { Capa as DatosCapa, Pestana } from './estado/tipos';
@@ -13,6 +14,7 @@ import { FormCarro, FormNota, FormPedido } from './pantallas/Formularios';
 import { MarcarZona } from './pantallas/MarcarZona';
 import { Notas } from './pantallas/Notas';
 import { NuevaEcu } from './pantallas/NuevaEcu';
+import { NuevaLamina } from './pantallas/NuevaLamina';
 import { Revision } from './pantallas/Revision';
 import { Icono, type NombreIcono } from './pantallas/comunes/Icono';
 import { Pregunta } from './pantallas/comunes/Pregunta';
@@ -29,6 +31,7 @@ function QueCapa({ capa }: { capa: DatosCapa }): ReactNode {
     case 'pedido': return <FormPedido />;
     case 'nota': return <FormNota key={JSON.stringify(capa)} capa={capa} />;
     case 'nueva-ecu': return <NuevaEcu capa={capa} />;
+    case 'lamina-nueva': return <NuevaLamina capa={capa} />;
     // Las que siguen necesitan un auto abierto.
     case 'carro': return auto && <FormCarro />;
     case 'corte': return auto && <Corte key={JSON.stringify(capa.objetivo ?? null)} capa={capa} />;
@@ -50,12 +53,12 @@ export function App() {
 
   const a = auto?.datos.auto;
   const bajada = !a ? 'Taller' : pestana === 'circuito'
-    ? (modo === 'lamina' ? auto.datos.laminas.find((l) => l.id === lamina)?.titulo : auto.datos.circuitos.find((c) => c.id === circuito)?.titulo) ?? a.motor.nombre
-    : `${a.motor.nombre}, ${a.anio_desde} a ${a.anio_hasta}`;
+    ? (modo === 'lamina' ? auto.datos.laminas.find((l) => l.id === lamina)?.titulo : auto.datos.circuitos.find((c) => c.id === circuito)?.titulo) ?? aniosAuto(a)
+    : aniosAuto(a);
   return (
     <div className="app" inert={Boolean(ocupado)}>
       <header className="cab" inert={Boolean(capa)}>
-        <div><h1>{a && pestana !== 'carros' && pestana !== 'notas' ? `${a.marca} ${a.modelo}` : 'Punta a Punta'}</h1><p>{pestana === 'carros' ? 'Carros del taller' : pestana === 'notas' ? 'Lo que anotaste' : bajada}</p></div>
+        <div><h1>{a && pestana !== 'carros' && pestana !== 'notas' ? nombreAuto(a) : 'Punta a Punta'}</h1><p>{pestana === 'carros' ? 'Carros del taller' : pestana === 'notas' ? 'Lo que anotaste' : bajada}</p></div>
         <button className="redondo" onClick={() => nav.ir({ capa: { tipo: 'buscador' } })} aria-label="Buscar"><Icono de="buscar" grueso={2.4} /></button>
         <button className="redondo" onClick={() => cambiarTema()} aria-label={`Pasar a pantalla ${tema === 'oscuro' ? 'clara' : 'oscura'}`}><Icono de="tema" /></button>
       </header>
