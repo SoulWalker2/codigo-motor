@@ -73,3 +73,11 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with: { name: pc, path: salida/aparatos, retention-days: 14 }
+      # El mismo instalador que se acaba de usar: si los pasos salieron bien, es el que conviene pasarle a una persona.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: instalador-de-windows
+          retention-days: 14
+          path: |
+            salida/*-prueba-instalador.exe
+            !salida/*-0.0.99-*
