@@ -17,6 +17,8 @@
         "height": 800,
         "minWidth": 380,
         "minHeight": 560,
+        "maximized": true,
+        "preventOverflow": true,
         "useHttpsScheme": true,
         "dragDropEnabled": false
       }

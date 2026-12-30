@@ -48,7 +48,12 @@ const conFoto = { alFallar: async () => { pantalla(`falla-${Date.now()}`); conso
 
 rmSync(COPIA, { force: true });
 await paso('Se instala sin pedir administrador', () => { instalar(instalador); exigir(existsSync(PROGRAMA), `No está en ${CARPETA}: ${existsSync(CARPETA) ? readdirSync(CARPETA) : 'no hay carpeta'}`); return CARPETA.replace(process.env.LOCALAPPDATA, '%LOCALAPPDATA%'); }, { imprescindible: true });
-await paso('Abre', async () => { await abrir(); pantalla('1-carros'); exigir(page.url().startsWith('https://tauri.localhost'), page.url()); return page.evaluate(() => /Edg\/[\d.]+/.exec(navigator.userAgent)[0]); }, { imprescindible: true, ...conFoto });
+await paso('Abre', async () => { await abrir(); pantalla('1-carros'); exigir(page.url().startsWith('https://tauri.localhost'), page.url());
+  // En una portátil chica, lo de abajo no puede quedar detrás de la barra de Windows. Una ventana agrandada se pasa unos píxeles por cada lado.
+  const [alto, hay] = await page.evaluate(() => [outerHeight, screen.availHeight]);
+  exigir(alto <= hay + 20, `La ventana mide ${alto} de alto y entran ${hay}`);
+  return page.evaluate(() => /Edg\/[\d.]+/.exec(navigator.userAgent)[0]);
+}, { imprescindible: true, ...conFoto });
 
 await paso('Guarda una medida, con la ficha al lado del dibujo', async () => {
   await page.locator('[data-auto="demo-inventado"] .btn.lleno').first().click();
