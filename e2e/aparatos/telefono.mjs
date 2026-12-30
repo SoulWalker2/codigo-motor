@@ -32,7 +32,11 @@ async function abrir(con = []) {
   sh('am', 'start', '-n', ACTIVIDAD, ...con);
   const [aparato] = await _android.devices({ omitDriverInstall: true });
   aparato.setDefaultTimeout(90_000 * LENTO);
-  page = await hasta('la app abre su ventana', async () => (await aparato.webView({ pkg: APP }, { timeout: 60_000 * LENTO })).page(), 150 * LENTO);
+  page = await hasta('la app abre su ventana', async () => {
+    const p = await (await aparato.webView({ pkg: APP }, { timeout: 60_000 * LENTO })).page();
+    await p.evaluate(() => document.readyState); // la ventana de antes de cerrar puede seguir un rato en la lista: esa ya no contesta
+    return p;
+  }, 150 * LENTO);
   page.setDefaultTimeout(20_000 * LENTO);
   await page.locator('.nav').waitFor({ timeout: 90_000 * LENTO });
   if (!origen) origen = await hasta('se sabe dónde empieza la página', () => { sh('uiautomator', 'dump', '/sdcard/ventana.xml'); return /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(sh('cat', '/sdcard/ventana.xml'))?.slice(1).map(Number); }, 60 * LENTO);
@@ -70,6 +74,11 @@ try { sh('rm', '-f', '/sdcard/Documents/respaldo-taller*.vwnotas'); } catch { /*
 sh('cmd', 'connectivity', 'airplane-mode', 'enable');
 
 await paso('Se instala', () => { adb('install', '-r', apk); }, { imprescindible: true });
+
+// Recién prendido, el simulador trabaja en sus cosas con el procesador lleno, y Android llega a decir que la app no responde.
+const carga = () => Number(/load average:\s*([\d.]+)/.exec(sh('uptime'))?.[1] ?? 0), alPrincipio = carga();
+await hasta('el teléfono termina de arrancar', () => carga() < 4, 180).catch(() => {});
+console.log(`  Carga del teléfono: ${alPrincipio} al prenderlo, ${carga()} al empezar`);
 
 // Todo se dibuja con el navegador interno de Android. Si es muy viejo, la app no puede andar y lo tiene que decir.
 const minimo = JSON.parse(readFileSync(join(import.meta.dirname, '../../capacitor.config.json'), 'utf8')).android.minWebViewVersion;
@@ -228,6 +237,7 @@ if (apkNuevo) await paso('La versión siguiente se instala encima, y las notas y
 }, conFoto);
 
 await paso('Desinstalada y vuelta a instalar, recupera todo de la copia', async () => {
+  await cerrar();
   adb('uninstall', APP); adb('install', '-r', apkNuevo ?? apk);
   await abrir();
   exigir(!(await notas()).length, 'Tenía notas sin haberlas recuperado');
