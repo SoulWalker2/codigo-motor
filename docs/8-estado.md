@@ -15,9 +15,9 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 | Listo cuando | Estado | Cómo se sabe o qué falta |
 |---|---|---|
 | La web abre en modo avión | ◐ | `e2e/sin-internet.spec.ts`, con el servidor apagado. Falta publicarla y abrirla en el teléfono |
-| Instalar la siguiente encima no pierde las notas | ◐ | En la web, `e2e/sin-internet.spec.ts`. En Android y en Windows, `e2e/aparatos/`, que corre en GitHub |
+| Instalar la siguiente encima no pierde las notas | ◐ | En la web, `e2e/sin-internet.spec.ts`. En Android y en Windows, `e2e/aparatos/`, que todavía no corrió: necesita GitHub |
 | El guion de la firma falla con otra clave | ✔ | `pruebas/publicar.test.ts`, con un APK firmado con dos claves |
-| El .exe abre en la PC del taller | ○ | Falta la PC. Anotar aquí si Windows lo bloquea y con cuál de los dos avisos |
+| El .exe abre en la PC del taller | ○ | Compila, y en un Windows imitado (Wine) arranca hasta pedir WebView2, que ahí no anda. Falta la PC. Anotar aquí si Windows lo bloquea y con cuál de los dos avisos |
 | Ninguna clave en el repositorio | ✔ | `herramientas/revisar-publico.mjs`, antes de cada subida |
 
 ## Fase 1: fichas, medidas y notas
@@ -31,7 +31,7 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 | En S1, 3,1 está fuera y 4,97 dentro, con coma o punto | ✔ | `pruebas/dominio.test.ts` y `e2e/fichas-y-notas.spec.ts` |
 | Lo exportado pasa `node datos/validar.mjs` | ✔ | Cada prueba que exporta lo revisa |
 | Importar dos veces no duplica | ✔ | `pruebas/notas.test.ts` y `e2e/fichas-y-notas.spec.ts` |
-| Desinstalar, instalar, recuperar, y vuelve todo con fotos | ◐ | En la web, con fotos. En Android simulado, sin fotos |
+| Desinstalar, instalar, recuperar, y vuelve todo con fotos | ◐ | En la web, con fotos. En Android, `e2e/aparatos/telefono.mjs`, que todavía no corrió |
 | El mecánico revisó los textos de advertencia | ○ | Los escribió Claude a partir de `docs/3-datos.md`. Nadie del oficio los leyó |
 
 ## Fase 2: el circuito que se toca
@@ -45,9 +45,11 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 | En grises se distingue cada cable | ✔ | Cada cable lleva su sigla escrita |
 | En la PC la ficha no tapa el dibujo | ✔ | `e2e/pc.spec.ts` |
 
+| Con el teléfono acostado, el dibujo usa todo el alto | ✔ | `e2e/acostado.spec.ts`, también girándolo con una ficha abierta y con el teclado abierto |
+
 ## Fase 3: el primer diagrama de verdad
 
-La pantalla de revisión, el pedido de un auto nuevo y el ciclo de ida y vuelta están hechos y probados con el auto inventado. **No hay ningún circuito real cargado**: falta poner un diagrama en `datos-privados/entrada/` y usar `/cargar-diagrama`.
+La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagrama»), el pedido de un auto nuevo y el ciclo de ida y vuelta están hechos y probados con el auto inventado. **No hay ningún circuito real cargado**: falta poner un diagrama en `datos-privados/entrada/` y usar `/cargar-diagrama`.
 
 ## Fase 4: las computadoras
 
@@ -66,6 +68,12 @@ La pantalla de revisión, el pedido de un auto nuevo y el ciclo de ida y vuelta 
 | Con un corte en cada cable de la bomba, llega al tramo en tres medidas o menos | ✔ | `pruebas/dominio.test.ts` y `e2e/circuito.spec.ts` |
 | Lo usó en una falla real y dijo si le ahorró tiempo | ○ | Falta un circuito real confirmado |
 | Las medidas de autos con falla no entran en la referencia | ✔ | `pruebas/dominio.test.ts` |
+
+## En qué teléfonos anda
+
+- **Android 8 o más**, con el navegador interno (Android System WebView) en la versión 111 o más, de marzo de 2023. Todas las pruebas de uso se corrieron también con un Chrome 111 de verdad: `CHROME_PATH=<ruta> npx playwright test`. Si es más viejo, la app explica cómo actualizarlo.
+- **La letra grande del sistema** agranda la de la app hasta 130 %. Más que eso no entra en las pantallas y se frena ahí (`MainActivity.java`).
+- **Todavía no se abrió en ningún teléfono**, ni de verdad ni simulado. El simulador necesita una máquina que lo acelere, y la de la nube no puede: por eso esa prueba corre en GitHub.
 
 ## Lo que todavía no se puede cambiar y hay que decidir antes
 
