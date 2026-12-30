@@ -41,6 +41,8 @@ Después hay que hacer **dos copias**: la carpeta en un pendrive y la contraseñ
 
 Para publicar: sube el número en `package.json`, cuenta en `novedades.json` qué trae (en español simple, es lo que lee el mecánico) y pasa el cambio a `main`.
 
+**Antes de la primera** hay que activar la página en GitHub: *Settings, Pages, Source: GitHub Actions*. Si falta, la compilación lo dice y no publica nada.
+
 **Mientras no exista `huella-firma.txt` se publica sin APK**, y la descarga lo dice. Desde que existe, sin un APK firmado con esa clave no se publica nada.
 
 **Versión de prueba.** `npm run android` y `npm run windows` arman copias que se instalan al lado de la definitiva, con otro nombre («Punta (prueba)»), otro identificador y sus propios datos. Sirven para probar sin fijar nada. El APK de prueba se firma con una clave que se inventa cada máquina: uno hecho en otra PC no se instala encima, hay que desinstalar el anterior.
