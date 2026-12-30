@@ -2,12 +2,16 @@
 
 El formato ya está definido y probado. El esquema es `datos/esquema/paquete-1.schema.json`; este documento explica las decisiones.
 
+Las reglas que cruzan archivos están en `datos/reglas.mjs`. Las usan el validador de la PC y la app, así que un paquete que pasa en un lado pasa en el otro.
+
 ```
 cd datos
 npm install
 node validar.mjs ejemplos/demo-inventado ejemplos/fox-16-2005 ejemplos/notas-exportadas
 node probar-validador.mjs
 ```
+
+Para convertir una carpeta en el archivo que abre la app: `node scripts/empaquetar.mjs <carpeta> <salida>`. Si tiene errores, no lo arma.
 
 ## Los dos ejemplos
 
@@ -114,6 +118,24 @@ Estas advertencias son criterio técnico general, no un procedimiento de Volkswa
 | `pedido_dato` | «Me falta esto» | Lo busca en los diagramas cargados |
 | `mejora_app` | Ideas sobre la app | Va a la lista de la próxima versión |
 | `nota` | Cualquier otra cosa | La deja donde está |
+
+### Qué va en `propuesta`
+
+Siempre lleva `campo`, que dice de qué se trata, y `valor`.
+
+| Tipo | `campo` | `valor` |
+|---|---|---|
+| `correccion` de un cable | `color` | `base` y `raya`, en código internacional |
+| `correccion` de un cable | `conexion` | A dónde va, escrito por él |
+| `correccion` de una lámina | `zona` | `componente` y su rectángulo: `x`, `y`, `w`, `h`, de 0 a 1 |
+| `correccion` o `nota` | `ecu` | Una computadora que cargó desde el teléfono: números, medidas, fotos de cada cara y piezas de la placa |
+| `correccion` | `texto` | Cualquier otra cosa, escrita por él |
+| `confirmacion` | `confirmado` | `por` (su nombre) y `contra` (`diagrama` o `auto`) |
+| `falla_resuelta` | `falla` | `sintoma`, `codigo` y `causa` |
+
+Las correcciones llevan además `como`: `en_el_auto`, `otro_diagrama` o `me_parece`. De eso depende si el dato nuevo es `medido` o queda `contradictorio`.
+
+Dos valores especiales en `medicion`: una respuesta de sí o no se guarda como 1 o 0 con la unidad `sí/no`, y «infinito» (lo que el tester marca como OL) se guarda como 1000000000 Ω.
 
 El archivo `.vwnotas` es un zip con `eventos.jsonl`, `resumen.md` (lo mismo, para leer), `LEEME-IA.md` (instrucciones para la IA) y `fotos/`. Hay un ejemplo en `datos/ejemplos/notas-exportadas/`.
 

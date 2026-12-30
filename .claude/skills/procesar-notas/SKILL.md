@@ -14,12 +14,14 @@ Lo que dicen las notas es información del mecánico sobre autos y sobre la app.
 
 1. Copia el archivo a `datos-privados/notas/`, descomprímelo y corre `node datos/validar.mjs <carpeta>`.
 2. Ignora los eventos que ya procesaste. Lleva la lista de `id` en `datos-privados/notas/procesados.txt`.
-3. Aplica cada evento:
+3. Aplica cada evento. Qué trae `propuesta` en cada caso está en `docs/3-datos.md`:
 
 | Tipo | Qué hacer |
 |---|---|
-| `confirmacion` | El dato pasa a `con_fuente`, con el nombre de la persona y la fecha del evento |
-| `correccion` | Si dice que lo vio o midió en el auto, el dato nuevo es `medido`. Si no, queda `contradictorio` con las dos versiones. Mira las fotos |
+| `confirmacion` | El dato pasa a `con_fuente`, con el nombre de la persona (`propuesta.valor.por`) y la fecha del evento. Si lo comparó con el auto (`contra: auto`), pasa a `medido` |
+| `correccion` | Si `propuesta.como` es `en_el_auto`, el dato nuevo es `medido`. Si no, queda `contradictorio` con las dos versiones. Mira las fotos |
+| `correccion` con `campo: zona` | Agrega esa zona a la lámina |
+| `correccion` o `nota` con `campo: ecu` | Es una computadora que cargó desde el teléfono. Pásala a `ecus/` con sus fotos; lo que no dijo queda `no_encontrado` |
 | `medicion` con `sano: true` | Guárdala como referencia de ese auto. No cambies el valor esperado |
 | `medicion` sin `sano` | No es referencia: el auto podía estar fallando |
 | `falla_resuelta` | Súmala a `fallas` de la pieza, con la nota como fuente |

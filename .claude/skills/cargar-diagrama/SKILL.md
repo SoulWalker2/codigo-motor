@@ -58,7 +58,7 @@ Calcula posiciones y rutas: positivos arriba, masas abajo, sin cruces si se pued
 
 ## 7. Entregar
 
-Comprime la carpeta como `datos-privados/paquetes/<id>-<version>.vwpack` y resume en menos de 15 líneas:
+Arma el archivo con `node scripts/empaquetar.mjs <carpeta> datos-privados/paquetes` (si tiene errores, no lo arma) y resume en menos de 15 líneas:
 - Qué quedó cargado.
 - Qué falta, escrito para el mecánico, también en `auto.json`.
 - Qué te generó dudas, con el recorte para que lo mire una persona.
