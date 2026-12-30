@@ -20,9 +20,15 @@ const instalar = (exe) => { const r = spawnSync(exe, ['/S']); exigir(r.status ==
 const pantalla = (nombre) => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${join(CAPTURAS, `pc-${nombre}.png`)}')`);
 const corriendo = () => ps("(Get-Process punta-a-punta -ErrorAction SilentlyContinue).Count") > 0;
 
+// Para manejar la ventana desde afuera hay que pedirle a WebView2 que abra un puerto. Con una variable alcanza, salvo que se corra
+// como administrador, que es el caso de GitHub: ahí la ignora y hay que dejarlo escrito en el registro.
+const PEDIDO = `--remote-debugging-port=${PUERTO}`, REGISTRO = ['HKLM', 'HKCU'].map((r) => `${r}\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments`);
+for (const r of REGISTRO) spawnSync('reg', ['add', r, '/v', 'punta-a-punta.exe', '/t', 'REG_SZ', '/d', PEDIDO, '/f']);
+process.on('exit', () => { for (const r of REGISTRO) spawnSync('reg', ['delete', r, '/v', 'punta-a-punta.exe', '/f']); });
+
 let page, navegador;
 async function abrir() {
-  spawn(PROGRAMA, [], { detached: true, stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PUERTO}` } }).unref();
+  spawn(PROGRAMA, [], { detached: true, stdio: 'ignore', env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: PEDIDO } }).unref();
   navegador = await hasta('la ventana abre', () => chromium.connectOverCDP(`http://127.0.0.1:${PUERTO}`), 60);
   page = await hasta('aparece la página', () => navegador.contexts()[0]?.pages()[0], 30);
   await page.locator('.nav').waitFor({ timeout: 60_000 });
@@ -35,7 +41,7 @@ async function cerrar() {
   await esperar(1500);
 }
 const notas = async () => { await pestana(page, 'Notas'); return page.locator('.nota').allInnerTexts(); };
-const conFoto = { alFallar: async () => { pantalla(`falla-${Date.now()}`); } };
+const conFoto = { alFallar: async () => { pantalla(`falla-${Date.now()}`); console.log(ps("(Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 1).CommandLine").slice(0, 1500)); } };
 
 // ------------------------------------------------------------------------------------------------
 

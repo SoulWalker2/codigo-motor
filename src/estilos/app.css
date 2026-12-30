@@ -458,7 +458,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
   .ficha { padding-inline: 16px; }
   .ficha > header { margin-inline: -16px; padding: 8px 8px 8px 16px; }
   .marcador { grid-template-columns: minmax(0, 1fr) auto; }
-  .marcador .lienzo { height: calc(100dvh - 104px); }
+  .marcador .lienzo { height: calc(100dvh - 108px); }
   .marcador .mandos { flex-direction: column; }
   .marcador .mandos .partes { flex-direction: column; margin: 0 0 auto; }
   .revision .cuerpo { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 300px; }
