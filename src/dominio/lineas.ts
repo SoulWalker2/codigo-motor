@@ -205,8 +205,9 @@ export function seguirLinea(t: Trazos, marcadas: ZonaPx[], x: number, y: number,
   // La más cercana al dedo, sin contar lo que está adentro de una pieza ya marcada.
   let tocada: Recta | null = null, donde = 0, dist = radio;
   for (const r of rectas) {
-    if (largo(r) < minimo * 1.5) continue;
-    const u = Math.max(r.a, Math.min(r.b, r.h ? x : y)), p = en(r, u), d = Math.hypot(p[0] - x, p[1] - y);
+    if (largo(r) < minimo * 1.5 || deLetras(r)) continue;
+    // Si el dedo cayó en el texto de un cable, gana el cable y no el palito de una letra.
+    const u = Math.max(r.a, Math.min(r.b, r.h ? x : y)), p = en(r, u), d = Math.hypot(p[0] - x, p[1] - y) + (largo(r) < letra * 1.2 ? letra * 0.8 : 0);
     if (d < dist && !enZona(p)) { tocada = r; donde = u; dist = d; }
   }
   if (!tocada) return null;
@@ -310,7 +311,7 @@ export function seguirLinea(t: Trazos, marcadas: ZonaPx[], x: number, y: number,
     // Esquina redondeada o en diagonal: se sigue la tinta un poco, a ver qué otra punta aparece.
     const adelante = (x: number, y: number) => ((r.h ? x : y) - r[cual]) * sentido > -grueso * 2;
     const m = mancha(p, Math.ceil(Math.max(letra * 1.5, grueso * 6)), adelante), cerca = Math.max(10, grueso * 5);
-    const salen = rectas.flatMap((o): [Recta, number][] => (o === r || largo(o) < minimo * 2 ? [] : ([o.a, o.b] as const).filter((q) => { const c = en(o, q); return Math.hypot(c[0] - p[0], c[1] - p[1]) < cerca && m.tiene(c); }).map((q) => [o, q])));
+    const salen = rectas.flatMap((o): [Recta, number][] => (o === r || largo(o) < minimo * 2 || deLetras(o) ? [] : ([o.a, o.b] as const).filter((q) => { const c = en(o, q); return Math.hypot(c[0] - p[0], c[1] - p[1]) < cerca && m.tiene(c); }).map((q) => [o, q])));
     if (salen.length === 1) {
       const [o, q] = salen[0]!;
       salida.tramos.push({ de: p, a: en(o, q) });
@@ -325,16 +326,32 @@ export function seguirLinea(t: Trazos, marcadas: ZonaPx[], x: number, y: number,
     for (const o of rectas) {
       if (o === r || o.h !== r.h || vistas.has(o) || largo(o) < minimo * 2 || Math.max(o.g, r.g) > 2 * Math.min(o.g, r.g) + 1) continue;
       const q = cual === 'a' ? o.b : o.a, d = (q - r[cual]) * sentido;
-      if (d <= 0 || d > corte || (mejor && d >= mejor.d) || Math.abs(centro(o, q) - centro(r, q)) > Math.max(2, grueso)) continue;
+      if (d <= 0 || d > corte || (mejor && d >= mejor.d) || Math.abs(centro(o, q) - centro(r, q)) > Math.max(2, grueso) || deLetras(o)) continue;
       mejor = { o, q, d };
     }
     if (mejor && soloLetras(r, r[cual], mejor.q)) { salida.tramos.push({ de: p, a: en(mejor.o, mejor.q), salto: true }); pasar(mejor.o, mejor.q); cola.push({ r: mejor.o, u: mejor.q }); return; }
     llega(p, 'fin');
   }
 
-  /** Una recta corta puede ser el palito de una letra. Es parte de la línea solo si del otro lado también se une a algo. */
+  /**
+   * Una recta corta puede ser el palito de una letra, o varias letras pegadas por el escaneo. Es parte de la línea si es más larga que un
+   * texto chico, si no tiene letras alrededor, o si del otro lado también se une a algo.
+   */
   function esLinea(o: Recta, desde: Recta): boolean {
-    return largo(o) >= minimo * 2 || perpendiculares(o).some((e) => e.o !== desde && largo(e.o) >= minimo * 2 && (e.enO === 'punta' || conPunto(e.p, o, e.o)) && e.enR === 'punta');
+    return (largo(o) >= minimo * 2 && !deLetras(o)) || perpendiculares(o).some((e) => e.o !== desde && largo(e.o) >= minimo * 2 && !deLetras(e.o) && (e.enO === 'punta' || conPunto(e.p, o, e.o)) && e.enR === 'punta');
+  }
+
+  /** Una recta corta con más tinta pegada a lo largo no es un cable: son letras. Si la tinta está siempre a la misma distancia es otro cable, al lado. */
+  function deLetras(o: Recta): boolean {
+    if (largo(o) >= letra * 2.5) return false;
+    let total = 0, con = 0;
+    const lejos = new Map<number, number>();
+    for (let u = o.a + 1; u < o.b; u += 2) {
+      total++;
+      cerca: for (const s of [-1, 1]) for (let v = Math.ceil(o.g / 2 + 2); v < letra * 0.6; v++) { const w = centro(o, u) + s * v; if (o.h ? hay(u, w) : hay(w, u)) { con++; lejos.set(s * v, (lejos.get(s * v) ?? 0) + 1); break cerca; } }
+    }
+    const parejo = Math.max(0, ...[...lejos].map(([v, n]) => n + (lejos.get(v + 1) ?? 0)));
+    return con > total * 0.6 && parejo < con * 0.8;
   }
 
   /** En el hueco entre dos puntas, ¿hay solo texto? Una línea que cruza o un símbolo más grande que una letra quieren decir que ahí hay algo. */
@@ -349,7 +366,11 @@ export function seguirLinea(t: Trazos, marcadas: ZonaPx[], x: number, y: number,
   }
 
   interface Mancha { ancho: number; alto: number; tiene(q: Coord): boolean }
-  function esLetra(m: Mancha, h: boolean): boolean { const [alLargo, alAncho] = h ? [m.ancho, m.alto] : [m.alto, m.ancho]; return alAncho <= letra && (alLargo <= letra * 2 || alAncho <= letra * 0.6); }
+  /** Una letra o varias pegadas: escritas para el mismo lado que la línea, o cruzadas, como «ro/sw» en un cable parado. Cruzado y fino es otra línea. */
+  function esLetra(m: Mancha, h: boolean): boolean {
+    const [alLargo, alAncho] = h ? [m.ancho, m.alto] : [m.alto, m.ancho];
+    return alAncho <= letra && (alLargo <= letra * 2 || alAncho <= letra * 0.6) || alLargo <= letra * 1.1 && alLargo > Math.max(grueso * 2, letra * 0.3);
+  }
 
   /** La tinta pegada a un punto, sin salirse de un cuadro alrededor ni de lo que `vale`. */
   function mancha(p: Coord, R: number, vale: (x: number, y: number) => boolean): Mancha {
