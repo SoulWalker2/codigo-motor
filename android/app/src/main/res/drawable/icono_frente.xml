@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El mismo dibujo de assets/icono.svg, dentro de la zona segura del ícono de Android. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="688" android:viewportHeight="688">
+    <group android:translateX="88" android:translateY="88">
+        <path android:pathData="M150,150H206A50,50 0,0 1,256 200V312A50,50 0,0 0,306 362H362" android:strokeColor="#EEF3F5" android:strokeWidth="66" />
+        <path android:pathData="M150,150H206A50,50 0,0 1,256 200V312A50,50 0,0 0,306 362H362" android:strokeColor="#1E8E3E" android:strokeWidth="48" />
+        <path android:pathData="M150,150H206A50,50 0,0 1,256 200V312A50,50 0,0 0,306 362H362" android:strokeColor="#F5C800" android:strokeWidth="16" />
+        <path android:pathData="M104,150a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" android:fillColor="#10161A" android:strokeColor="#EEF3F5" android:strokeWidth="24" />
+        <path android:pathData="M316,362a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" android:fillColor="#10161A" android:strokeColor="#EEF3F5" android:strokeWidth="24" />
+    </group>
+</vector>
