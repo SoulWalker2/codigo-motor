@@ -1,5 +1,5 @@
 // Reconocer la computadora que tiene en la mano, ver sus pines, abrirla y darla vuelta.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { buscarEtiqueta, parecenNumeros, proponerDesdeFoto, verNumero } from '../dominio/etiqueta';
 import { zonaCercana, RADIO_DEDO } from '../dominio/geometria';
 import { sinAcentos } from '../dominio/textos';
@@ -8,7 +8,7 @@ import { ecusPropias, type EcuPropia } from '../estado/ecuPropia';
 import { useAuto, useVigentes } from '../estado/selectores';
 import { abrirAuto, contarError, imagenes, nav, useTienda, useVista } from '../estado/tienda';
 import { LectorCodigos } from './LectorCodigos';
-import { Caja3D } from './Caja3D';
+import { Caja3D, MEDIDAS } from './Caja3D';
 import { SENTIDO } from './Ficha';
 import { Partes, plural } from './comunes/datos';
 import { BotonesFoto } from './comunes/Fotos';
@@ -24,7 +24,7 @@ export function Computadora() {
   useEffect(() => {
     if (clave === 'null') return;
     ref.current?.querySelector('.pin[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    if (!fichaAlCostado()) ref.current?.querySelector('.placa, .conector')?.scrollIntoView({ block: 'start' });
+    if (!fichaAlCostado()) ref.current?.querySelector('.placa, .conector, .escena')?.scrollIntoView({ block: 'start' });
   }, [clave]);
   return (
     <section className="vista" ref={ref}><div className="hoja">
@@ -34,7 +34,7 @@ export function Computadora() {
         <Partes que="Qué ver" valor={vista.ecuModo} opciones={[['pines', 'Pines'], ['placa', 'Por dentro'], ['girar', 'Girar']]} elegir={(ecuModo) => nav.irAPestana('computadora', { ecuModo })} />
         {vista.ecuModo === 'pines' && <Pines ecu={ecu} />}
         {vista.ecuModo === 'placa' && <Placa ecu={ecu} />}
-        {vista.ecuModo === 'girar' && <Caja3D marca={`${ecu.marca} ${ecu.familia}`} numero={ecu.numeros[0] ?? ''} conector={ecu.conectores.map((c) => c.id).join(' y ')} medidas={ecu.medidas_mm} fotos={Object.fromEntries((ecu.fotos ?? []).map((f) => [f.cara, f.imagen]))} />}
+        {vista.ecuModo === 'girar' && <Girar key={ecu.id} ecu={ecu} />}
       </> : (
         <div className="tarjeta"><h2>{auto ? 'Falta la computadora de este carro' : 'Elige un carro'}</h2><p>{auto ? 'Si la tienes en la mano, sácale fotos desde aquí. Se ven enseguida y salen en el archivo que exportas.' : 'También puedes buscar una computadora por su etiqueta aquí abajo.'}</p></div>
       )}
@@ -42,6 +42,25 @@ export function Computadora() {
       {propias.map((p) => <Propia key={p.evento.id} propia={p} />)}
       <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'nueva-ecu' } })}><Icono de="camara" />Cargar una computadora</button>
     </div></section>
+  );
+}
+
+// ---------------------------------------------------------------- Girar
+
+const Modelo3D = lazy(() => import('./Modelo3D'));
+
+/** En 3D si el aparato puede, y si no, la caja simple. */
+function Girar({ ecu }: { ecu: Ecu }) {
+  const auto = useAuto()!, { elegido } = useVista(), [simple, setSimple] = useState(false);
+  const fotos = useMemo(() => Object.fromEntries((ecu.fotos ?? []).map((f) => [f.cara, f.imagen])), [ecu]), conectores = useMemo(() => ecu.conectores.map((k) => ({ id: k.id, filas: k.filas, libres: new Set(k.pines.filter((p) => p.sentido === 'sin_uso').map((p) => p.n)) })), [ecu]);
+  const lado = ecu.placa?.[0], marca = `${ecu.marca} ${ecu.familia}`, caja = <Caja3D marca={marca} numero={ecu.numeros[0] ?? ''} conector={ecu.conectores.map((c) => c.id).join(' y ')} medidas={ecu.medidas_mm} fotos={fotos} />;
+  if (simple) return caja;
+  return (
+    <Suspense fallback={<div className="escena"><p className="gris">Armando la computadora…</p></div>}>
+      <Modelo3D nombre={marca} etiqueta={[verNumero(ecu.numeros[0] ?? ''), marca].filter(Boolean)} medidas={ecu.medidas_mm ?? MEDIDAS} conectores={conectores} fotos={fotos} placa={lado ? { imagen: lado.imagen, piezas: lado.piezas } : null} clave={auto.fila.clave}
+        elegido={elegido?.tipo === 'pin' && elegido.ecu === ecu.id ? { tipo: 'pin', conector: elegido.conector, n: elegido.n } : elegido?.tipo === 'placa' && elegido.lado === 0 ? { tipo: 'placa', id: elegido.id } : null}
+        alTocar={(t) => nav.elegir(t.tipo === 'pin' ? { ...t, ecu: ecu.id } : { ...t, ecu: ecu.id, lado: 0 })} alFallar={() => setSimple(true)} />
+    </Suspense>
   );
 }
 
@@ -61,7 +80,7 @@ function Pines({ ecu }: { ecu: Ecu }) {
           {k.filas.map((fila, i) => (
             <div key={i}>{fila.map((n) => {
               const p = pines.get(n), sentido = p?.sentido ?? 'desconocido';
-              return <button key={n} className={`pin ${sentido === 'sin_uso' ? 'libre' : ''}`} aria-pressed={elegido?.tipo === 'pin' && elegido.n === n && elegido.conector === k.id} aria-label={`Pin ${n}, ${p?.senal ?? 'sin cargar'}`} onClick={() => abrir(k.id, n)}><b>{n}</b><span>{SENTIDO[sentido][0]}</span></button>;
+              return <button key={n} className={`pin ${sentido === 'sin_uso' ? 'libre' : ''}`} aria-pressed={elegido?.tipo === 'pin' && elegido.n === n && elegido.conector === k.id} onClick={() => abrir(k.id, n)}><i className="oculto">Pin </i><b>{n}</b> <span>{SENTIDO[sentido][0]}</span><i className="oculto">, {p?.senal ?? 'sin cargar'}</i></button>;
             })}</div>
           ))}
         </div>

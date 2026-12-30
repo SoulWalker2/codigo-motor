@@ -1,5 +1,6 @@
 import type { FilaPaquete } from '../datos/base';
 import type { Conteo } from '../dominio/falta';
+import type { Caja } from '../dominio/geometria';
 import type { Cable, Circuito, Contenido, Pieza, PuntoPin, Sobre, TipoEvento } from '../dominio/tipos';
 
 export type Pestana = 'carros' | 'circuito' | 'computadora' | 'notas';
@@ -9,13 +10,15 @@ export type Elegido =
   | { tipo: 'pieza'; id: string }
   | { tipo: 'cable'; id: string }
   | { tipo: 'pin'; ecu: string; conector: string; n: string }
-  | { tipo: 'placa'; ecu: string; lado: number; id: string };
+  | { tipo: 'placa'; ecu: string; lado: number; id: string }
+  /** Una línea de la lámina, por el lugar donde se tocó. */
+  | { tipo: 'linea'; lamina: string; x: number; y: number };
 
 export type ClaseNota = Exclude<TipoEvento, 'medicion' | 'anulacion' | 'pedido_auto'>;
 
 /** Una pantalla completa por encima de las cuatro principales. */
 export type Capa =
-  | { tipo: 'buscador' }
+  | { tipo: 'buscador'; texto?: string }
   | { tipo: 'ajustes' }
   | { tipo: 'exportar' }
   | { tipo: 'pedido' }
@@ -23,7 +26,7 @@ export type Capa =
   | { tipo: 'nota'; clase: ClaseNota; sobre?: Sobre; causa?: string }
   | { tipo: 'corte'; objetivo?: PuntoPin }
   | { tipo: 'revision'; cable?: string | undefined; saltados?: string[] }
-  | { tipo: 'zona'; lamina: string }
+  | { tipo: 'zona'; lamina: string; caja?: Caja }
   | { tipo: 'nueva-ecu'; evento?: string };
 
 export interface Vista {

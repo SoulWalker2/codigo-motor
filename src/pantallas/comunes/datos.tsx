@@ -1,5 +1,5 @@
 // Piezas chicas que se repiten: cuánto confiar en un dato, la muestra de un color, las puntas del tester.
-import type { CSSProperties, ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { infoColor, nombreColor } from '../../dominio/colores';
 import { fechaCorta, verPin } from '../../dominio/textos';
 import type { Color, Fuente, Pieza, Punto, Respaldo } from '../../dominio/tipos';
@@ -67,6 +67,12 @@ export function Punta({ color, en, piezas }: { color: 'roja' | 'negra'; en: Punt
 
 export function Aviso({ nivel = 'cuidado', children }: { nivel?: 'peligro' | 'cuidado'; children: ReactNode }) {
   return <div className={`aviso ${nivel === 'peligro' ? 'peligro' : ''}`}><Icono de="peligro" grueso={2.4} /><span>{children}</span></div>;
+}
+
+/** Una lista larga, plegada. Lo de adentro se arma recién al abrirla. */
+export function Plegado({ titulo, abierto = false, children }: { titulo: string; abierto?: boolean; children: ReactNode }) {
+  const [abre, setAbre] = useState(abierto);
+  return <details open={abre} onToggle={(e) => setAbre(e.currentTarget.open)}><summary>{titulo}</summary>{abre && children}</details>;
 }
 
 /** Dos o más botones pegados, uno elegido. */

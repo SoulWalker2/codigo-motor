@@ -38,8 +38,9 @@ function AutosSanos({ prueba }: { prueba: Prueba }) {
   const auto = useAuto()!, notas = useVigentes();
   const r = referenciaSana(notas, { auto: auto.datos.auto.id, prueba: prueba.id });
   if (!r) return null;
-  const v = (n: number) => verMedida({ magnitud: prueba.magnitud, valor: n, unidad: r.unidad });
-  const dio = r.unidad === SI_NO ? `${r.si} de ${r.autos} dieron «${BOTONES[prueba.magnitud]?.[0] ?? 'sí'}»` : r.min === r.max ? `dio ${v(r.min)}` : `dio entre ${v(r.min).replace(/ \S+$/, '')} y ${v(r.max)}`;
+  // El número y su unidad no se separan en dos renglones.
+  const v = (n: number) => verMedida({ magnitud: prueba.magnitud, valor: n, unidad: r.unidad }).replace(' ', '\u00a0');
+  const dio = r.unidad === SI_NO ? `${r.si} de ${r.autos} dieron «${BOTONES[prueba.magnitud]?.[0] ?? 'sí'}»` : r.min === r.max ? `dio ${v(r.min)}` : `dio entre ${v(r.min).replace(/\s\S+$/, '')} y ${v(r.max)}`;
   return <p className="sanos">{r.alcanza ? `En ${r.autos} autos sanos ${dio}.` : `En ${plural(r.autos, 'auto sano', 'autos sanos')} ${dio}. Con menos de 3 todavía no es una referencia.`}</p>;
 }
 

@@ -23,7 +23,7 @@ const PANTALLA: Record<Pestana, () => ReactNode> = { carros: () => <Carros />, c
 function QueCapa({ capa }: { capa: DatosCapa }): ReactNode {
   const auto = useAuto();
   switch (capa.tipo) {
-    case 'buscador': return <Buscador />;
+    case 'buscador': return <Buscador inicial={capa.texto} />;
     case 'ajustes': return <Ajustes />;
     case 'exportar': return <Exportar />;
     case 'pedido': return <FormPedido />;
@@ -54,17 +54,17 @@ export function App() {
     : `${a.motor.nombre}, ${a.anio_desde} a ${a.anio_hasta}`;
   return (
     <div className="app" inert={Boolean(ocupado)}>
-      <header className="cab">
+      <header className="cab" inert={Boolean(capa)}>
         <div><h1>{a && pestana !== 'carros' && pestana !== 'notas' ? `${a.marca} ${a.modelo}` : 'Punta a Punta'}</h1><p>{pestana === 'carros' ? 'Carros del taller' : pestana === 'notas' ? 'Lo que anotaste' : bajada}</p></div>
         <button className="redondo" onClick={() => nav.ir({ capa: { tipo: 'buscador' } })} aria-label="Buscar"><Icono de="buscar" grueso={2.4} /></button>
         <button className="redondo" onClick={() => cambiarTema()} aria-label={`Pasar a pantalla ${tema === 'oscuro' ? 'clara' : 'oscura'}`}><Icono de="tema" /></button>
       </header>
-      <main className={`cont ${conFicha ? 'con-ficha' : ''}`}>
+      <main className={`cont ${conFicha ? 'con-ficha' : ''}`} inert={Boolean(capa)}>
         {auto?.aviso && (pestana === 'circuito' || pestana === 'computadora') && <div className="franja">{auto.aviso}</div>}
         {PANTALLA[pestana]()}
         {conFicha && <Ficha />}
       </main>
-      <nav className="nav" aria-label="Pantallas">
+      <nav className="nav" aria-label="Pantallas" inert={Boolean(capa)}>
         {PESTANAS.map(([id, nombre, icono]) => (
           <button key={id} aria-current={pestana === id ? 'page' : undefined} onClick={() => { if (id !== pestana || elegido || capa) nav.irAPestana(id); }}>
             <Icono de={icono} />{nombre}{id === 'carros' && versionNueva && <span className="punto" aria-label="Hay una versión nueva" />}

@@ -5,11 +5,12 @@ import { abrevColor, colorDe, nombreColor } from '../dominio/colores';
 import { cajaDe } from '../dominio/geometria';
 import { enDuda, revisados } from '../dominio/revision';
 import { num, verPin } from '../dominio/textos';
-import type { Circuito } from '../dominio/tipos';
+import type { Circuito, Coord, Lamina } from '../dominio/tipos';
+import { useLineasEntre } from '../estado/lineas';
 import { encender, useAuto, useVigentes } from '../estado/selectores';
 import { anotar, contarError, nav, ponerNombre, useEnsamblado, useTienda, useVista } from '../estado/tienda';
 import type { AutoAbierto, Capa as DatosCapa } from '../estado/tipos';
-import { ZonasLamina, useZonas } from './Circuito';
+import { LineaEncendida, ZonasLamina, useZonas } from './Circuito';
 import { DibujoCircuito } from './DibujoCircuito';
 import { Lienzo, type MandoLienzo } from './Lienzo';
 import { Capa } from './comunes/Capa';
@@ -73,6 +74,7 @@ export function Revision({ capa }: { capa: Extract<DatosCapa, { tipo: 'revision'
       <div className="abajo">
         <Partes que="Qué cables revisar" valor={cuales} opciones={[['dudosos', 'Los dudosos'], ['todos', 'Todos']]} elegir={(v) => { setCuales(v); seguir(); }} />
         <p className="cual"><Chip color={color} /><b>{nombreColor(color)}</b>{color.base && <span className="gris"> {abrevColor(color)}</span>}, de <b>{cod(cable.de.componente)}</b> pin {verPin(cable.de.pin)} a <b>{cod(cable.a.componente)}</b> pin {verPin(cable.a.pin)}{typeof cable.seccion_mm2?.valor === 'number' && `, ${num(cable.seccion_mm2.valor)} mm²`}</p>
+        {lamina && <EnLaLamina lamina={lamina} una={cable.de.componente} otra={cable.a.componente} cod={cod} />}
         <Estado de={cable.conexion.estado === 'con_fuente' || cable.conexion.estado === 'medido' ? color : cable.conexion} />
         <div className="fila"><button className="btn lleno ancho" onClick={() => void coincide()}>Coincide</button><button className="btn ancho" onClick={() => { seguir(); nav.ir({ capa: { tipo: 'nota', clase: 'correccion', sobre } }); }}>Está mal</button><button className="btn" onClick={() => seguir([...saltados, cable.id])}>Saltar</button></div>
       </div>
@@ -80,18 +82,28 @@ export function Revision({ capa }: { capa: Extract<DatosCapa, { tipo: 'revision'
   );
 }
 
-function LaminaRevision({ lamina, piezas }: { lamina: AutoAbierto['datos']['laminas'][number]; piezas: string[] }) {
-  const mando = useRef<MandoLienzo>(null), url = useImagen({ ruta: lamina.imagen }), zonas = useZonas(lamina), clave = piezas.join();
-  const mias = useMemo(() => zonas.filter((z) => z.componente && clave.split(',').includes(z.componente)), [zonas, clave]);
+/** Lo que la app encontró sola en la imagen: ahorra buscar el cable, pero el que compara es él. */
+function EnLaLamina({ lamina, una, otra, cod }: { lamina: Lamina; una: string; otra: string; cod: (id: string) => string }) {
+  const zonas = useZonas(lamina), lineas = useLineasEntre(useImagen({ ruta: lamina.imagen }), lamina, zonas, una, otra), sinMarcar = [una, otra].filter((p) => !zonas.some((z) => z.componente === p));
+  if (!lineas) return null;
+  return <p className="gris">{sinMarcar.length ? `En la lámina todavía no está marcado ${sinMarcar.map(cod).join(' ni ')}.` : !lineas.length ? `La app no encontró una línea entre ${cod(una)} y ${cod(otra)}. Búscala con el dedo.`
+    : lineas.length === 1 ? `En la lámina está encendida la línea que une ${cod(una)} con ${cod(otra)}. Repásala con el dedo.` : `Hay ${lineas.length} líneas entre ${cod(una)} y ${cod(otra)}, todas encendidas. Fíjate en el número de pin.`}</p>;
+}
+
+function LaminaRevision({ lamina, piezas: [una, otra] }: { lamina: Lamina; piezas: [string, string] }) {
+  const mando = useRef<MandoLienzo>(null), url = useImagen({ ruta: lamina.imagen }), zonas = useZonas(lamina), lineas = useLineasEntre(url, lamina, zonas, una, otra);
+  const mias = useMemo(() => zonas.filter((z) => z.componente === una || z.componente === otra), [zonas, una, otra]);
   useEffect(() => {
-    const marco = document.querySelector('.revision .lienzo.papel');
-    if (!mias.length || !marco) { mando.current?.encuadrar(); return; }
-    const c = cajaDe(mias.flatMap((z) => [[z.x * lamina.ancho, z.y * lamina.alto], [(z.x + z.w) * lamina.ancho, (z.y + z.h) * lamina.alto]] as [number, number][]));
-    mando.current?.encuadrar();
-    mando.current?.acercar(4);
-    mando.current?.mostrar(c, marco.clientHeight);
-  }, [mias, lamina, url]);
-  return <Lienzo mando={mando} ancho={lamina.ancho} alto={lamina.alto} maximo={3} etiqueta="Diagrama original" clase="papel">{url && <img className="lamina" src={url} width={lamina.ancho} height={lamina.alto} alt="" draggable={false} />}<ZonasLamina lamina={lamina} zonas={mias} /></Lienzo>;
+    if (!mias.length) { mando.current?.encuadrar(); return; }
+    mando.current?.enfocar(cajaDe([...mias.flatMap((z): Coord[] => [[z.x * lamina.ancho, z.y * lamina.alto], [(z.x + z.w) * lamina.ancho, (z.y + z.h) * lamina.alto]]), ...(lineas ?? []).flatMap((v) => v.tramos.flatMap((t) => [t.de, t.a]))]));
+  }, [mias, lamina, lineas]);
+  return (
+    <Lienzo mando={mando} ancho={lamina.ancho} alto={lamina.alto} maximo={3} conEscala etiqueta="Diagrama original" clase="papel">
+      {url && <img className={`lamina ${lineas?.length ? 'apagada' : ''}`} src={url} width={lamina.ancho} height={lamina.alto} alt="" draggable={false} />}
+      {url && !!lineas?.length && <LineaEncendida lamina={lamina} url={url} lineas={lineas} />}
+      <ZonasLamina lamina={lamina} zonas={mias} />
+    </Lienzo>
+  );
 }
 
 function CircuitoRevision({ auto, circuito, cable, lugar, marcas }: { auto: AutoAbierto; circuito: Circuito; cable: string; lugar: string | null; marcas: Map<string, 'bien' | 'mal'> }) {

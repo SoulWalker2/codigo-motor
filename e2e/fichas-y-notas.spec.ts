@@ -43,6 +43,76 @@ test('el buscador encuentra por código, por nombre del taller, sin acentos y en
   await expect(page.locator('.ficha .cod')).toHaveText('G28');
 });
 
+test('la ficha se agranda y se cierra arrastrándola, con un tirón o con un toque', async ({ page }) => {
+  await abrirAuto(page);
+  const ficha = page.locator('.ficha'), alto = async () => (await ficha.boundingBox())!.height, cont = (await page.locator('.cont').boundingBox())!;
+  const agarrar = async (baja: number, pasos: number, quieto = 0) => {
+    const c = (await page.locator('.ficha > header h2').boundingBox())!, x = c.x + 40, y = c.y + 8;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + baja, { steps: pasos });
+    if (quieto) await page.waitForTimeout(quieto);
+    return () => page.mouse.up();
+  };
+  await tocarPieza(page, 's1');
+  const media = await alto();
+  expect(media).toBeCloseTo(cont.height * 0.64, 0);
+
+  // Va pegada al dedo, y soltada cerca de arriba queda entera.
+  let soltar = await agarrar(-200, 8, 120);
+  expect(Math.abs((await alto()) - media - 200)).toBeLessThan(2);
+  await soltar();
+  await expect.poll(alto).toBeCloseTo(cont.height, 0);
+  // Un toque en el título la baja, y otro la vuelve a subir.
+  await page.locator('.ficha > header h2').click();
+  await expect.poll(alto).toBeCloseTo(media, 0);
+  // Bajarla un poco y arrepentirse: vuelve a su lugar.
+  soltar = await agarrar(60, 6, 120);
+  await soltar();
+  await page.waitForTimeout(400);
+  expect(await alto()).toBeCloseTo(media, 0);
+  // Sigue sirviendo todo lo de adentro, y lo elegido se ve por encima.
+  await medir(page, 's1-alimentacion', '4,97');
+  await expect(page.locator('.veredicto')).toContainText('dentro');
+  await page.waitForTimeout(700); // vuelve a su tamaño después de escribir
+  // Bajarla más de la mitad la cierra.
+  soltar = await agarrar(media * 0.6, 8, 120);
+  await soltar();
+  await expect(ficha).toHaveCount(0);
+  await expect(page.locator('.lienzo')).toBeVisible();
+  // Con el teclado, el botón de arriba hace lo mismo.
+  await tocarPieza(page, 's1');
+  await page.getByLabel('Agrandar o achicar la ficha').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(alto).toBeCloseTo(cont.height, 0);
+});
+
+test('un código del escáner dice qué es, qué suele ser y a qué pieza ir', async ({ page }) => {
+  await abrirAuto(page);
+  const buscar = async (texto: string) => { await page.getByLabel('Qué buscas').fill(texto); };
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  const tarjeta = page.locator('.codigo');
+  for (const escrito of ['p0321', '16705', '000801']) {
+    await buscar(escrito);
+    await expect(tarjeta.locator('header')).toContainText('P0321');
+    await expect(tarjeta.locator('header')).toContainText('16705');
+  }
+  await expect(tarjeta).toContainText('Sin verificar. Es una lista general, no de este carro');
+  await buscar('P1570');
+  await expect(tarjeta).toContainText('los define cada marca');
+  await expect(tarjeta.getByRole('button', { name: 'Pedir este dato' })).toBeVisible();
+  await buscar('mezcla pobre');
+  await page.locator('.hallazgo', { hasText: 'P0171' }).click();
+  await expect(tarjeta).toContainText('Mezcla muy pobre');
+  await buscar('P0117');
+  await tarjeta.locator('.hallazgo').click();
+  await expect(page.locator('.ficha > header .cod')).toHaveText('S2');
+  // Y desde la ficha, de vuelta al código.
+  await page.locator('.ficha summary', { hasText: 'códigos que apuntan aquí' }).click();
+  await page.locator('.ficha .hallazgo', { hasText: 'P0118' }).click();
+  await expect(tarjeta.locator('.cod').first()).toHaveText('P0118');
+  await page.goBack();
+  await expect(page.locator('.ficha > header .cod')).toHaveText('S2');
+});
+
 test('medir: 3,1 está fuera y dice qué revisar; 4,97 está dentro; vale coma y punto', async ({ page }) => {
   await abrirAuto(page);
   await tocarPieza(page, 's1');

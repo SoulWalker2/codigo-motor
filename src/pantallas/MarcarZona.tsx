@@ -1,5 +1,5 @@
 // Dibujar un rectángulo sobre la lámina y decir qué pieza es. Se guarda como corrección y vuelve en el próximo paquete.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buscar, listaDePiezas } from '../dominio/buscar';
 import type { Caja } from '../dominio/geometria';
 import { useAuto } from '../estado/selectores';
@@ -21,7 +21,9 @@ export function enPartes(c: Caja, ancho: number, alto: number): { x: number; y: 
 /** Una imagen sobre la que se dibuja un rectángulo. La usan la lámina y la placa de la computadora. */
 export function Marcador({ imagen, ancho, alto, caja, poner, children, clase = 'papel' }: { imagen: string; ancho: number; alto: number; caja: Caja | null; poner: (c: Caja | null) => void; children?: React.ReactNode; clase?: string }) {
   const mando = useRef<MandoLienzo>(null), url = useImagen({ ruta: imagen }), [modo, setModo] = useState<'marcar' | 'mover'>('marcar');
-  const g = Math.max(1, Math.max(ancho, alto) / 1000);
+  const g = Math.max(1, Math.max(ancho, alto) / 1000), primera = useRef(caja);
+  // Si ya viene marcada, se muestra de cerca para poder revisarla.
+  useEffect(() => { if (primera.current) mando.current?.enfocar(primera.current); }, []);
   return (
     <div className="marcador">
       <Lienzo mando={mando} ancho={ancho} alto={alto} maximo={4} etiqueta="Dibuja un rectángulo sobre la pieza" clase={`${clase} ${modo === 'marcar' ? 'marcando' : ''}`}
@@ -40,7 +42,7 @@ export function Marcador({ imagen, ancho, alto, caja, poner, children, clase = '
 }
 
 export function MarcarZona({ capa }: { capa: Extract<DatosCapa, { tipo: 'zona' }> }) {
-  const auto = useAuto()!, lamina = auto.datos.laminas.find((l) => l.id === capa.lamina)!, zonas = useZonas(lamina), [caja, setCaja] = useState<Caja | null>(null), [texto, setTexto] = useState('');
+  const auto = useAuto()!, lamina = auto.datos.laminas.find((l) => l.id === capa.lamina)!, zonas = useZonas(lamina), [caja, setCaja] = useState<Caja | null>(capa.caja ?? null), [texto, setTexto] = useState('');
   const piezas = texto.trim() ? buscar(texto, auto.datos, null).flatMap((h) => (h.tipo === 'pieza' ? [h.pieza] : [])) : listaDePiezas(auto.datos.componentes);
   const guardar = async (componente: string) => {
     if (!caja) return;

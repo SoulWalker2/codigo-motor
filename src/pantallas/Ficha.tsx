@@ -1,5 +1,5 @@
-// Las cuatro fichas: pieza, cable, pin de la computadora y pieza de la placa.
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+// Las fichas: pieza, cable, pin de la computadora y pieza de la placa. La de una línea de la lámina está en FichaLinea.tsx.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { caminosHasta } from '../dominio/mitades';
 import { cablesDelPin, otraPunta, type Paso } from '../dominio/recorrido';
@@ -10,23 +10,24 @@ import { cablesDeLaPieza } from '../estado/pieza';
 import { redEntera, seguir, useAuto, useVigentes } from '../estado/selectores';
 import { nav, useEnsamblado, useVista } from '../estado/tienda';
 import type { AutoAbierto, Elegido } from '../estado/tipos';
+import { useArrastrar, type Alto } from './comunes/arrastrar';
 import { Aviso, Chip, Estado, Muestra, plural, tonosVia } from './comunes/datos';
+import { Anotar, Cabeza } from './comunes/partesFicha';
 import { Icono } from './comunes/Icono';
 import { Imagen } from './comunes/Imagen';
+import { CodigosDeLaPieza } from './Codigo';
 import { noLeLlega } from './Corte';
+import { FichaLinea } from './FichaLinea';
 import { Medir } from './Medir';
 import { NotasDe } from './NotasDe';
 
-const Cerrar = () => <button className="redondo" onClick={nav.cerrarFicha} aria-label="Cerrar ficha"><Icono de="cerrar" grueso={2.4} /></button>;
-const Cabeza = ({ izq, titulo, children }: { izq?: ReactNode; titulo: string; children?: ReactNode }) => <header>{izq}<div><h2>{titulo}</h2>{children}</div><Cerrar /></header>;
-
 export function Ficha() {
-  const auto = useAuto(), { elegido, pestana } = useVista(), ref = useRef<HTMLElement>(null);
-  const clave = JSON.stringify(elegido);
+  const auto = useAuto(), { elegido, pestana } = useVista(), ref = useRef<HTMLElement>(null), [alto, setAlto] = useState<Alto>('media');
+  const clave = JSON.stringify(elegido), arrastrar = useArrastrar(ref, setAlto, nav.cerrarFicha);
   useEffect(() => { ref.current?.scrollTo(0, 0); }, [clave]);
   if (!auto || !elegido || (pestana !== 'circuito' && pestana !== 'computadora')) return null;
   const que = contenido(auto, elegido);
-  return que && <aside ref={ref} className="ficha" key={clave} data-elegido={elegido.tipo === 'pin' ? elegido.n : elegido.id} aria-label="Ficha">{que}</aside>;
+  return que && <aside ref={ref} className={`ficha ${alto}`} key={clave} {...arrastrar} data-elegido={elegido.tipo === 'pin' ? elegido.n : elegido.tipo === 'linea' ? 'linea' : elegido.id} aria-label="Ficha">{que}</aside>;
 }
 
 function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
@@ -34,21 +35,9 @@ function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
     case 'pieza': { const p = auto.piezas.get(e.id); return p && <FichaPieza pieza={p} />; }
     case 'cable': { const c = auto.cables.get(e.id); return c && <FichaCable {...c} />; }
     case 'pin': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPin ecu={ecu} conector={e.conector} n={e.n} />; }
+    case 'linea': { const lamina = auto.datos.laminas.find((l) => l.id === e.lamina); return lamina && <FichaLinea lamina={lamina} x={e.x} y={e.y} />; }
     case 'placa': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPlaca ecu={ecu} lado={e.lado} id={e.id} />; }
   }
-}
-
-/** Los tres botones de abajo de cada ficha. */
-function Anotar({ sobre, cable }: { sobre: Parameters<typeof NotasDe>[0]['sobre']; cable?: boolean }) {
-  const abrir = (clase: 'nota' | 'correccion' | 'confirmacion' | 'falla_resuelta') => nav.ir({ capa: { tipo: 'nota', clase, sobre } });
-  return (
-    <div className="botonera">
-      <button className="btn" onClick={() => abrir('nota')}>Anotar algo</button>
-      <button className="btn" onClick={() => abrir('correccion')}>Esto está mal</button>
-      <button className="btn" onClick={() => abrir('confirmacion')}>Lo comparé, está bien</button>
-      {!cable && <button className="btn" onClick={() => abrir('falla_resuelta')}>Aquí estaba la falla</button>}
-    </div>
-  );
 }
 
 // ---------------------------------------------------------------- Pieza
@@ -86,6 +75,7 @@ function FichaPieza({ pieza: p }: { pieza: Pieza }) {
     </>}
     {!!p.fallas?.length && <><h3>Fallas conocidas</h3><ul className="lista">{p.fallas.map((f) => <li key={f.sintoma}>{f.sintoma}{f.causa && <span className="gris">. {f.causa}</span>}</li>)}</ul></>}
     {!!p.codigos_falla?.length && <><h3>Códigos del escáner</h3><ul className="lista">{p.codigos_falla.map((f) => <li key={f.codigo}><b className="n">{f.codigo}</b> {f.texto}</li>)}</ul></>}
+    <CodigosDeLaPieza pieza={p} />
     {!!p.repuestos?.length && <><h3>Números de repuesto</h3><ul className="lista">{p.repuestos.map((r) => <li key={r.numero}><b className="n">{r.numero}</b> <span className="gris">{r.marca}</span></li>)}</ul></>}
     <NotasDe sobre={{ auto: auto.datos.auto.id, componente: p.id }} />
     <Anotar sobre={{ componente: p.id }} />

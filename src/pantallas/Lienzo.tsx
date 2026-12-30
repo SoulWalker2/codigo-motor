@@ -13,6 +13,8 @@ export interface MandoLienzo {
   acercar(factor: number): void;
   /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre. */
   mostrar(caja: Caja, altoLibre: number): void;
+  /** Igual, pero acercándose todo lo que se pueda sin que se salga. */
+  enfocar(caja: Caja): void;
   /** Si toda esa parte está a la vista. Antes, si la persona no movió nada, lo encuadra en el lugar que haya. */
   seVe(caja: Caja): boolean;
   camara(): CamaraGuardada;
@@ -33,6 +35,8 @@ interface Props {
   maximo?: number;
   /** Con esta escala o menos, se esconden los detalles. */
   lejos?: number;
+  /** Pasa a lo de adentro cuánto mide un píxel de pantalla en unidades del dibujo, en `--z`. */
+  conEscala?: boolean;
   etiqueta: string;
   clase?: string;
 }
@@ -40,7 +44,7 @@ interface Props {
 const MINIMO_MOVIDO = 8;
 const SIN_BOTONES = (): Margen => ({ arriba: 8, abajo: 8, izquierda: 8, derecha: 8 });
 
-export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = SIN_BOTONES, maximo = 4, lejos = 0, etiqueta, clase = '' }: Props) {
+export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = SIN_BOTONES, maximo = 4, lejos = 0, conEscala = false, etiqueta, clase = '' }: Props) {
   const marco = useRef<HTMLDivElement>(null), mundo = useRef<HTMLDivElement>(null);
   const cam = useRef<Camara>({ x: 0, y: 0, z: 1 });
   const tocado = useRef(false); // si la persona ya lo acomodó, no se vuelve a encuadrar solo
@@ -61,8 +65,9 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     // Mientras se mueve va por la placa de video; al parar se vuelve a dibujar nítido.
     el.classList.add('moviendo');
     clearTimeout(quieto.current);
-    quieto.current = setTimeout(() => el.classList.remove('moviendo'), 160);
-  }, [lejos]);
+    // Lo que se dibuja encima de una lámina tiene que verse igual de grueso de cerca y de lejos. `--z` se cambia recién al parar.
+    quieto.current = setTimeout(() => { el.classList.remove('moviendo'); if (conEscala) el.style.setProperty('--z', String(1 / cam.current.z)); }, 160);
+  }, [lejos, conEscala]);
 
   const poner = useCallback((c: Camara) => {
     const { w, h, min, max } = medidas(), z = Math.max(min, Math.min(max, c.z));
@@ -90,6 +95,11 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
       if (!tocado.current) encuadrar();
       const { w, h } = medidas(), { x, y, z } = cam.current;
       return caja.x * z + x >= 0 && caja.y * z + y >= 0 && (caja.x + caja.ancho) * z + x <= w && (caja.y + caja.alto) * z + y <= h;
+    },
+    enfocar(caja) {
+      const { w, h, max } = medidas(), z = Math.min(max, w * 0.7 / Math.max(caja.ancho, 1), h * 0.7 / Math.max(caja.alto, 1));
+      tocado.current = true;
+      poner({ z, x: w / 2 - (caja.x + caja.ancho / 2) * z, y: h / 2 - (caja.y + caja.alto / 2) * z });
     },
     camara: () => ({ ...cam.current, suya: tocado.current }),
     volverA(c) { if (c.suya) poner(c); else encuadrar(); },
@@ -162,7 +172,14 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     m.addEventListener('pointerdown', abajo_); m.addEventListener('pointermove', mover);
     m.addEventListener('pointerup', arriba_); m.addEventListener('pointercancel', cancelar);
     m.addEventListener('wheel', rueda, { passive: false });
+    // Después de levantar el dedo, el teléfono manda además un «clic» a lo que haya en ese lugar. Para entonces ahí ya está la ficha,
+    // que se acaba de abrir, y tocaría algo de ella sin que nadie lo haya pedido.
+    const sinClic = (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); };
+    // Y con el dedo apoyado un rato, que no ofrezca guardar la imagen.
+    const sinMenu = (e: MouseEvent) => { if ((e as PointerEvent).pointerType !== 'mouse') e.preventDefault(); };
+    m.addEventListener('touchend', sinClic, { passive: false }); m.addEventListener('contextmenu', sinMenu);
     return () => {
+      m.removeEventListener('touchend', sinClic); m.removeEventListener('contextmenu', sinMenu);
       m.removeEventListener('pointerdown', abajo_); m.removeEventListener('pointermove', mover);
       m.removeEventListener('pointerup', arriba_); m.removeEventListener('pointercancel', cancelar);
       m.removeEventListener('wheel', rueda);

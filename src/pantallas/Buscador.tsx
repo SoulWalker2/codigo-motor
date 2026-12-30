@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buscar, listaDePiezas, type Hallazgo } from '../dominio/buscar';
+import { buscarCodigos, leerCodigo } from '../dominio/codigos';
 import { colorDe, nombreColor } from '../dominio/colores';
-import { esperadoCorto } from '../dominio/medir';
 import { verPin } from '../dominio/textos';
-import type { Cable, Contenido, Pieza } from '../dominio/tipos';
+import type { Cable, Contenido } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
 import { abrirAuto, nav, useEnsamblado, useTienda } from '../estado/tienda';
 import type { Elegido, Vista } from '../estado/tipos';
+import { FilaCodigo, TarjetaCodigo } from './Codigo';
 import { Capa } from './comunes/Capa';
-import { Chip } from './comunes/datos';
+import { Chip, Plegado, plural } from './comunes/datos';
+import { FilaPieza } from './comunes/FilaPieza';
 
 const DE_ENTRADA = 30;
 
@@ -31,15 +33,6 @@ function Resultado({ h, datos, lugar, abrir }: { h: Hallazgo; datos: Contenido; 
   return <FilaPieza pieza={h.pieza} abrir={abrir} />;
 }
 
-function FilaPieza({ pieza: p, abrir }: { pieza: Pieza; abrir: (e: Elegido) => void }) {
-  const valor = p.pruebas?.[0] && esperadoCorto(p.pruebas[0].esperado);
-  return (
-    <button className="hallazgo" onClick={() => abrir({ tipo: 'pieza', id: p.id })}>
-      <span className="cod">{p.codigo}</span><span><b>{p.nombre}</b>{!!p.otros_nombres?.length && <span className="gris bloque">{p.otros_nombres.slice(0, 2).join(', ')}</span>}</span>{valor && <span className="n">{valor}</span>}
-    </button>
-  );
-}
-
 function FilaCable({ cable: c, datos, lugar, abrir }: { cable: Cable; datos: Contenido; lugar: string | null; abrir: (e: Elegido) => void }) {
   const cod = (id: string) => datos.componentes.find((p) => p.id === id)?.codigo ?? id, color = colorDe(c, lugar);
   return (
@@ -49,22 +42,31 @@ function FilaCable({ cable: c, datos, lugar, abrir }: { cable: Cable; datos: Con
   );
 }
 
-export function Buscador() {
-  const auto = useAuto(), filas = useTienda((s) => s.filas), lugar = useEnsamblado(), [texto, setTexto] = useState(''), ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { ref.current?.focus(); }, []);
-  const aqui = useMemo(() => (auto ? buscar(texto, auto.datos, lugar) : []), [texto, auto, lugar]);
+export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
+  const auto = useAuto(), filas = useTienda((s) => s.filas), lugar = useEnsamblado(), [texto, setTexto] = useState(inicial), ref = useRef<HTMLInputElement>(null);
+  // Si ya viene escrito, es para leer: no hace falta el teclado.
+  useEffect(() => { if (!inicial) ref.current?.focus(); }, [inicial]);
+  const codigo = useMemo(() => leerCodigo(texto), [texto]);
+  const aqui = useMemo(() => (auto && !codigo?.dato ? buscar(texto, auto.datos, lugar) : []), [texto, auto, lugar, codigo]);
   // Si en este auto no hay nada, mira en los otros: a veces se busca con el auto equivocado abierto.
-  const otros = useMemo(() => (texto.trim() && !aqui.length ? filas.filter((f) => f.id !== auto?.fila.id).map((f) => ({ f, r: buscar(texto, f.contenido, null).slice(0, 5) })).filter((x) => x.r.length) : []), [texto, aqui, filas, auto]);
+  const otros = useMemo(() => (texto.trim() && !aqui.length && !codigo ? filas.filter((f) => f.id !== auto?.fila.id).map((f) => ({ f, r: buscar(texto, f.contenido, null).slice(0, 5) })).filter((x) => x.r.length) : []), [texto, aqui, filas, auto, codigo]);
+  const codigos = useMemo(() => (codigo ? [] : buscarCodigos(texto)), [texto, codigo]);
   const abrir = (e: Elegido) => nav.irAPestana(e.tipo === 'pin' ? 'computadora' : 'circuito', e.tipo === 'pin' ? { elegido: e, ecu: e.ecu, ecuModo: 'pines' } : destino(auto!.datos, e));
   return (
     <Capa titulo="Buscar" bajada={auto ? `En ${auto.datos.auto.marca} ${auto.datos.auto.modelo}` : 'En todos los carros'} clase="buscador">
-      <input ref={ref} className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="G28, bulbo, verde/amarillo, 53…" aria-label="Qué buscas" value={texto} onChange={(e) => setTexto(e.target.value)}
+      <input ref={ref} className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="G28, bulbo, verde, 53, P0321…" aria-label="Qué buscas" value={texto} onChange={(e) => setTexto(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && aqui[0]) document.querySelector<HTMLButtonElement>('.hallazgo')?.click(); }} />
       <div className="hallazgos">
+        {codigo && <TarjetaCodigo leido={codigo} abrir={abrir} />}
         {!texto.trim() && auto && listaDePiezas(auto.datos.componentes).map((p) => <FilaPieza key={p.id} pieza={p} abrir={abrir} />)}
         {auto && aqui.slice(0, DE_ENTRADA).map((h) => <Resultado key={h.tipo === 'cable' ? `c${h.cable.id}` : h.tipo === 'pin' ? `n${h.pieza.id}.${h.pin.n}` : `p${h.pieza.id}`} h={h} datos={auto.datos} lugar={lugar} abrir={abrir} />)}
         {otros.map(({ f, r }) => <div key={f.clave}><h3>En {f.contenido.auto.marca} {f.contenido.auto.modelo}</h3>{r.map((h, i) => <Resultado key={i} h={h} datos={f.contenido} lugar={null} abrir={(e) => void abrirAuto(f.id, e.tipo === 'pin' ? { pestana: 'computadora', elegido: e, ecu: e.ecu } : destino(f.contenido, e))} />)}</div>)}
-        {texto.trim() && !aqui.length && !otros.length && (
+        {!!codigos.length && (
+          <Plegado key={aqui.length || otros.length ? 'con' : 'sin'} abierto={!aqui.length && !otros.length} titulo={plural(codigos.length, 'código del escáner', 'códigos del escáner')}>
+            {codigos.map((c) => <FilaCodigo key={c.codigo} codigo={c} abrir={() => setTexto(c.codigo)} />)}
+          </Plegado>
+        )}
+        {texto.trim() && !aqui.length && !otros.length && !codigo && !codigos.length && (
           <div className="tarjeta"><p>No encontré «{texto.trim()}». Prueba con el código del diagrama, el nombre del taller, el color del cable o el número del pin.</p>
             <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'nota', clase: 'pedido_dato', sobre: {}, causa: texto.trim() } })}>Pedir este dato</button></div>
         )}

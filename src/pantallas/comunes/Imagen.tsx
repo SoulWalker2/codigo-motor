@@ -1,7 +1,10 @@
 import { useEffect, useState, type ImgHTMLAttributes } from 'react';
 import { imagenes, useTienda } from '../../estado/tienda';
 
-/** La dirección temporal de una imagen guardada. null mientras carga; '' si no está. */
+/** La dirección temporal de una imagen: de un paquete, o de las fotos que sacó él. */
+export const urlDeImagen = (ruta: string, clave: string): Promise<string | null> => (ruta.startsWith('fotos/') ? imagenes.foto(ruta) : imagenes.paquete(clave, ruta));
+
+/** La misma, para mostrarla. null mientras carga; '' si no está. */
 export function useImagen(de: { ruta: string; foto?: boolean } | null): string | null {
   const clave = useTienda((s) => s.auto?.fila.clave);
   const ruta = de?.ruta, foto = de?.foto || ruta?.startsWith('fotos/');

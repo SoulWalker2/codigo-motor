@@ -4,10 +4,12 @@ import { nav } from '../../estado/tienda';
 import { Icono } from './Icono';
 
 export function Capa({ titulo, bajada, children, pie, cerrar = nav.cerrarCapa, clase = '' }: { titulo: string; bajada?: ReactNode; children: ReactNode; pie?: ReactNode; cerrar?: () => void; clase?: string }) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement>(null), antes = useRef(document.activeElement?.matches('button:focus-visible') ? document.activeElement as HTMLElement : null);
   useEffect(() => {
     // Quien usa teclado o lector de pantalla entra al panel; el buscador ya pone el foco en su campo.
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
+    // Al cerrar, el teclado sigue desde el botón que la abrió. Con el dedo no hace falta, y dejaría un borde marcado.
+    return () => { if (antes.current?.isConnected) antes.current.focus({ preventScroll: true }); };
   }, []);
   return (
     <div className={`capa ${clase}`} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>

@@ -19,7 +19,6 @@ import type { AutoAbierto, CarroTaller, Pregunta, Vista } from './tipos';
 
 export type Tema = 'claro' | 'oscuro';
 const CARRO_VACIO: CarroTaller = { descripcion: '', vin: '', sano: null };
-/** Cada cuántas notas se escribe sola la copia de seguridad. */
 
 interface Ajustes {
   nombre: string;
@@ -107,6 +106,7 @@ export function cambiarTema(tema: Tema = leer().tema === 'oscuro' ? 'claro' : 'o
   poner({ tema });
   try { localStorage.setItem(CLAVE_TEMA, tema); } catch { /* sin permiso */ }
   document.documentElement.dataset.tema = tema;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'oscuro' ? '#192025' : '#FFFFFF');
   void leer().plataforma?.vestirBarras(tema === 'oscuro');
 }
 

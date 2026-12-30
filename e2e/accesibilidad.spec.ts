@@ -1,0 +1,58 @@
+// Que se lea y se pueda usar: contraste, tamaños, nombres para el lector de pantalla. Lo revisa axe, de Deque, pantalla por pantalla.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { PAUSA, abrir, abrirAuto, pestana, tocarCable, tocarPieza } from './ayudas';
+
+for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, ninguna pantalla tiene algo que no se lea o no se pueda usar`, async ({ page }) => {
+  test.setTimeout(90_000);
+  const problemas: string[] = [];
+  const revisar = async (donde: string) => {
+    await page.waitForTimeout(PAUSA);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+    for (const v of violations) problemas.push(`${donde}: ${v.id}, ${v.nodes.length} veces. ${v.nodes[0]?.html.slice(0, 140)}`);
+  };
+  const cerrarFicha = () => page.getByLabel('Cerrar ficha').click(), cerrar = () => page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  const buscar = async (texto: string) => { await page.getByRole('button', { name: 'Buscar', exact: true }).click(); await page.getByLabel('Qué buscas').fill(texto); };
+
+  await abrir(page);
+  if (tema === 'oscura') await page.getByLabel('Pasar a pantalla oscura').click();
+  await revisar('carros');
+  await page.getByRole('button', { name: 'Ajustes y copia de seguridad' }).click(); await revisar('ajustes'); await cerrar();
+  await page.getByRole('button', { name: 'Llega un carro nuevo' }).click(); await revisar('pedir un carro'); await cerrar();
+
+  await abrirAuto(page); await revisar('circuito');
+  await tocarPieza(page, 's1'); await revisar('ficha de pieza');
+  await page.locator('.ficha > header h2').click(); await page.waitForTimeout(400); await revisar('ficha agrandada'); await cerrarFicha();
+  await tocarCable(page, 'c1'); await revisar('ficha de cable'); await cerrarFicha();
+  await page.getByRole('button', { name: 'Buscar un corte' }).click(); await revisar('buscar un corte'); await cerrar();
+  await page.getByRole('button', { name: 'Lámina', exact: true }).click(); await page.locator('.lamina').waitFor(); await revisar('lámina');
+
+  await buscar('bomba'); await revisar('buscador'); await cerrar();
+  await buscar('P0321'); await revisar('código del escáner'); await cerrar();
+  await buscar('P1570'); await revisar('código que no está'); await cerrar();
+
+  await pestana(page, 'Computadora'); await revisar('pines');
+  await page.locator('.pin').nth(4).click(); await revisar('ficha de pin'); await cerrarFicha();
+  await page.getByRole('button', { name: 'Por dentro' }).click(); await page.locator('.placa img').waitFor(); await revisar('placa');
+  await page.getByRole('button', { name: 'Girar' }).click(); await revisar('girar');
+  await pestana(page, 'Notas'); await revisar('notas');
+  expect(problemas).toEqual([]);
+});
+
+test('con el teclado: la pantalla de atrás no se puede usar, y al cerrar se vuelve al botón que la abrió', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await abrir(page);
+  const buscar = page.getByRole('button', { name: 'Buscar', exact: true });
+  await page.keyboard.press('Tab');
+  await expect(buscar).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Qué buscas')).toBeFocused();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement === document.body || Boolean(document.activeElement?.closest('.capa')))).toBe(true);
+  }
+  await page.getByLabel('Qué buscas').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.capa')).toHaveCount(0);
+  await expect(buscar).toBeFocused();
+});

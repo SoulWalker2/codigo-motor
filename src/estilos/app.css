@@ -8,6 +8,8 @@
   --txt: "Barlow", system-ui, sans-serif; --num: "Barlow Condensed", "Barlow", system-ui, sans-serif;
   --arriba: env(safe-area-inset-top, 0px); --abajo: env(safe-area-inset-bottom, 0px);
   --izq: env(safe-area-inset-left, 0px); --der: env(safe-area-inset-right, 0px);
+  /* Todo lo que se mueve arranca rápido y frena suave: la pantalla contesta apenas se toca. */
+  --curva: cubic-bezier(.23, 1, .32, 1);
   color-scheme: light;
 }
 :root[data-tema="oscuro"] {
@@ -25,17 +27,25 @@ body {
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; touch-action: manipulation; }
+/* Con el dedo apoyado un rato no se selecciona el texto de un botón. El de las fichas sí, para poder copiarlo. */
+button, summary, .cab { user-select: none; -webkit-user-select: none; }
 button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 [tabindex="-1"]:focus-visible { outline: 0; }
 h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; }
 h2 { font-size: 21px; }
 h3 { font-size: 17px; }
+h4 { font-size: 16px; font-weight: 600; }
 b { font-weight: 600; }
+p, li { text-wrap: pretty; }
+/* Solo para el lector de pantalla. */
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .gris { color: var(--tinta2); }
 .bloque { display: block; }
 .con-aire { margin-top: 12px; }
-.n { font-family: var(--num); font-weight: 600; font-size: 1.12em; }
+/* Cifras del mismo ancho, para comparar valores de un vistazo, y el número siempre junto a su unidad. */
+.n { font-family: var(--num); font-weight: 600; font-size: 1.12em; white-space: nowrap; }
+.n, .cod, td, .campo, .valor, .prueba > button { font-variant-numeric: tabular-nums; }
 .n.grande { font-size: 22px; }
 .icono { width: 24px; height: 24px; flex: none; }
 .abriendo { padding: 40vh 0; text-align: center; color: var(--tinta2); }
@@ -48,7 +58,7 @@ b { font-weight: 600; }
 .cab h1, .cab p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cab p { font-size: 14px; color: var(--tinta2); }
 .redondo { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-.redondo:active { background: var(--suave); }
+.redondo:active { background: var(--linea); }
 .redondo.chico { margin: -8px -8px -8px 0; color: var(--tinta2); }
 .redondo.chico .icono { width: 21px; height: 21px; }
 .cont { grid-area: cont; min-height: 0; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); }
@@ -70,9 +80,10 @@ b { font-weight: 600; }
 textarea.campo { padding: 10px 12px; min-height: 96px; resize: vertical; line-height: 1.35; }
 input[type="search"]::-webkit-search-cancel-button { width: 24px; height: 24px; }
 .btn { min-height: 52px; padding: 6px 16px; border-radius: 8px; border: 2px solid var(--tinta); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; line-height: 1.2; background: var(--panel); }
-.btn:active:not(:disabled) { background: var(--suave); }
+/* Al tocarlo se marca adentro y no cambia de tamaño: con guantes, si se achicara, el borde se escaparía del dedo. */
+.btn:active:not(:disabled) { background: var(--suave); box-shadow: inset 0 0 0 2px var(--tinta); }
 .btn.lleno { background: var(--tinta); color: var(--panel); }
-.btn.lleno:active:not(:disabled) { background: var(--tinta2); }
+.btn.lleno:active:not(:disabled) { background: var(--tinta2); box-shadow: none; }
 .btn.lleno.rojo { background: var(--peligro); border-color: var(--peligro); }
 .btn.ancho { width: 100%; }
 .btn.chico { min-height: 48px; padding: 4px 12px; border-width: 1.5px; font-size: 15px; }
@@ -80,9 +91,11 @@ input[type="search"]::-webkit-search-cancel-button { width: 24px; height: 24px; 
 .enlace { min-height: 48px; padding: 0 2px; text-decoration: underline; text-underline-offset: 3px; color: var(--tinta2); }
 .partes { display: inline-flex; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; padding: 3px; max-width: 100%; }
 .partes button { min-height: 48px; padding: 2px 14px; border-radius: 7px; font-size: 15px; line-height: 1.15; color: var(--tinta2); text-align: center; }
+.partes button:active:not([aria-pressed="true"]), .hallazgo:active, .cable:active, .camino button:active, .prueba > button:active { background: var(--suave); }
 .partes button[aria-pressed="true"] { background: var(--tinta); color: var(--panel); font-weight: 600; }
 .partes.ancho { display: flex; margin-top: 6px; }
 .partes.ancho button { flex: 1; padding-inline: 6px; }
+select, option { color: var(--tinta); background-color: var(--panel); }
 .elegir { min-height: 52px; max-width: 100%; border: 1px solid var(--linea); border-radius: 10px; background: var(--panel); padding: 0 10px; font-size: 15px; font-weight: 600; text-overflow: ellipsis; }
 .botonera { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .botonera .btn { flex: 1 1 45%; }
@@ -130,6 +143,18 @@ svg.dibujo { overflow: visible; }
 .etq text { font-family: var(--num); font-weight: 600; fill: var(--tinta); }
 .haysel .cb:not(.vivo), .haysel .pz:not(.viva), .haysel .etq:not(.viva) { opacity: .17; }
 .lejos .detalle { display: none; }
+.lamina.apagada { opacity: .2; }
+/* Al comparar hace falta ver también lo de alrededor: los números de pin y los textos. */
+.revision .lamina.apagada { opacity: .5; }
+.buscando { position: absolute; z-index: 3; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--tinta); color: var(--panel); padding: 10px 16px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
+/* La línea elegida en la lámina. --z es cuánto mide un píxel de pantalla: así se ve igual de gruesa de cerca y de lejos. */
+svg.linea { overflow: visible; pointer-events: none; }
+.linea path, .linea circle { fill: none; stroke: #10161A; stroke-linecap: round; stroke-linejoin: round; }
+.linea .banda { stroke-opacity: .5; stroke-width: max(15px * var(--z, 1), var(--luz, 0px) + 8px * var(--z, 1)); }
+:root[data-tema="oscuro"] .linea .banda { stroke: #fff; }
+.linea .salto { stroke-width: calc(5px * var(--z, 1)); stroke-dasharray: .1px calc(11px * var(--z, 1)); }
+.linea .duda { r: calc(12px * var(--z, 1)); stroke-width: calc(3px * var(--z, 1)); }
+:root[data-tema="oscuro"] .linea .salto, :root[data-tema="oscuro"] .linea .duda { stroke: #fff; paint-order: stroke; filter: drop-shadow(0 0 1px #10161A); }
 .zona { --g: inherit; fill: transparent; stroke: #10161A; stroke-width: calc(3px * var(--g, 1)); stroke-dasharray: calc(9px * var(--g, 1)) calc(6px * var(--g, 1)); }
 .zona.propia { stroke-dasharray: calc(2px * var(--g, 1)) calc(5px * var(--g, 1)); stroke-linecap: round; }
 .zona.sigue { stroke-dasharray: none; fill: rgb(16 22 26 / .07); }
@@ -138,10 +163,11 @@ svg.dibujo { overflow: visible; }
 .oscuro .zona.nueva { stroke: #fff; fill: rgb(255 255 255 / .25); }
 
 /* ---- Ficha ---- */
-.ficha { position: absolute; inset: auto 0 0 0; z-index: 5; max-height: 64%; overflow: auto; background: var(--panel); border-top: 3px solid var(--tinta); padding: 0 16px 24px; overscroll-behavior: contain; animation: subir .16s ease-out; }
+.ficha { position: absolute; inset: auto 0 0 0; z-index: 5; max-height: 64%; overflow: auto; background: var(--panel); border-top: 3px solid var(--tinta); padding: 0 16px 24px; overscroll-behavior: contain; animation: subir .2s var(--curva); }
 @keyframes subir { from { transform: translateY(24px); opacity: .4; } }
 .ficha > header { position: sticky; top: 0; z-index: 2; background: var(--panel); display: flex; gap: 12px; align-items: flex-start; margin: 0 -16px 8px; padding: 12px 8px 8px 16px; }
 .ficha > header > div { flex: 1; min-width: 0; align-self: center; }
+.asa { display: none; }
 .ficha h3 { margin: 22px 0 8px; }
 .ficha .otros { margin: -4px 0 12px; font-size: 15px; }
 .cod { font: 600 28px/1 var(--num); border: 2.5px solid var(--tinta); border-radius: 6px; padding: 7px 10px 8px; flex: none; max-width: 45%; overflow-wrap: anywhere; }
@@ -244,11 +270,20 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .foto-grande img { max-width: 100vw; max-height: 100dvh; }
 .sin-imagen { display: grid; place-items: center; min-height: 60px; color: var(--tinta2); font-size: 14px; background: var(--suave); border-radius: 8px; }
 .hallazgos { display: grid; }
-.hallazgo { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--linea); width: 100%; }
+/* Un carro completo trae cientos de piezas: las que no se ven no se dibujan. */
+.hallazgo { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--linea); width: 100%; content-visibility: auto; contain-intrinsic-size: auto 57px; }
 .hallazgo > span:nth-child(2) { flex: 1; min-width: 0; }
 .hallazgo .cod { font-size: 20px; padding: 5px 8px 6px; min-width: 44px; text-align: center; border-width: 2px; }
 .hallazgo > .n { font-size: 19px; }
 .hallazgo .bloque { font-size: 14.5px; line-height: 1.3; }
+.codigo { display: grid; gap: 14px; align-content: start; padding: 4px 0 20px; }
+.codigo > header { display: flex; gap: 12px; align-items: flex-start; }
+.codigo > header > div { flex: 1; min-width: 0; align-self: center; }
+.codigo h4 { margin-bottom: 2px; }
+.codigo .lista { margin-top: -8px; }
+.codigo .estado { margin-top: 0; }
+.codigos .estado { margin: 0 0 8px; }
+.hallazgos > details { border-top: 1px solid var(--linea); }
 
 /* ---- Computadora ---- */
 .grupo { display: grid; gap: 10px; min-width: 0; }
@@ -258,7 +293,8 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .pin { min-height: 60px; border-radius: 7px; border: 1.5px solid var(--linea); display: grid; place-items: center; align-content: center; gap: 2px; background: var(--papel); text-align: center; }
 .pin b { font: 600 23px/1 var(--num); }
 .pin span { font-size: 14px; line-height: 1.1; color: var(--tinta2); }
-.pin.libre { opacity: .45; }
+.pin.libre { border-style: dashed; background: transparent; }
+.pin.libre b { font-weight: 500; color: var(--tinta2); }
 .pin[aria-pressed="true"] { background: var(--tinta); color: var(--panel); border-color: var(--tinta); }
 .pin[aria-pressed="true"] span { color: inherit; }
 .conector, .placa { scroll-margin-top: 10px; }
@@ -267,6 +303,9 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .placa button { position: absolute; border: 3px solid #fff; border-radius: 6px; box-shadow: 0 0 0 2px #10161A; pointer-events: none; }
 .placa button[aria-pressed="true"] { background: rgb(255 255 255 / .38); }
 .escena { height: min(300px, 70dvh); perspective: 900px; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; touch-action: none; cursor: grab; overflow: hidden; }
+.tres-d { height: min(340px, 70dvh); position: relative; }
+.tres-d canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tres-d:active { cursor: grabbing; }
 .caja3d { position: relative; transform-style: preserve-3d; }
 .caja3d .cara { position: absolute; display: grid; place-items: center; backface-visibility: hidden; color: #20262A; font: 600 15px/1.2 var(--num); text-align: center; border: 1px solid #6C777E; overflow: hidden; }
 .cara img { width: 100%; height: 100%; object-fit: cover; }
@@ -276,6 +315,8 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .cara .etiqueta b { font-size: 21px; }
 .cara .etiqueta i { font-style: normal; letter-spacing: 2px; }
 .caras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.llegada { padding: 10px 0; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.llegada .bloque { flex-basis: 100%; }
 .tres { margin-top: 12px; border-bottom: 1px solid var(--linea); }
 .tres > div { border-top: 1px solid var(--linea); padding: 10px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
 .tres b { font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; text-align: right; max-width: 46vw; }
@@ -293,7 +334,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 
 /* ---- Pantallas por encima ---- */
 .capa { position: fixed; inset: 0; z-index: 20; background: rgb(8 12 15 / .5); display: grid; }
-.capa > section { background: var(--fondo); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; min-width: 0; outline: 0; animation: subir .16s ease-out; }
+.capa > section { background: var(--fondo); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; min-width: 0; outline: 0; animation: subir .2s var(--curva); }
 .capa > section > header { background: var(--panel); border-bottom: 1px solid var(--linea); display: flex; align-items: center; gap: 8px; padding: calc(8px + var(--arriba)) calc(6px + var(--der)) 8px calc(16px + var(--izq)); }
 .capa > section > header > div { flex: 1; min-width: 0; }
 .capa > section > header p { font-size: 14px; }
@@ -360,6 +401,13 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 @media (max-width: 559px), (max-width: 899px) and (min-height: 501px) {
   .con-ficha .sobre { display: none; }
   .con-ficha .hoja { padding-bottom: 62vh; }
+  .con-ficha .tres-d { height: min(210px, 28dvh); }
+  /* El encabezado se agarra con el dedo para agrandarla o cerrarla: comunes/arrastrar.ts. */
+  .ficha > header { padding-top: 22px; touch-action: none; }
+  .asa { display: block; position: absolute; inset: 0 0 auto; height: 22px; }
+  .asa::before { content: ""; position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--linea); }
+  .asa:focus-visible { outline-offset: -3px; }
+  .ficha.entera { max-height: 100%; }
   /* Con el teclado abierto la ficha usa todo el lugar. La clase la pone y la saca Medir.tsx, con una demora al salir del campo: si la ficha cambiara de tamaño
      en el momento de tocar «Guardar», el botón se movería antes de recibir el toque. */
   .escribiendo .nav { display: none; }
@@ -386,7 +434,11 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
   .capa.revision > section { width: min(1100px, 96vw); }
   .capa.alta > section { width: min(820px, 96vw); }
   .hoja { max-width: 860px; }
-  .btn:hover:not(:disabled):not(.lleno), .redondo:hover, .hallazgo:hover, .cable:hover { background: var(--suave); }
+}
+/* Solo con mouse: en una pantalla táctil, el último botón tocado quedaría marcado. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled):not(.lleno), .redondo:hover, .hallazgo:hover, .cable:hover, .camino button:hover, .prueba > button:hover, .partes button:hover:not([aria-pressed="true"]), .nav button:hover, .pin:hover:not([aria-pressed="true"]) { background: var(--suave); }
+  .btn.lleno:hover:not(:disabled):not(.rojo) { background: var(--tinta2); }
 }
 
 /* ---- Teléfono acostado: el alto es para el dibujo, y los botones van a los costados ---- */

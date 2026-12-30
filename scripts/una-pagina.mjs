@@ -11,7 +11,7 @@ const archivo = (ext) => { const f = readdirSync(join(ORIGEN, 'assets')).filter(
 const icono = Buffer.from(readFileSync(join(RAIZ, 'public/icono.svg'))).toString('base64');
 
 const html = `<!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
 <title>Punta a Punta</title>

@@ -37,7 +37,37 @@ test('por dentro: una pieza chica se elige por cercanía y contesta las tres pre
   expect(placa.y + placa.height).toBeLessThanOrEqual(ficha.y);
 });
 
-test('girar: se mueve con el dedo y va a cada cara', async ({ page }) => {
+test('en 3D: gira, se toca un pin, y con la tapa abierta se toca una pieza de la placa', async ({ page }) => {
+  await page.getByRole('button', { name: 'Girar' }).click();
+  const tres = page.locator('.tres-d.lista'), foto = () => tres.screenshot(), tocar = async (x: number, y: number) => { const r = (await tres.boundingBox())!; await page.touchscreen.tap(r.x + r.width * x, r.y + r.height * y); };
+  await expect(tres.locator('canvas')).toBeVisible();
+  await page.waitForTimeout(300);
+  const antes = await foto(), r = (await tres.boundingBox())!;
+  await page.mouse.move(r.x + 150, r.y + 150); await page.mouse.down(); await page.mouse.move(r.x + 230, r.y + 130, { steps: 5 }); await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect((await foto()).equals(antes)).toBe(false);
+  await expect(page.locator('.ficha')).toHaveCount(0); // arrastrar no es tocar
+
+  await page.getByRole('button', { name: 'Frente' }).click();
+  await page.waitForTimeout(700);
+  await tocar(0.4, 0.47);
+  await expect(page.locator('.ficha > header .cod')).toHaveText('2');
+  await expect(page.locator('.ficha h2')).toHaveText('Control del relé de la bomba');
+  await page.getByLabel('Cerrar ficha').click();
+
+  await page.getByRole('button', { name: 'Abrir la tapa' }).click();
+  await page.getByRole('button', { name: 'Arriba' }).click();
+  await page.waitForTimeout(800);
+  await tocar(0.51, 0.48);
+  await expect(page.locator('.ficha h2')).toHaveText('Procesador');
+  await page.goBack();
+  await expect(page.locator('.ficha')).toHaveCount(0);
+});
+
+test('si el aparato no puede con el 3D, queda la caja simple y gira igual', async ({ page }) => {
+  await page.addInitScript(() => { const de = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) { return /webgl/.test(tipo) ? null : (de as (...a: unknown[]) => unknown).call(this, tipo, ...resto); } as typeof de; });
+  await page.reload();
+  await pestana(page, 'Computadora');
   await page.getByRole('button', { name: 'Girar' }).click();
   const caja = page.locator('.caja3d'), giro = () => caja.evaluate((e) => (e as HTMLElement).style.transform);
   await page.getByRole('button', { name: 'Frente' }).click();

@@ -1,13 +1,14 @@
-// La computadora que gira: una caja hecha con CSS y las seis fotos. No hace falta un motor 3D.
+// La computadora que gira, simple: una caja hecha con CSS y las seis fotos. Para las que carga él, y para los aparatos que no pueden mostrar el modelo de Modelo3D.tsx.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { verNumero } from '../dominio/etiqueta';
 import type { Cara } from '../dominio/tipos';
 import { Imagen } from './comunes/Imagen';
 
-const NORMAL = { ancho: 150, alto: 40, fondo: 130 };
+/** Las que se usan si el paquete no trae las medidas. */
+export const MEDIDAS = { ancho: 150, alto: 40, fondo: 130 };
 const VISTAS: [Cara, string, number, number][] = [['frente', 'Frente', 0, 0], ['arriba', 'Arriba', -90, 0], ['atras', 'Atrás', 0, 180], ['abajo', 'Abajo', 90, 0], ['izquierda', 'Izquierda', 0, 90], ['derecha', 'Derecha', 0, -90]];
 
-export function Caja3D({ marca, numero, conector, medidas = NORMAL, fotos }: { marca: string; numero: string; conector: string; medidas?: { ancho: number; alto: number; fondo: number } | undefined; fotos: Partial<Record<Cara, string>> }) {
+export function Caja3D({ marca, numero, conector, medidas = MEDIDAS, fotos }: { marca: string; numero: string; conector: string; medidas?: { ancho: number; alto: number; fondo: number } | undefined; fotos: Partial<Record<Cara, string>> }) {
   const caja = useRef<HTMLDivElement>(null), giro = useRef({ x: -24, y: -32 }), dedo = useRef<[number, number] | null>(null), [solo, setSolo] = useState(true);
   const f = 236 / Math.max(medidas.ancho, medidas.fondo), a = medidas.ancho * f, h = medidas.alto * f, p = medidas.fondo * f;
 

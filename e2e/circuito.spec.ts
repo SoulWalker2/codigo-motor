@@ -1,6 +1,10 @@
 // Fases 2, 3 y 5: tocar un cable, compararlo con la lámina y encontrar un corte.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { PAUSA, abrir, abrirAuto, exportar, medioDelCable, pestana, tocarCable, tocarPieza } from './ayudas';
+import { medioDeRuta } from '../src/dominio/geometria';
+import type { Circuito, Pieza } from '../src/dominio/tipos';
+import { EJEMPLOS, PAUSA, abrir, abrirAuto, exportar, medioDelCable, pestana, tocarCable, tocarPieza } from './ayudas';
 
 const CABLES = Array.from({ length: 14 }, (_, i) => `c${i + 1}`);
 
@@ -116,6 +120,44 @@ test('la lámina: tocar una zona abre su ficha, y se puede marcar una pieza nuev
   expect(eventos[0]).toMatchObject({ tipo: 'correccion', sobre: { lamina: 'lam-bomba', componente: 'b30' }, propuesta: { campo: 'zona', valor: { componente: 'b30' } } });
 });
 
+test('en la lámina, cada línea se sigue de punta a punta y dice qué cable es', async ({ page }) => {
+  const { cables, dibujo } = JSON.parse(readFileSync(join(EJEMPLOS, 'demo-inventado/circuitos/bomba-y-giro.json'), 'utf8')) as Circuito, codigos = new Map((JSON.parse(readFileSync(join(EJEMPLOS, 'demo-inventado/componentes.json'), 'utf8')).componentes as Pieza[]).map((p) => [p.id, p.codigo]));
+  const sinMarca = new Set(['b30', 'b15', 'gnd1']);
+  await page.getByRole('button', { name: 'Lámina', exact: true }).click();
+  await page.locator('.lamina').waitFor();
+  await page.waitForTimeout(PAUSA);
+  for (const c of cables) {
+    // La lámina de ejemplo es el mismo dibujo, corrido 40. Se toca de verdad, con el dedo: el toque no tiene que pasar a la ficha que se abre.
+    const [x, y] = medioDeRuta(dibujo.rutas.find((r) => r.cable === c.id)!.puntos), hoja = (await page.locator('.lamina').first().boundingBox())!;
+    await page.touchscreen.tap(hoja.x + (x + 40) * hoja.width / 890, hoja.y + (y + 40) * hoja.height / 1150);
+    const ficha = page.locator('.ficha[data-elegido="linea"]'), puntas = [c.de.componente, c.a.componente], marcadas = puntas.filter((p) => !sinMarca.has(p));
+    await expect(ficha, c.id).toBeVisible();
+    expect((await ficha.locator('.hallazgo .cod').allTextContents()).sort(), c.id).toEqual(marcadas.map((p) => codigos.get(p)!).sort());
+    await expect(ficha.getByRole('button', { name: 'Decir qué pieza es' }), c.id).toHaveCount(puntas.length - marcadas.length);
+    // Entre la computadora y el sensor de giro hay dos cables: ahí muestra los dos, porque el dibujo solo no alcanza para saber cuál es.
+    const iguales = cables.filter((k) => [k.de.componente, k.a.componente].sort().join() === [...puntas].sort().join()).length;
+    if (marcadas.length === 2) await expect(ficha.locator('.cable'), c.id).toHaveCount(iguales);
+    await page.getByLabel('Cerrar ficha').click();
+    await page.waitForTimeout(PAUSA);
+  }
+});
+
+test('una pieza sin marcar se marca sola desde la línea que llega a ella', async ({ page }) => {
+  await page.getByRole('button', { name: 'Lámina', exact: true }).click();
+  await page.locator('.lamina').waitFor();
+  await page.waitForTimeout(PAUSA);
+  const hoja = (await page.locator('.lamina').first().boundingBox())!;
+  await page.touchscreen.tap(hoja.x + 170 * hoja.width / 890, hoja.y + 142 * hoja.height / 1150);
+  await expect(page.locator('.ficha h2')).toHaveText('Línea que sale de F1');
+  await page.getByRole('button', { name: 'Decir qué pieza es' }).click();
+  await page.getByLabel('Buscar la pieza').fill('positivo de bat');
+  await page.locator('.capa .hallazgo').first().click();
+  await expect(page.locator('.ficha h2')).toHaveText('Línea de 30 a F1');
+  await page.locator('.ficha .cable').click();
+  await expect(page.locator('.ficha h2')).toHaveText('Cable rojo');
+  await expect(page.locator('[data-cable="c1"]')).toHaveClass(/vivo/);
+});
+
 test('desde Carros se entra directo a comparar, y la cuenta baja con cada cable', async ({ page }) => {
   await pestana(page, 'Carros');
   const auto = page.locator('[data-auto="demo-inventado"]');
@@ -135,6 +177,7 @@ test('revisión: compara los cables dudosos uno por uno y guarda quién lo dijo'
   await page.locator('.capa').getByLabel('¿Cómo te llamas?').fill('Ñandú');
   await page.getByRole('button', { name: 'Empezar' }).click();
   await expect(page.locator('.revision .lienzo')).toHaveCount(2);
+  await expect(page.locator('.revision')).toContainText('En la lámina está encendida la línea que une U1 con S2');
   await expect(page.locator('.cual')).toContainText('azul con raya amarilla');
   await page.getByRole('button', { name: 'Coincide' }).click();
   await expect(page.locator('.cual')).toContainText('sin color cargado');

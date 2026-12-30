@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // En la nube ya hay un Chrome instalado y CHROME_PATH dice dónde. En GitHub y en la PC se usa el de Playwright.
 const executablePath = process.env.CHROME_PATH;
-const lanzar = executablePath ? { launchOptions: { executablePath } } : {};
+// Sin placa de video, el 3D se dibuja con el procesador: hay que pedírselo.
+const lanzar = { launchOptions: { args: ['--enable-unsafe-swiftshader'], ...(executablePath ? { executablePath } : {}) } };
 const PUERTO = 4179;
 
 export default defineConfig({
