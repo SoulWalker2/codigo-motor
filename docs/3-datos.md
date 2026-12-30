@@ -42,6 +42,17 @@ Hay dos niveles, y el primero ya sirve solo:
 
 Sin el primer nivel la app estaría vacía durante meses.
 
+### Los textos de la lámina
+
+Una lámina puede llevar `textos` (cada palabra con su lugar) e `idioma` (`de`, `pt`, `es`, `en`). Con eso, en la app se toca un código y dice qué suele ser, se busca «G28» en todas las hojas, y al final de una línea que dice en qué pista sigue, hay un botón que lleva ahí.
+
+- Salen del propio PDF, no de una IA: `node herramientas/textos-pdf.mjs <pdf> <hoja> <lámina.json>`.
+- Lo que la app dice de un código («G28 suele ser el sensor de cigüeñal») sale de `datos/nomenclatura-vw.json`, con sus fuentes. Es lo que significa la letra en general, **no lo que hay en ese auto**, y la app lo dice así.
+
+### Los diagramas que agrega él
+
+Desde el teléfono o la PC se puede abrir un PDF o la foto de un papel y tocar sus líneas enseguida, sin esperar un paquete. Queda como una nota con `campo: lamina`, y viaja con las demás. Cuando vuelve en un paquete, la lámina lleva **el mismo `id`** que traía la nota: así la app no la muestra dos veces.
+
 ## Cuánto confiar: los cinco estados
 
 | Estado | Significa | Quién lo pone |
@@ -129,6 +140,7 @@ Siempre lleva `campo`, que dice de qué se trata, y `valor`.
 | `correccion` de un cable | `conexion` | A dónde va, escrito por él |
 | `correccion` de una lámina | `zona` | `componente` y su rectángulo: `x`, `y`, `w`, `h`, de 0 a 1 |
 | `correccion` o `nota` | `ecu` | Una computadora que cargó desde el teléfono: números, medidas, fotos de cada cara y piezas de la placa |
+| `nota` | `lamina` | Un diagrama que agregó él: `id` (`mia-…`), `titulo`, `imagen`, `ancho`, `alto`, `idioma`, `textos`, y de qué `archivo` y `pagina` salió |
 | `correccion` | `texto` | Cualquier otra cosa, escrita por él |
 | `confirmacion` | `confirmado` | `por` (su nombre) y `contra` (`diagrama` o `auto`) |
 | `falla_resuelta` | `falla` | `sintoma`, `codigo` y `causa` |
@@ -136,6 +148,8 @@ Siempre lleva `campo`, que dice de qué se trata, y `valor`.
 Las correcciones llevan además `como`: `en_el_auto`, `otro_diagrama` o `me_parece`. De eso depende si el dato nuevo es `medido` o queda `contradictorio`.
 
 Dos valores especiales en `medicion`: una respuesta de sí o no se guarda como 1 o 0 con la unidad `sí/no`, y «infinito» (lo que el tester marca como OL) se guarda como 1000000000 Ω.
+
+Las notas de un auto que pidió y todavía no tiene paquete llevan de `auto` un `pedido-…`, que sale del `id` de su nota `pedido_auto`. El paquete de ese auto se arma **con ese mismo `id`**: si no, sus diagramas y sus notas quedan sueltos.
 
 El archivo `.vwnotas` es un zip con `eventos.jsonl`, `resumen.md` (lo mismo, para leer), `LEEME-IA.md` (instrucciones para la IA) y `fotos/`. Hay un ejemplo en `datos/ejemplos/notas-exportadas/`.
 

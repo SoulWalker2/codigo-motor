@@ -27,9 +27,11 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 |---|---|---|
 | **Carros** | Un bloque por auto, con lo que falta, y «Llega un carro nuevo» | Lo que falta se escribe para él, con cómo conseguirlo |
 | **Circuito** | El dibujo a pantalla completa. Arriba: dónde se armó y Circuito o Lámina | «Dónde se armó» cambia los colores al instante |
+| **Lámina** | El diagrama original. Se toca una pieza, una línea o un código | Una línea seguida en la imagen no es un dato: dice por dónde va el dibujo |
+| **Agregar un diagrama** | Elegir las hojas de un PDF, o enderezar la foto de un papel por sus cuatro esquinas | Al guardar se abre la hoja, lista para tocar |
 | **Ficha de pieza** | Peligros, Medir, Qué es, Pines y cables, Fallas | Se abre sin tapar la pieza elegida |
 | **Ficha de cable** | Color, De punta a punta, Cuánto confiar | Cada parada del recorrido se puede tocar |
-| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila |
+| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila. En «Girar» también se tocan |
 | **Notas** | Todo lo anotado y «Exportar para la IA» | Se puede leer antes de mandar |
 
 ## Tocar un cable
@@ -40,6 +42,21 @@ Al elegir un cable:
 
 - Se engrosa todo el recorrido y unos puntos avanzan por él. Se respeta «reducir movimiento».
 - Lo demás baja al 17 % de opacidad. No desaparece, para no perder la ubicación.
+
+## Seguir una línea en la lámina
+
+La lámina es una imagen: no sabe de cables. Al tocar una línea, la app la sigue por el dibujo y la pinta.
+
+- Se detiene en una pieza, en el borde de la hoja o donde no está segura. **Nunca salta de un cable a otro en un cruce sin punto.**
+- La ficha muestra los textos que tiene pegados (color, sección, pin) **tal como están impresos**, y los códigos de las dos puntas. No los da por ciertos.
+- Si en la punta hay un número en un recuadro, ofrece el botón para seguir en la otra hoja.
+- Si se detuvo antes, se toca más adelante y sigue desde ahí.
+
+## Dedos y movimiento
+
+- La ficha se sube y se baja arrastrando, y siempre hay un botón que hace lo mismo.
+- Un botón apretado se marca por dentro, no se achica: con guantes el borde se escapa.
+- Nada se mueve solo, y con «reducir movimiento» tampoco lo que se mueve al tocar.
 
 ## Medir
 

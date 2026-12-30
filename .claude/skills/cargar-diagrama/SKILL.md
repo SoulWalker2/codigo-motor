@@ -23,13 +23,15 @@ Deja el original en `datos-privados/fuentes/<auto>/` y regístralo en `fuentes.j
 
 ## 2. Sacar todo lo que no necesite visión
 
-Prueba `pdftotext -bbox archivo.pdf` (viene con Poppler; si no está, `pdfjs-dist` en Node hace lo mismo). Si salen palabras, el PDF tiene texto real: toma de ahí códigos, pines, colores y secciones, con sus posiciones. Usa visión solo para lo que no es texto: por dónde va cada línea.
+Corre `node herramientas/textos-pdf.mjs <archivo.pdf> <hoja>`. Si salen palabras, el PDF tiene texto real: toma de ahí códigos, pines, colores y secciones, con sus posiciones. Usa visión solo para lo que no es texto: por dónde va cada línea.
 
 Si es un escaneo o una foto, conviértelo a 300 dpi o más y recórtalo por zonas. No leas la página entera de una vez.
 
 ## 3. La lámina primero
 
-Imagen en WebP o SVG y una zona por cada pieza. Con esto el paquete ya sirve: entrégalo si la persona lo necesita hoy.
+Imagen en WebP o SVG y una zona por cada pieza. Agrega los textos con `node herramientas/textos-pdf.mjs <archivo.pdf> <hoja> <laminas/lámina.json>`, y su `idioma`: con eso la app deja tocar cada código, buscarlo y pasar a la hoja donde sigue un cable. Con esto el paquete ya sirve: entrégalo si la persona lo necesita hoy.
+
+Si él ya había agregado esa hoja desde la app (una nota con `campo: lamina`), la lámina lleva **el mismo `id`** que esa nota. Así no la ve dos veces y sus otras notas siguen en su lugar.
 
 ## 4. El circuito, cable por cable
 

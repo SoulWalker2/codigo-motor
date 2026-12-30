@@ -68,7 +68,19 @@ Para publicar: sube el número en `package.json`, cuenta en `novedades.json` qu�
 
 ## 4. Instalar en el teléfono
 
-La primera vez, Android pide permitir «Instalar apps desconocidas» para la app desde la que se abre el APK (WhatsApp, Chrome o Archivos).
+Hace falta Android 8 o más. Para verlo: *Ajustes, Acerca del teléfono, Versión de Android*.
+
+1. Baja el archivo `.apk` en el teléfono y tócalo desde *Descargas* o desde la app *Archivos*.
+2. La primera vez, Android dice que no puede instalar apps desconocidas de esa app (WhatsApp, Chrome, Archivos). Toca **Ajustes**, enciende **Permitir desde esta fuente** y vuelve atrás.
+3. Toca **Instalar**.
+4. Si Play Protect avisa que no conoce la app, toca **Más detalles** y **Instalar de todas formas**. Avisa porque no viene de la tienda.
+5. Toca **Abrir**.
+
+**Si es un Samsung y no deja**, está encendido el «Bloqueador automático»: *Ajustes, Seguridad y privacidad, Bloqueador automático*. Apágalo, instala y vuelve a encenderlo.
+
+Para actualizar se hace lo mismo con el archivo nuevo, **sin desinstalar**: así quedan las notas. Si Android dice que hay un conflicto con la app instalada, es que ese APK está firmado con otra clave. No desinstales sin exportar antes las notas.
+
+Los nombres de los botones cambian un poco según la marca del teléfono.
 
 **Regla nueva de Google.** Desde enero de 2027, y por etapas, Android solo deja instalar apps registradas por un desarrollador verificado, también las que se instalan a mano. Hay dos salidas gratis:
 

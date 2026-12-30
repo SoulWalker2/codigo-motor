@@ -34,6 +34,27 @@ Consultado el 30/12/2026.
 | Con la conexión normal del navegador también pasó. Lo cuentan usuarios, no la documentación | [Caso 1](https://github.com/Emrys-Merlin/odin/issues/16), [caso 2](https://github.com/nrstough/ht-stock/pull/4) |
 | Desde el navegador, GitHub acepta hasta 25 MiB por archivo | [GitHub](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) |
 
+### Lo que se sumó para mejorar la app
+
+Consultado el 30/12/2026. «Leído» quiere decir que se abrió el repositorio y se miró el código o el texto, no que se usa.
+
+| Qué | De quién | Licencia | Qué se hizo |
+|---|---|---|---|
+| [three.js](https://github.com/mrdoob/three.js) | mrdoob y otros | MIT | Va en la app: la computadora en 3D |
+| [pdf.js](https://github.com/mozilla/pdf.js) | Mozilla | Apache 2.0 | Va en la app: abre los PDF y entrega sus textos |
+| [oxlint](https://github.com/oxc-project/oxc) | Oxc | MIT | Revisa el código en cada comprobación |
+| [axe-core](https://github.com/dequelabs/axe-core) | Deque | MPL 2.0 | Revisa contraste, nombres y botones de cada pantalla. No va en la app |
+| [web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | Vercel | MIT | Guía copiada en la skill `revisar-pantallas` |
+| [skills](https://github.com/emilkowalski/skills) | Emil Kowalski | MIT | Dos guías copiadas: gestos y cómo se siente en un teléfono |
+| [skills](https://github.com/microsoft/skills) | Microsoft | MIT | Una guía copiada: revisar un recorrido entero |
+| [impeccable](https://github.com/pbakaus/impeccable) | Paul Bakaus | Apache 2.0 | Leído. Pide decisiones de estilo que aquí ya están tomadas |
+| [astryx](https://github.com/facebook/astryx) | Meta | MIT | Leído. Son piezas para páginas web; la app ya tiene las suyas, pensadas para guantes |
+| [sam-3d-objects](https://github.com/facebookresearch/sam-3d-objects) | Meta | SAM License | Leído. Hace un modelo 3D con una foto, pero pide una placa de video de 32 GB |
+| [TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | Microsoft | MIT | Leído. Lo mismo, con 24 GB |
+| [OBDex](https://github.com/foerbsnavi/OBDex) | foerbsnavi | Datos CC0, código MIT | Leído, para los códigos del escáner |
+
+También se leyeron, y no hacían falta, las skills públicas de [Anthropic](https://github.com/anthropics/skills), [Vercel](https://github.com/vercel-labs/agent-skills), [Google Labs](https://github.com/google-labs-code/stitch-skills) y [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
+
 ### Comprobado al construir, el 30/12/2026
 
 | Afirmación | Cómo se vio |
@@ -50,6 +71,7 @@ Consultado el 30/12/2026.
 | ✔ Cuenta de distribución limitada: gratis, hasta 50 dispositivos autorizados, sin documento de identidad | [Android, distribución limitada](https://developer.android.com/developer-verification/guides/limited-distribution) |
 | ✔ Hay un ajuste de una sola vez en el teléfono para instalar apps sin verificar | [Ayuda de Android](https://support.google.com/android/answer/17065026) |
 | La espera de ese ajuste es de 24 horas | Prensa especializada |
+| Los Samsung con One UI 6.1.1 o más traen encendido el «Bloqueador automático», que no deja instalar APK a mano. Se apaga, se instala y se vuelve a encender | Ayuda de Samsung y prensa especializada |
 | ✔ El Control inteligente de aplicaciones no permite exceptuar una sola app | [Microsoft](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) |
 
 ## Autos
@@ -81,6 +103,12 @@ Viene de la investigación previa y sirve solo de orientación. **Manda la etiqu
 ## Qué se sabe de la IA leyendo diagramas
 
 En los estudios publicados, los modelos reconocen bien piezas y conexiones sueltas, pero no logran reconstruir un circuito completo sin errores ([AMSbench, 2025](https://arxiv.org/html/2505.24138v2)). Ninguno evaluó diagramas de autos. Por eso todo lo que lee Claude queda `sin_verificar`.
+
+Para seguir una línea en la imagen no se usó IA: hay trabajos recientes sobre leer esquemas electrónicos ([SINA](https://arxiv.org/abs/2601.22114)), pero siguen en la computadora de un laboratorio y con errores. El código propio está medido en `herramientas/lineas/LEEME.md`, solo con dibujos inventados.
+
+### Qué significa cada código
+
+Lo que dice la app de un código del diagrama sale de `datos/nomenclatura-vw.json`, y de un código del escáner, de `datos/codigos-falla.json`. Cada archivo lleva adentro sus fuentes. Los resumió Claude y **nadie del oficio los revisó**: la app los muestra como lo que ese código *suele* ser, no como un dato del auto.
 
 ## Lo que no se encontró
 

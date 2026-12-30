@@ -37,7 +37,9 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 
 ## Tecnología
 
-- Núcleo web: React, TypeScript, Vite. Dibujos en SVG. La computadora que gira se hace con CSS 3D, sin librería.
+- Núcleo web: React, TypeScript, Vite. Dibujos en SVG.
+- La computadora que gira se arma con `three.js` a partir de sus medidas y sus fotos. Si el aparato no puede, queda una caja hecha con CSS.
+- Los PDF se abren con `pdf.js`. Las líneas de una imagen se siguen con código propio (`src/dominio/lineas.ts`), sin IA.
 - Android: Capacitor 9 (pide Node 24, JDK 21 y Android 8 o más). Windows: Tauri 2. Web instalable en GitHub Pages para probar y como respaldo.
 - Guardado: IndexedDB con Dexie, marcado como persistente, y copia de seguridad en archivo.
 - Las razones y los planes B están en `docs/2-arquitectura.md`. Las versiones se revisaron el 29/12/2026: comprueba las actuales antes de instalar.
@@ -51,6 +53,7 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 - `src/pantallas/`: carros, circuito, ficha, computadora, notas y las que se abren por encima.
 - `datos/`: esquema, reglas, validador y ejemplos. Es el contrato entre los datos y la app: las reglas de `datos/reglas.mjs` las usan los dos.
 - `scripts/`: armar paquetes, compilar, comparar la firma y publicar. `android/` y `src-tauri/` son los proyectos de cada sistema.
+- `herramientas/`: lo que se corre a mano. Revisar lo público, crear la clave, sacar capturas, sacar los textos de un PDF y medir el seguimiento de líneas (`lineas/LEEME.md`).
 - `diseno/maqueta.html`: referencia de aspecto e interacción. Lee los mismos ejemplos.
 
 ## Comandos
@@ -59,7 +62,10 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 |---|---|
 | Comprobar todo antes de subir | `npm run comprobar` |
 | Solo las reglas y el guardado | `npm test` |
+| Buscar errores comunes en el código | `npm run revisar` |
 | La app en un teléfono y una PC simulados | `npm run build && npm run test:telefono` |
+| Fotos de todas las pantallas, para mirarlas | `npm run build && node herramientas/capturas.mjs` |
+| Los textos de una hoja de un PDF, con su lugar | `node herramientas/textos-pdf.mjs <pdf> <hoja> [lámina.json]` |
 | Convertir una carpeta en `.vwpack` | `node scripts/empaquetar.mjs <carpeta> <salida>` |
 | APK o .exe de prueba | `npm run android`, `npm run windows` |
 | Usar el APK y el .exe en aparatos simulados | GitHub, *Actions*, *Aparatos* (`e2e/aparatos/`) |
@@ -72,6 +78,8 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 - El código de las fases 0 a 5 ya está escrito. Lo que falta de cada una es probarlo en los aparatos y con autos reales. Para algo nuevo, una cosa a la vez, y empieza en modo plan.
 - Una fase termina cuando cumple todo su «Listo cuando» y la persona la probó en el teléfono.
 - Prueba primero sin el aparato (Vitest y Playwright a 390 × 844) y después en el aparato.
+- Si tocas una pantalla, usa la skill `revisar-pantallas`: mira las capturas antes de dar algo por bueno.
+- Si tocas `src/dominio/lineas.ts`, mide antes y después con `herramientas/lineas/`. Unir dos cables distintos es peor que detenerse antes.
 - Commits chicos, con mensaje en español, en una rama por fase. Tu rama la subes sin pedir permiso.
 - Piden un sí cada vez: pasar algo a `main`, publicar una versión, crear, borrar o cambiar un repositorio, y tocar secretos. Con ese sí, hazlo tú.
 

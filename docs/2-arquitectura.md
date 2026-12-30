@@ -32,7 +32,9 @@ Con un solo usuario, este ciclo reemplaza al servidor. Lo que se pierde es lo au
 | **Web instalable en GitHub Pages** | Sale gratis del mismo código. Sirve para probar cada avance sin instalar nada y como respaldo si Windows bloquea el .exe | No reemplaza al APK: si el usuario borra los datos del navegador, pierde las notas |
 | **IndexedDB con Dexie**, no SQLite | Un solo código en las tres salidas y se prueba sin teléfono. SQLite obliga a mantener dos adaptadores | Si se pierden datos en pruebas reales o las láminas pasan de unos cientos de MB |
 | **Registro de notas que solo crece** | Nada se pisa, exportar es copiar el registro y juntar teléfono con PC es unir dos listas por `id` | — |
-| **Computadora que gira con CSS 3D** | Es una caja con seis fotos. No hace falta un motor 3D ni un modelo | Si alguna vez hay modelos 3D reales, `three.js` |
+| **Computadora en 3D con `three.js`**, armada con sus medidas y sus fotos | Se toca un pin o una pieza de la placa en el modelo, y no hay que modelar nada a mano. Se carga solo al abrir «Girar» | Si el aparato no puede con el 3D, queda la caja de CSS con las seis fotos. Un modelo escaneado de verdad (GLB) sería el paso siguiente |
+| **`pdf.js` para abrir los PDF** (Mozilla) | Dibuja la hoja y además entrega los textos con su lugar: con eso se busca y se toca cada código. Funciona sin internet y dentro de la política de seguridad de la app | Si un PDF grande cierra la app en un teléfono con poca memoria |
+| **Seguir la línea en la imagen con código propio**, sin IA | Responde en el momento, sin internet, y siempre igual. Dice por dónde va el dibujo y no inventa a dónde llega | Si con diagramas reales se detiene seguido, mejorar con las medidas de `herramientas/lineas/` |
 | **Sin servidor ni cuentas** | Un usuario, sin internet y sin costo fijo | Si la usan varios mecánicos o quieren que las notas se junten solas |
 
 Hubo un cambio de rumbo: la primera idea fue usar Tauri en los dos sistemas. Se descartó por los fallos de Android de la tabla.
@@ -41,13 +43,15 @@ Hubo un cambio de rumbo: la primera idea fue usar Tauri en los dos sistemas. Se 
 
 ```
 src/
-  dominio/      reglas puras: recorrido, colores, comparar medida, qué falta, buscar etiqueta, buscar un corte
-  datos/        abrir .vwpack, validar, guardar, registro de notas, exportar
+  dominio/      reglas puras: recorrido, colores, comparar medida, qué falta, buscar etiqueta, buscar un corte,
+                seguir una línea en la imagen, entender los textos de una lámina
+  datos/        abrir .vwpack, PDF y fotos, validar, guardar, registro de notas, exportar
   estado/       qué auto está abierto, qué está elegido, ir y volver
   plataforma/   compartir, guardar archivo, cámara, leer códigos, abrir enlace
   pantallas/    carros, circuito, ficha, computadora, notas, y las que se abren por encima
 datos/          el formato, las reglas (reglas.mjs), el validador y los ejemplos
 scripts/        armar paquetes, compilar, firmar, publicar
+herramientas/   lo que se corre a mano: revisar lo público, crear la clave, capturas, textos de un PDF, medir líneas
 android/        el proyecto de Android (Capacitor)
 src-tauri/      el proyecto de Windows (Tauri): tres comandos y nada más
 pruebas/ e2e/   reglas y guardado; la app entera en un teléfono y una PC simulados
@@ -71,12 +75,19 @@ Tablas de Dexie: `paquetes`, `imagenes` (las de cada paquete), `eventos` (el reg
 
 ## Archivos que entran
 
-El selector de archivos del sistema alcanza (`<input type="file">`). No hace falta que Android asocie la extensión: con archivos que llegan por WhatsApp eso falla seguido.
+Entran paquetes, notas, PDF y fotos, por tres caminos que terminan en el mismo lugar (`importar`, en `src/estado/tienda.ts`):
+
+- **El botón de la app**, con el selector de archivos del sistema. Es el que funciona siempre.
+- **«Abrir con» y «Compartir»** en Android. Android no conoce `.vwpack`: lo ve como un archivo cualquiera, y por eso la app se ofrece para archivos sin tipo conocido. Si la otra app no lo ofrece, queda el botón.
+- **Arrastrarlo a la ventana** en la PC.
+
+La app mira qué es por lo que tiene adentro, no por el nombre ni por el tipo que dice la otra app.
 
 Un paquete es un zip de otra persona, así que se trata con desconfianza: límite de tamaño, rechazar rutas con `..`, y mostrar textos como texto, nunca como HTML. Los SVG se muestran dentro de `<img>`, no insertados en la página.
 
 ## Rendimiento
 
+- Un PDF se abre en un hilo aparte y se dibuja una hoja por vez.
 - Láminas: guardar en WebP o SVG. Si una imagen pasa de 4000 px de lado, partirla en mosaicos al hacer el paquete.
 - Mover y ampliar el dibujo cambia solo una transformación. No se vuelve a dibujar todo.
 - Cargar un auto a la vez.
