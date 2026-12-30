@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "principal",
+  "description": "La ventana de la app solo usa los tres comandos de lib.rs. No tiene permiso para nada más del sistema.",
+  "windows": ["main"],
+  "permissions": []
+}
