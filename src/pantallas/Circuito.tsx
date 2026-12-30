@@ -5,35 +5,43 @@ import type { Circuito as DatosCircuito, Lamina, Zona } from '../dominio/tipos';
 import { encender, useAuto, useVigentes, zonasPropias } from '../estado/selectores';
 import { nav, ponerEnsamblado, useEnsamblado, useVista } from '../estado/tienda';
 import { DibujoCircuito } from './DibujoCircuito';
-import { Lienzo, type Camara, type MandoLienzo } from './Lienzo';
+import { Lienzo, type CamaraGuardada, type MandoLienzo, type Margen } from './Lienzo';
 import { Partes } from './comunes/datos';
 import { Icono } from './comunes/Icono';
 import { useImagen } from './comunes/Imagen';
+import { estaAcostado, fichaAlCostado, useAcostado } from './comunes/pantalla';
 
-const esAncha = () => matchMedia('(min-width: 900px)').matches;
-const MARGEN = { arriba: 72, abajo: 96 };
+/** Lo que ocupan de verdad los botones. Parado van arriba y abajo del dibujo; acostado, a los costados. Escondidos miden 0. */
+function lugarDeBotones(): Margen {
+  const mide = (que: string, lado: 'offsetHeight' | 'offsetWidth') => { const n = document.querySelector<HTMLElement>(`.sobre${que}`)?.[lado] ?? 0; return n ? n + 18 : 8; };
+  return estaAcostado()
+    ? { arriba: 8, abajo: 8, izquierda: Math.max(mide('.arriba', 'offsetWidth'), mide('.abajo .izquierda', 'offsetWidth')), derecha: mide('.abajo .redondo', 'offsetWidth') }
+    : { arriba: mide('.arriba', 'offsetHeight'), abajo: mide('.abajo', 'offsetHeight'), izquierda: 8, derecha: 8 };
+}
 
 /**
  * Al abrir la ficha, lo elegido queda a la vista: en el teléfono la ficha tapa la parte de abajo y el dibujo sube.
- * Al cerrarla, vuelve a donde estaba.
+ * En la PC el dibujo se queda quieto, salvo que lo elegido haya quedado afuera. Al cerrarla, vuelve a donde estaba.
  */
 export function useSeguirElegido(mando: React.RefObject<MandoLienzo | null>, clave: string | null, caja: () => Caja | null) {
-  const antes = useRef<Camara | null>(null);
+  const antes = useRef<CamaraGuardada | null>(null), acostado = useAcostado();
   useEffect(() => {
     const m = mando.current;
     if (!m) return;
-    if (!clave) { if (antes.current && !esAncha()) m.volverA(antes.current); antes.current = null; return; }
-    antes.current ??= m.camara();
-    if (esAncha()) return;
+    if (!clave) { if (antes.current) m.volverA(antes.current); antes.current = null; return; }
     const c = caja();
     // Espera a que la ficha ocupe su lugar para saber cuánto queda libre.
     const t = requestAnimationFrame(() => {
       const ficha = document.querySelector('.ficha')?.getBoundingClientRect(), marco = document.querySelector('.vista .lienzo')?.getBoundingClientRect();
-      if (c && marco) m.mostrar(c, Math.max(120, (ficha?.top ?? marco.bottom) - marco.top));
+      if (!c || !marco) return;
+      const alCostado = fichaAlCostado(), guardada = m.camara();
+      if (alCostado && !acostado && m.seVe(c)) return;
+      antes.current ??= guardada;
+      m.mostrar(c, alCostado || !ficha ? marco.height : Math.max(120, ficha.top - marco.top));
     });
     return () => cancelAnimationFrame(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clave]);
+  }, [clave, acostado]);
 }
 
 export function Circuito() {
@@ -84,7 +92,7 @@ function VerCircuito({ circuito, mando }: { circuito: DatosCircuito; mando: Reac
     return p ? { x: p.x, y: p.y, ancho: p.ancho, alto: p.alto } : null;
   });
   return (
-    <Lienzo mando={mando} ancho={dibujo.ancho} alto={dibujo.alto} margen={MARGEN} lejos={0.62} etiqueta={`Circuito: ${circuito.titulo}. Para usarlo sin ver el dibujo, abre el buscador.`}
+    <Lienzo mando={mando} ancho={dibujo.ancho} alto={dibujo.alto} margen={lugarDeBotones} lejos={0.62} etiqueta={`Circuito: ${circuito.titulo}. Para usarlo sin ver el dibujo, abre el buscador.`}
       alTocar={(x, y, escala) => { const t = queToco(dibujo, auto.piezas, x, y, escala); if (t) nav.elegir(t); else if (elegido) nav.cerrarFicha(); }}>
       <DibujoCircuito circuito={circuito} piezas={auto.piezas} ensamblado={lugar} encendido={encendido} />
     </Lienzo>
@@ -115,7 +123,7 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
     return z ? { x: z.x * lamina.ancho, y: z.y * lamina.alto, ancho: z.w * lamina.ancho, alto: z.h * lamina.alto } : null;
   });
   return (
-    <Lienzo mando={mando} ancho={lamina.ancho} alto={lamina.alto} margen={MARGEN} maximo={3} etiqueta={`Lámina: ${lamina.titulo}`} clase="papel"
+    <Lienzo mando={mando} ancho={lamina.ancho} alto={lamina.alto} margen={lugarDeBotones} maximo={3} etiqueta={`Lámina: ${lamina.titulo}`} clase="papel"
       alTocar={(x, y, escala) => {
         const z = zonaCercana(zonas, x, y, lamina.ancho, lamina.alto, RADIO_DEDO / escala);
         if (z?.sigue_en) nav.irAPestana('circuito', { modo: 'lamina', lamina: z.sigue_en });

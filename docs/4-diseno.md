@@ -16,6 +16,8 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 - Texto mínimo: 16 px. Los secundarios, 14 px. El valor esperado, 46 px.
 - Tema claro y oscuro, con un botón a la vista y no escondido en Ajustes.
 - Navegación abajo, al alcance del pulgar. En pantallas de 900 px o más pasa a la izquierda y la ficha a la derecha.
+- Con el teléfono acostado, igual que en la PC, y los botones del dibujo van a los costados: el alto es para el circuito.
+- Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo.
 - La pantalla no se apaga mientras hay una ficha abierta.
 - El teclado del teléfono ya sabe dictar: campos grandes y nada más.
 

@@ -56,6 +56,20 @@ test('medir: 3,1 está fuera y dice qué revisar; 4,97 está dentro; vale coma y
   await expect(page.getByRole('alert')).toContainText('Escribe solo el número');
 });
 
+test('al guardar, el resultado queda a la vista aunque el campo haya estado al borde de la ficha', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await abrirAuto(page);
+  await tocarPieza(page, 's1');
+  for (const valor of ['3,1', '4,97']) {
+    // El campo asoma apenas por abajo: es el peor caso, porque el resultado sale debajo.
+    await page.locator('[data-prueba="s1-alimentacion"] .campo').evaluate((e) => e.scrollIntoView({ block: 'end' }));
+    await medir(page, 's1-alimentacion', valor);
+    await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
+    await page.waitForTimeout(700); // ya terminó de acomodarse la ficha
+    await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
+  }
+});
+
 test('medir en kΩ, marcar infinito y contestar con botones', async ({ page }) => {
   await abrirAuto(page);
   await tocarPieza(page, 'k1');

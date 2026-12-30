@@ -5,13 +5,18 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, t
 import type { Caja } from '../dominio/geometria';
 
 export interface Camara { x: number; y: number; z: number }
+/** Una cámara guardada para volver después. `suya`: la acomodó la persona; si no, se vuelve a encuadrar. */
+export interface CamaraGuardada extends Camara { suya: boolean }
+export interface Margen { arriba: number; abajo: number; izquierda: number; derecha: number }
 export interface MandoLienzo {
   encuadrar(): void;
   acercar(factor: number): void;
   /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre. */
   mostrar(caja: Caja, altoLibre: number): void;
-  camara(): Camara;
-  volverA(c: Camara): void;
+  /** Si toda esa parte está a la vista. Antes, si la persona no movió nada, lo encuadra en el lugar que haya. */
+  seVe(caja: Caja): boolean;
+  camara(): CamaraGuardada;
+  volverA(c: CamaraGuardada): void;
 }
 
 interface Props {
@@ -23,7 +28,8 @@ interface Props {
   alTocar?: (x: number, y: number, escala: number) => void;
   /** Arrastrar con un dedo dibuja un rectángulo en vez de mover (para marcar una zona). */
   alMarcar?: ((caja: Caja, terminado: boolean) => void) | undefined;
-  margen?: { arriba: number; abajo: number };
+  /** Cuánto lugar dejar de cada lado para los botones. Se pregunta cada vez, porque cambia con la letra, los datos y el giro del teléfono. */
+  margen?: () => Margen;
   maximo?: number;
   /** Con esta escala o menos, se esconden los detalles. */
   lejos?: number;
@@ -32,19 +38,19 @@ interface Props {
 }
 
 const MINIMO_MOVIDO = 8;
+const SIN_BOTONES = (): Margen => ({ arriba: 8, abajo: 8, izquierda: 8, derecha: 8 });
 
-export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = { arriba: 8, abajo: 8 }, maximo = 4, lejos = 0, etiqueta, clase = '' }: Props) {
+export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = SIN_BOTONES, maximo = 4, lejos = 0, etiqueta, clase = '' }: Props) {
   const marco = useRef<HTMLDivElement>(null), mundo = useRef<HTMLDivElement>(null);
   const cam = useRef<Camara>({ x: 0, y: 0, z: 1 });
   const tocado = useRef(false); // si la persona ya lo acomodó, no se vuelve a encuadrar solo
   const cuadro = useRef(0), quieto = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const { arriba, abajo } = margen;
 
   const medidas = useCallback(() => {
-    const m = marco.current!, w = m.clientWidth, h = m.clientHeight;
-    const entera = Math.min((w - 16) / ancho, Math.max(40, h - arriba - abajo) / alto);
+    const m = marco.current!, w = m.clientWidth, h = m.clientHeight, { arriba, abajo, izquierda, derecha } = margen();
+    const entera = Math.min(Math.max(40, w - izquierda - derecha) / ancho, Math.max(40, h - arriba - abajo) / alto);
     return { w, h, entera, min: Math.min(entera * 0.8, 1), max: Math.max(maximo, entera) };
-  }, [ancho, alto, arriba, abajo, maximo]);
+  }, [ancho, alto, maximo, margen]);
 
   const pintar = useCallback(() => {
     cuadro.current = 0;
@@ -67,10 +73,10 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
   }, [medidas, pintar, ancho, alto]);
 
   const encuadrar = useCallback(() => {
-    const { w, h, entera } = medidas(), z = Math.min(entera, 1.15), libre = h - arriba - abajo;
+    const { w, h, entera } = medidas(), { arriba, abajo, izquierda, derecha } = margen(), z = Math.min(entera, 1.15), libre = h - arriba - abajo;
     tocado.current = false;
-    poner({ z, x: (w - ancho * z) / 2, y: arriba + Math.max(0, (libre - alto * z) / 2) });
-  }, [medidas, poner, ancho, alto, arriba, abajo]);
+    poner({ z, x: izquierda + (w - izquierda - derecha - ancho * z) / 2, y: arriba + Math.max(0, (libre - alto * z) / 2) });
+  }, [medidas, poner, ancho, alto, margen]);
 
   const ampliar = useCallback((f: number, px: number, py: number) => {
     const c = cam.current, { min, max } = medidas(), z = Math.max(min, Math.min(max, c.z * f));
@@ -80,8 +86,13 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
   useImperativeHandle(mando, () => ({
     encuadrar,
     acercar(f) { const { w, h } = medidas(); tocado.current = true; ampliar(f, w / 2, h / 2); },
-    camara: () => ({ ...cam.current }),
-    volverA(c) { poner(c); },
+    seVe(caja) {
+      if (!tocado.current) encuadrar();
+      const { w, h } = medidas(), { x, y, z } = cam.current;
+      return caja.x * z + x >= 0 && caja.y * z + y >= 0 && (caja.x + caja.ancho) * z + x <= w && (caja.y + caja.alto) * z + y <= h;
+    },
+    camara: () => ({ ...cam.current, suya: tocado.current }),
+    volverA(c) { if (c.suya) poner(c); else encuadrar(); },
     mostrar(caja, altoLibre) {
       const { w } = medidas(), c = cam.current, aire = 28;
       const entra = Math.min((w - aire * 2) / Math.max(caja.ancho, 1), (altoLibre - aire * 2) / Math.max(caja.alto, 1));

@@ -1,6 +1,6 @@
 // El bloque de medición: dónde poner las puntas, cuánto debe dar, cuánto dio y qué hacer si no coincide.
 // Es el centro de la app.
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   BOTONES, INFINITO, NOMBRE_MAGNITUD, SI_NO, comparar, compararSiNo, esDeSiONo, escalasDe, esperadoCorto, leerNumero, puntasAlReves, rango, unidadDe, unidadNormal, verMedida,
 } from '../dominio/medir';
@@ -58,26 +58,29 @@ function CarroSano() {
 
 /** Con el teclado abierto queda poco lugar: la ficha usa toda la pantalla mientras se escribe. */
 let salida: ReturnType<typeof setTimeout>;
+const mostrarCampo = () => document.activeElement?.scrollIntoView({ block: 'center' });
 const escribiendo = {
-  onFocus: () => { clearTimeout(salida); document.documentElement.classList.add('escribiendo'); },
-  onBlur: () => { salida = setTimeout(() => document.documentElement.classList.remove('escribiendo'), 250); },
+  onFocus: () => { clearTimeout(salida); document.documentElement.classList.add('escribiendo'); visualViewport?.addEventListener('resize', mostrarCampo); },
+  onBlur: () => { visualViewport?.removeEventListener('resize', mostrarCampo); salida = setTimeout(() => document.documentElement.classList.remove('escribiendo'), 250); },
 };
 
 function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
   const unidad = unidadDe(p), escalas = escalasDe(unidad);
-  const [texto, setTexto] = useState(''), [escala, setEscala] = useState(escalas[0]![0]), [mal, setMal] = useState(false);
+  const [texto, setTexto] = useState(''), [escala, setEscala] = useState(escalas[0]![0]), [mal, setMal] = useState(false), aqui = useRef<HTMLDivElement>(null);
 
   const guardar = async (valor: number, u: string, resultado: Medicion['resultado'], nota = '') => {
     try {
       await anotar({ tipo: 'medicion', texto: nota, sobre: { ...sobre, prueba: p.id }, medicion: { magnitud: p.magnitud, valor, unidad: u, condicion: p.condicion, ...(resultado ? { resultado } : {}) } });
       setTexto('');
+      // Cuando la ficha vuelve a su tamaño, el resultado tiene que quedar a la vista.
+      setTimeout(() => aqui.current?.parentElement?.querySelector('.veredicto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320);
     } catch (e) { await contarError(e, 'No se pudo guardar la medida.'); }
   };
 
-  useEffect(() => () => document.documentElement.classList.remove('escribiendo'), []);
+  useEffect(() => () => { visualViewport?.removeEventListener('resize', mostrarCampo); document.documentElement.classList.remove('escribiendo'); }, []);
 
   if (esDeSiONo(p)) {
-    return <div className="fila">{BOTONES[p.magnitud]!.map((t, i) => <button key={t} className="btn ancho" onClick={() => void guardar(i ? 0 : 1, SI_NO, compararSiNo(p, !i))}>{t}</button>)}</div>;
+    return <div className="fila" ref={aqui}>{BOTONES[p.magnitud]!.map((t, i) => <button key={t} className="btn ancho" onClick={() => void guardar(i ? 0 : 1, SI_NO, compararSiNo(p, !i))}>{t}</button>)}</div>;
   }
   const mandar = (e: FormEvent) => {
     e.preventDefault();
@@ -88,7 +91,7 @@ function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
     void guardar(valor, unidad, comparar(p.esperado, valor));
   };
   return (
-    <form onSubmit={mandar} className="medida">
+    <div ref={aqui}><form onSubmit={mandar} className="medida">
       <div className="fila">
         <div className="con-unidad">
           <input className="campo" inputMode="decimal" autoComplete="off" placeholder="Lo que marcó" aria-label={`Lo que marcó el tester, en ${escala}`} aria-invalid={mal} {...escribiendo} value={texto} onChange={(e) => { setTexto(e.target.value); setMal(false); }} />
@@ -100,7 +103,7 @@ function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
       </div>
       {mal && <p className="error" role="alert">Escribe solo el número, por ejemplo 4,97.</p>}
       {p.magnitud === 'resistencia' && <button type="button" className="btn ancho" onClick={() => void guardar(INFINITO, unidad, comparar(p.esperado, INFINITO), 'Marcó infinito (OL)')}>Marca infinito (OL)</button>}
-    </form>
+    </form></div>
   );
 }
 

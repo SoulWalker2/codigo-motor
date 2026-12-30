@@ -14,6 +14,7 @@ import { Partes, plural } from './comunes/datos';
 import { BotonesFoto } from './comunes/Fotos';
 import { Icono } from './comunes/Icono';
 import { Imagen } from './comunes/Imagen';
+import { fichaAlCostado } from './comunes/pantalla';
 
 export function Computadora() {
   const auto = useAuto(), vista = useVista(), propias = ecusPropias(useVigentes(), auto?.datos.auto.id ?? null);
@@ -23,7 +24,7 @@ export function Computadora() {
   useEffect(() => {
     if (clave === 'null') return;
     ref.current?.querySelector('.pin[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-    if (!matchMedia('(min-width: 900px)').matches) ref.current?.querySelector('.placa, .conector')?.scrollIntoView({ block: 'start' });
+    if (!fichaAlCostado()) ref.current?.querySelector('.placa, .conector')?.scrollIntoView({ block: 'start' });
   }, [clave]);
   return (
     <section className="vista" ref={ref}><div className="hoja">
