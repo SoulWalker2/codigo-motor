@@ -1,5 +1,7 @@
 # Léeme primero
 
+> **Actualización del 30/12/2026: la app ya está construida.** Para saber qué está probado y qué falta, abre [docs/8-estado.md](docs/8-estado.md). Lo de abajo explica cómo empezó el plan. Sigue sirviendo lo de los diagramas, las notas y lo que solo pueden hacer ustedes.
+
 Este paquete tiene todo para que otro Claude construya la app del taller sin haber visto la conversación original.
 
 ## Mira esto antes de nada
