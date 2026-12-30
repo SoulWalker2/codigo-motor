@@ -42,6 +42,8 @@ test('un PDF: elige las hojas, toca un cable y lo sigue de una hoja a la otra', 
   await ficha.getByRole('button', { name: 'Sigue en la pista 19: Inyección, hoja 3' }).click();
   await expect(ficha.getByRole('heading', { level: 2 })).toHaveText('Línea que sale de J17');
   await expect(ficha).toContainText('Fuel pump relay');
+  // La leyenda está en inglés: al lado va lo que ese código suele ser, en español.
+  await expect(ficha).toContainText(/Suele ser: relé de la bomba/);
   await expect(page.locator('.cab p')).toHaveText('Inyección, hoja 3');
   // Y de vuelta.
   await ficha.getByRole('button', { name: 'Sigue en la pista 5: Inyección, hoja 2' }).click();

@@ -44,9 +44,9 @@ export function FichaLinea({ lamina, x, y }: { lamina: Lamina; x: number; y: num
 
 /** Los textos de una punta: el primero es el que mejor la nombra. */
 function LoQueDice({ dice, laminas, abrir }: { dice: TextoPx[]; laminas: Lamina[]; abrir: (n: number) => void }) {
-  const [t, ...mas] = dice as [TextoPx, ...TextoPx[]];
+  const [t, ...mas] = dice as [TextoPx, ...TextoPx[]], que = queEs(t.t, laminas);
   return (
-    <button className="hallazgo" onClick={() => abrir(t.n)}><span className="cod">{t.t}</span><span><b>{queEs(t.t, laminas)?.que ?? 'Eso dice en la punta'}</b>{!!mas.length && <span className="gris bloque">También dice {enLista(mas.map((x) => x.t))}</span>}</span></button>
+    <button className="hallazgo" onClick={() => abrir(t.n)}><span className="cod">{t.t}</span><span><b>{que?.que ?? 'Eso dice en la punta'}</b>{que?.suele && <span className="bloque">Suele ser: {que.suele}</span>}{!!mas.length && <span className="gris bloque">También dice {enLista(mas.map((x) => x.t))}</span>}</span></button>
   );
 }
 

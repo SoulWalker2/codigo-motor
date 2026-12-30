@@ -1,7 +1,9 @@
 // Algo escrito en la lámina: qué quiere decir, dónde más está y, si es una pista, en qué hoja sigue.
 import { useState } from 'react';
 import { nombreColor } from '../dominio/colores';
+import { palabras } from '../dominio/buscar';
 import { leerBorne, leerDesignacion } from '../dominio/nomenclatura';
+import { enMinuscula } from '../dominio/textos';
 import { colorImpreso, dondeSigue, leyendaDe, textosDe, type HalladoEnLamina, type TextoPx } from '../dominio/textosLamina';
 import type { Lamina, Pieza } from '../dominio/tipos';
 import { lineaDelTexto } from '../estado/lineas';
@@ -23,11 +25,20 @@ export function piezaDelTexto(auto: AutoAbierto, t: string): Pieza | undefined {
   return auto.datos.componentes.find((p) => igual(p.codigo, codigo));
 }
 
-/** Qué es, en una línea: lo que dice la leyenda del propio diagrama, y si no, cómo lo nombra Volkswagen. */
-export function queEs(t: string, laminas: Lamina[]): { que: string; leyenda: boolean } | null {
+/**
+ * Qué es, en una línea: lo que dice la leyenda del propio diagrama, y si no, cómo lo nombra Volkswagen.
+ * La leyenda suele estar en alemán, portugués o inglés. En ese caso trae también lo que ese código suele ser, en español.
+ */
+export function queEs(t: string, laminas: Lamina[]): { que: string; leyenda: boolean; suele?: string } | null {
   const d = leerDesignacion(t);
   if (!d) return null;
-  for (const l of laminas) { const dice = leyendaDe(d.codigo, textosDe(l)); if (dice) return { que: d.pin && d.que.startsWith('Conector') ? `${d.que}. ${dice}` : dice, leyenda: true }; }
+  for (const l of laminas) {
+    const dice = leyendaDe(d.codigo, textosDe(l));
+    if (!dice) continue;
+    if (d.que.startsWith('Conector')) return { que: d.pin ? `${d.que}. ${dice}` : dice, leyenda: true };
+    const suele = leerDesignacion(d.codigo)!.que, ya = palabras(dice);
+    return { que: dice, leyenda: true, ...(palabras(suele).every((p) => ya.includes(p)) ? {} : { suele: enMinuscula(suele) }) };
+  }
   return { que: d.que, leyenda: false };
 }
 
@@ -39,10 +50,10 @@ export function dondeSiguen(numero: string, x: number, lamina: Lamina, laminas: 
 
 /** Un resultado del buscador que está escrito en una lámina. */
 export function FilaEnLamina({ h }: { h: HalladoEnLamina }) {
-  const que = queEs(h.t, useAuto()!.datos.laminas)?.que, corto = h.t.length < 12;
+  const dice = queEs(h.t, useAuto()!.datos.laminas), que = dice?.que, corto = h.t.length < 12;
   return (
     <button className="hallazgo" onClick={() => irATexto(h.lamina, h.n)}>
-      {corto && <span className="cod">{h.t}</span>}<span>{(que || !corto) && <b>{que ?? h.t}</b>}<span className="gris bloque">{h.lamina.titulo}{h.veces > 1 && `, ${h.veces} veces`}</span></span>
+      {corto && <span className="cod">{h.t}</span>}<span>{(que || !corto) && <b>{que ?? h.t}</b>}{dice?.suele && <span className="bloque">Suele ser: {dice.suele}</span>}<span className="gris bloque">{h.lamina.titulo}{h.veces > 1 && `, ${h.veces} veces`}</span></span>
     </button>
   );
 }
@@ -69,7 +80,7 @@ export function FichaTexto({ lamina, n }: { lamina: Lamina; n: number }) {
   const otras = laminas.flatMap((l) => { const hay = l.id === lamina.id ? [] : textosDe(l).filter((x) => igual(x.t, t.t)); return hay.length ? [{ l, hay }] : []; });
   return <>
     <Cabeza titulo={`Dice «${t.t}»`}><p className="gris">{lamina.titulo}</p></Cabeza>
-    {pieza ? <FilaPieza pieza={pieza} abrir={nav.elegir} /> : que && <p className="que-es"><b>{que.que}</b><span className="gris bloque">{que.leyenda ? 'Lo dice la leyenda del diagrama.' : 'Así la nombra Volkswagen. Si la leyenda de tu diagrama dice otra cosa, vale la leyenda.'}</span></p>}
+    {pieza ? <FilaPieza pieza={pieza} abrir={nav.elegir} /> : que && <p className="que-es"><b>{que.que}</b><span className="gris bloque">{que.leyenda ? <>Lo dice la leyenda del diagrama.{que.suele && <> En Volkswagen, {t.t.split('/')[0]!.trim()} suele ser: <b>{que.suele}</b>.</>}</> : 'Así la nombra Volkswagen. Si la leyenda de tu diagrama dice otra cosa, vale la leyenda.'}</span></p>}
     {color?.base && <p className="cable"><Chip color={color} /><span>Cable {nombreColor(color)} <span className="gris">según el diagrama</span></span></p>}
     {borne && <p className="que-es">Si es un borne: <b>{borne.charAt(0).toLowerCase() + borne.slice(1)}</b>.</p>}
     {siguen.map(({ lamina: l, texto }) => <Sigue key={l.id} pista={t.t} lamina={lamina} en={l} texto={texto} />)}
