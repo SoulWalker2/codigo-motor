@@ -24,5 +24,7 @@ until [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '
 done
 # Sin animaciones: los toques caen donde tienen que caer.
 for a in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $a 0; done
+# Recién prendido va tan cargado que se traban sus propias apps, y el cartel que lo avisa tapa la pantalla. Lo de la nuestra se busca al final en el registro.
+adb shell settings put global hide_error_dialogs 1
 adb shell input keyevent 82
 echo "✔ Android $(adb shell getprop ro.build.version.release | tr -d '\r') listo"

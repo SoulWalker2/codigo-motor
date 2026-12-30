@@ -258,7 +258,12 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
 }, conFoto);
 
 const caidas = adb('logcat', '-d', '-b', 'crash').toString();
-await paso('No hubo ninguna caída', () => { exigir(!caidas.includes(APP), caidas.slice(0, 2000)); });
-writeFileSync(join(CAPTURAS, 'telefono-registro.txt'), adb('logcat', '-d'));
+const registro = adb('logcat', '-d').toString();
+writeFileSync(join(CAPTURAS, 'telefono-registro.txt'), registro);
+await paso('No hubo ninguna caída', () => {
+  exigir(!caidas.includes(APP), caidas.slice(0, 2000));
+  const trabada = registro.split('\n').find((l) => l.includes(`ANR in ${APP}`));
+  exigir(!trabada, `Se trabó: ${trabada}`);
+});
 sh('cmd', 'connectivity', 'airplane-mode', 'disable');
 terminar();

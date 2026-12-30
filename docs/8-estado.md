@@ -83,7 +83,7 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 
 - **Android 8 o más**, con el navegador interno (Android System WebView) en la versión 111 o más, de marzo de 2023. Todas las pruebas de uso se corrieron también con un Chrome 111 de verdad: `CHROME_PATH=<ruta> npx playwright test`. Si es más viejo, la app explica cómo actualizarlo.
 - **La letra grande del sistema** agranda la de la app hasta 130 %. Más que eso no entra en las pantallas y se frena ahí (`MainActivity.java`).
-- **Se usó en teléfonos simulados con Android 14 y 16**, en modo avión: `e2e/aparatos/telefono.mjs`, en GitHub, porque la nube no puede acelerar el simulador. Toca con el dedo, guarda, cierra, actualiza encima, lee una etiqueta y un código de barras, y recupera la copia. En uno con Android 11 y un navegador interno viejo, explica qué actualizar.
+- **Se usó entera en teléfonos simulados con Android 14 y 16**, en modo avión: `e2e/aparatos/telefono.mjs`, en GitHub, porque la nube no puede acelerar el simulador. Toca con el dedo, guarda, cierra, actualiza encima, lee una etiqueta y un código de barras, y recupera la copia. En uno con Android 11 y un navegador interno viejo, explica qué actualizar.
 - **Todavía no se abrió en un teléfono de verdad.**
 
 ## Lo que todavía no se puede cambiar y hay que decidir antes
