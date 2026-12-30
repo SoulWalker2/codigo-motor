@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 echo "== Tipos";              npx tsc --noEmit -p .
+echo "== Errores comunes";    npx oxlint
 echo "== Reglas y guardado";  npx vitest run
 echo "== Datos de ejemplo";   (cd datos && { [ -d node_modules ] || npm ci --silent; } && node validar.mjs ejemplos/demo-inventado ejemplos/fox-16-2005 ejemplos/notas-exportadas && node probar-validador.mjs)
 echo "== Nada privado";       node herramientas/revisar-publico.mjs

@@ -1,7 +1,7 @@
 // Mover y ampliar un dibujo con el dedo, la rueda o los botones.
 //
 // Solo cambia una transformación: el dibujo no se vuelve a armar. Por eso una lámina grande se mueve sin tirones.
-import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import type { Caja } from '../dominio/geometria';
 
 export interface Camara { x: number; y: number; z: number }
@@ -11,8 +11,8 @@ export interface Margen { arriba: number; abajo: number; izquierda: number; dere
 export interface MandoLienzo {
   encuadrar(): void;
   acercar(factor: number): void;
-  /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre. */
-  mostrar(caja: Caja, altoLibre: number): void;
+  /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre, o que con esa escala no se lea. */
+  mostrar(caja: Caja, altoLibre: number, escalaMinima?: number): void;
   /** Igual, pero acercándose todo lo que se pueda sin que se salga. */
   enfocar(caja: Caja): void;
   /** Si toda esa parte está a la vista. Antes, si la persona no movió nada, lo encuadra en el lugar que haya. */
@@ -103,10 +103,10 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     },
     camara: () => ({ ...cam.current, suya: tocado.current }),
     volverA(c) { if (c.suya) poner(c); else encuadrar(); },
-    mostrar(caja, altoLibre) {
+    mostrar(caja, altoLibre, escalaMinima = 0) {
       const { w } = medidas(), c = cam.current, aire = 28;
       const entra = Math.min((w - aire * 2) / Math.max(caja.ancho, 1), (altoLibre - aire * 2) / Math.max(caja.alto, 1));
-      const z = Math.min(c.z, Math.max(entra, 0.2));
+      const z = Math.max(Math.min(c.z, Math.max(entra, 0.2)), escalaMinima);
       const cx = caja.x + caja.ancho / 2, cy = caja.y + caja.alto / 2;
       tocado.current = true;
       poner({ z, x: ancho * z > w ? w / 2 - cx * z : (w - ancho * z) / 2, y: altoLibre / 2 - cy * z });
@@ -121,8 +121,7 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
   }, [encuadrar, poner]);
 
   // Los dedos. Se escuchan a mano para poder frenar el desplazamiento de la página con la rueda.
-  const acciones = useRef({ alTocar, alMarcar });
-  acciones.current = { alTocar, alMarcar };
+  const tocar = useEffectEvent((x: number, y: number) => alTocar?.(x, y, cam.current.z)), marca = useEffectEvent(() => alMarcar);
   useEffect(() => {
     const m = marco.current!, dedos = new Map<number, [number, number]>();
     let movido = 0, separados = 0, inicio: [number, number] | null = null;
@@ -146,7 +145,8 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
       if (dedos.size === 1) {
         movido += Math.hypot(dx, dy);
         if (movido <= MINIMO_MOVIDO) return;
-        if (acciones.current.alMarcar) { if (inicio) acciones.current.alMarcar(caja(inicio, enDibujo(e)), false); return; }
+        const marcar = marca();
+        if (marcar) { if (inicio) marcar(caja(inicio, enDibujo(e)), false); return; }
         tocado.current = true;
         poner({ ...cam.current, x: cam.current.x + dx, y: cam.current.y + dy });
       } else {
@@ -159,8 +159,8 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     };
     const arriba_ = (e: PointerEvent) => {
       if (!dedos.delete(e.pointerId) || dedos.size) return;
-      if (movido > MINIMO_MOVIDO) { if (acciones.current.alMarcar && inicio) acciones.current.alMarcar(caja(inicio, enDibujo(e)), true); return; }
-      acciones.current.alTocar?.(...enDibujo(e), cam.current.z);
+      if (movido > MINIMO_MOVIDO) { if (inicio) marca()?.(caja(inicio, enDibujo(e)), true); return; }
+      tocar(...enDibujo(e));
     };
     const cancelar = (e: PointerEvent) => { dedos.delete(e.pointerId); };
     const rueda = (e: WheelEvent) => {

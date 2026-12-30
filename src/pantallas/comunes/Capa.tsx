@@ -9,7 +9,8 @@ export function Capa({ titulo, bajada, children, pie, cerrar = nav.cerrarCapa, c
     // Quien usa teclado o lector de pantalla entra al panel; el buscador ya pone el foco en su campo.
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     // Al cerrar, el teclado sigue desde el botón que la abrió. Con el dedo no hace falta, y dejaría un borde marcado.
-    return () => { if (antes.current?.isConnected) antes.current.focus({ preventScroll: true }); };
+    const abrio = antes.current;
+    return () => { if (abrio?.isConnected) abrio.focus({ preventScroll: true }); };
   }, []);
   return (
     <div className={`capa ${clase}`} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}>

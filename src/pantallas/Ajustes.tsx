@@ -34,8 +34,8 @@ export function Ajustes() {
 }
 
 export function Exportar() {
-  const eventos = useTienda((s) => s.eventos), filas = useTienda((s) => s.filas), equipo = useTienda((s) => s.plataforma.equipo);
-  const texto = resumen(eventos, (id) => filas.find((f) => f.id === id)?.contenido, new Date().toISOString()), fotos = new Set(eventos.flatMap((e) => e.fotos ?? [])).size;
+  const eventos = useTienda((s) => s.eventos), filas = useTienda((s) => s.filas), equipo = useTienda((s) => s.plataforma.equipo), [ahora] = useState(() => new Date().toISOString());
+  const texto = resumen(eventos, (id) => filas.find((f) => f.id === id)?.contenido, ahora), fotos = new Set(eventos.flatMap((e) => e.fotos ?? [])).size;
   return (
     <Capa titulo="Exportar para la IA" bajada="Esto es lo que va en el archivo. Léelo antes de mandarlo." pie={<button className="btn lleno ancho" disabled={!eventos.length} onClick={() => void exportar()}><Icono de="mandar" />{equipo === 'telefono' ? 'Mandar el archivo' : 'Guardar el archivo'}</button>}>
       <p>Sale todo el registro{fotos ? ` con ${plural(fotos, 'foto', 'fotos')}` : ''}. Quien lo recibe descarta lo que ya procesó, así que puedes mandarlo cuantas veces quieras.</p>

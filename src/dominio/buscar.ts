@@ -1,5 +1,5 @@
 // El buscador: por código, nombre, otros nombres, número de pin y color de cable.
-import { COLORES, colorDe, infoColor } from './colores';
+import { COLORES, colorDe } from './colores';
 import { buscarEtiqueta, distancia } from './etiqueta';
 import { sinAcentos } from './textos';
 import type { Cable, ColorIec, Contenido, Pieza, Pin } from './tipos';
@@ -125,6 +125,3 @@ export function buscar(texto: string, datos: Contenido, ensamblado: string | nul
 export function listaDePiezas(piezas: Pieza[]): Pieza[] {
   return [...piezas].sort((a, b) => a.codigo.localeCompare(b.codigo, 'es', { numeric: true }));
 }
-
-/** Para mostrar el color buscado al lado del resultado. */
-export const nombreIec = (c: ColorIec): string => infoColor(c).es;

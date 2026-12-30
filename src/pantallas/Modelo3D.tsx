@@ -1,6 +1,6 @@
 // La computadora en 3D, dentro de la app: carga las fotos, arma la escena y le pasa lo que se toca.
 // Este archivo y three.js se cargan recién al entrar a «Girar».
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { Cara } from '../dominio/tipos';
 import { urlDeImagen } from './comunes/Imagen';
 import { armarEscena, type Datos3D, type Escena3D, type Pieza3D, type Tocado3D } from './escena3d';
@@ -36,14 +36,14 @@ export interface PropsModelo {
 }
 
 export default function Modelo3D({ nombre, etiqueta, medidas, conectores, fotos, placa, clave, elegido, alTocar, alFallar }: PropsModelo) {
-  const lugar = useRef<HTMLDivElement>(null), escena = useRef<Escena3D | null>(null), [lista, setLista] = useState(false), [abierta, setAbierta] = useState(false), avisos = useRef({ alTocar, alFallar });
-  avisos.current = { alTocar, alFallar };
+  const lugar = useRef<HTMLDivElement>(null), escena = useRef<Escena3D | null>(null), [lista, setLista] = useState(false), [abierta, setAbierta] = useState(false);
+  const tocado = useEffectEvent(alTocar), fallo = useEffectEvent(alFallar);
   const marca = JSON.stringify(elegido);
   // Con lo que se arma: si cambia, se arma de nuevo.
   const receta = JSON.stringify([etiqueta, medidas, conectores.map((k) => [k.id, k.filas]), fotos, placa, clave]);
   useEffect(() => {
     let vivo = true;
-    const el = lugar.current!, seCayo = (e: Event) => { e.preventDefault(); if (vivo) avisos.current.alFallar(); };
+    const el = lugar.current!, seCayo = (e: Event) => { e.preventDefault(); if (vivo) fallo(); };
     void (async () => {
       const [enCaras, dePlaca] = await Promise.all([
         Promise.all(Object.entries(fotos).map(async ([cara, ruta]) => [cara, await urlDeImagen(ruta, clave).then(aPixeles).catch(() => null)] as const)),
@@ -52,12 +52,12 @@ export default function Modelo3D({ nombre, etiqueta, medidas, conectores, fotos,
         document.fonts.load('600 40px "Barlow Condensed"').catch(() => null),
       ]);
       if (!vivo) return;
-      const nueva = armarEscena(el, { etiqueta, medidas, conectores, fotos: Object.fromEntries(enCaras.filter(([, c]) => c)) as Datos3D['fotos'], placa: placa && dePlaca ? { imagen: dePlaca, piezas: placa.piezas } : null }, (t) => avisos.current.alTocar(t), matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const nueva = armarEscena(el, { etiqueta, medidas, conectores, fotos: Object.fromEntries(enCaras.filter(([, c]) => c)) as Datos3D['fotos'], placa: placa && dePlaca ? { imagen: dePlaca, piezas: placa.piezas } : null }, (t) => tocado(t), matchMedia('(prefers-reduced-motion: reduce)').matches);
       escena.current = nueva;
       el.querySelector('canvas')?.addEventListener('webglcontextlost', seCayo);
       nueva.marcar(JSON.parse(marca) as Tocado3D | null);
       setLista(true);
-    })().catch((e) => { console.error('3D:', e); if (vivo) avisos.current.alFallar(); });
+    })().catch((e) => { console.error('3D:', e); if (vivo) fallo(); });
     return () => { vivo = false; escena.current?.soltar(); escena.current = null; setLista(false); setAbierta(false); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [receta]);
