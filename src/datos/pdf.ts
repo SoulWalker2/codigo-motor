@@ -4,7 +4,7 @@
 import './pdf-parches';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
-import { armarTextos, type TextoLamina } from '../dominio/textosLamina';
+import { armarTextos, enLaHoja } from '../dominio/armarTextos';
 import { hojaDeCanvas, type Hoja } from './papel';
 import { ErrorArchivo } from './zip';
 
@@ -70,19 +70,9 @@ export async function abrirPdf(datos: Uint8Array): Promise<Pdf> {
     },
     async hoja(n, giro) {
       const { canvas, viewport } = await dibujar(n, giro, (w, h) => Math.min(Math.sqrt(PIXELES / (w * h)), LADO / Math.max(w, h)));
-      const { width: ancho, height: alto, scale } = viewport, sueltos = (await deHoja(n)).map((i) => enLaHoja(i, viewport.transform, scale));
-      return { ...(await hojaDeCanvas(canvas, 'dibujo')), textos: armarTextos(sueltos, ancho, alto) as TextoLamina[] };
+      const { width: ancho, height: alto, scale } = viewport, sueltos = (await deHoja(n)).map((i) => enLaHoja(i.str, pdfjs.Util.transform(viewport.transform, i.transform), i.width * scale));
+      return { ...(await hojaDeCanvas(canvas, 'dibujo')), textos: armarTextos(sueltos, ancho, alto) };
     },
     cerrar() { void pedido.destroy(); },
   };
-}
-
-/** Dónde queda un texto en la imagen. El PDF dice dónde empieza su renglón y para qué lado va. */
-function enLaHoja(i: TextItem, vista: number[], escala: number) {
-  const [a, b, c, d, e, f] = pdfjs.Util.transform(vista, i.transform) as [number, number, number, number, number, number];
-  const largo = i.width * escala, alto = Math.hypot(c, d) || Math.hypot(a, b), giro = Math.atan2(b, a), ux = Math.cos(giro), uy = Math.sin(giro);
-  // Desde el renglón, la letra sube unas tres cuartas partes de su tamaño y baja un poco.
-  const puntas = [[0, 0.76], [0, -0.16], [largo, 0.76], [largo, -0.16]].map(([u, v]) => [e + ux * u! + uy * v! * alto, f + uy * u! - ux * v! * alto] as const);
-  const xs = puntas.map((p) => p[0]), ys = puntas.map((p) => p[1]), x = Math.min(...xs), y = Math.min(...ys);
-  return { t: i.str, x, y, ancho: Math.max(...xs) - x, alto: Math.max(...ys) - y, v: Math.abs(uy) > 0.7 };
 }

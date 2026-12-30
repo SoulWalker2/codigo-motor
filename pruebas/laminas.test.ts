@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { armarTextos } from '../src/dominio/armarTextos';
 import { carroPedido, conPropias, idDePedido, laminaDe, laminasPropias } from '../src/dominio/laminaPropia';
 import { codigosPorNombre, leerBorne, leerDesignacion } from '../src/dominio/nomenclatura';
 import { deCuatro, enteras, girar, medidaDerecha, sirven, type Cuatro } from '../src/dominio/papel';
 import { datosDe, renglon, resumen } from '../src/dominio/registro';
-import { armarTextos, buscarEnLaminas, buscarTextos, colorImpreso, dondeSigue, esDeCable, idiomaDe, leyendaDe, pistasDe, textoEn, textosDe, textosDeLaLinea, textosDeLaPunta } from '../src/dominio/textosLamina';
+import { buscarEnLaminas, buscarTextos, colorImpreso, dondeSigue, esDeCable, idiomaDe, leyendaDe, pistasDe, textoEn, textosDe, textosDeLaLinea, textosDeLaPunta } from '../src/dominio/textosLamina';
 import type { Evento, Lamina } from '../src/dominio/tipos';
 
 /** Un texto de 20 de alto, con letras de 10 de ancho, centrado en un punto. */
@@ -141,6 +142,9 @@ describe('un carro sin paquete y sus diagramas', () => {
     const con = conPropias(carroPedido(pedido).contenido, [nota(1)]);
     expect(conPropias(con, [nota(1)]).laminas).toHaveLength(1);
     expect(conPropias(con, []).laminas).toHaveLength(0);
+    // Cuando vuelve cargada en el paquete, con el mismo identificador, reemplaza a la suya.
+    const { propia: _, ...cargada } = con.laminas[0]!;
+    expect(conPropias({ ...con, laminas: [{ ...cargada, titulo: 'Inyección' }] }, [nota(1)]).laminas.map((l) => l.titulo)).toEqual(['Inyección']);
   });
   it('en el resumen se nombra por su título', () => {
     const sobre: Evento = { ...base, id: '1a2b3c4d-0000-4000-8000-000000000999', fecha: '2026-12-30T19:00:00-04:00', tipo: 'nota', texto: 'Aquí el cable es verde', paquete: { id, version: '0.0.0' }, sobre: { auto: id, lamina: 'mia-1' } };

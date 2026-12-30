@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { nombreColor } from '../dominio/colores';
 import { leerBorne, leerDesignacion } from '../dominio/nomenclatura';
-import { colorImpreso, dondeSigue, leyendaDe, textosDe, type TextoPx } from '../dominio/textosLamina';
+import { colorImpreso, dondeSigue, leyendaDe, textosDe, type HalladoEnLamina, type TextoPx } from '../dominio/textosLamina';
 import type { Lamina, Pieza } from '../dominio/tipos';
 import { lineaDelTexto } from '../estado/lineas';
 import { useAuto } from '../estado/selectores';
@@ -35,6 +35,16 @@ export function queEs(t: string, laminas: Lamina[]): { que: string; leyenda: boo
 export function dondeSiguen(numero: string, x: number, lamina: Lamina, laminas: Lamina[]): { lamina: Lamina; texto: TextoPx }[] {
   if (!/^\d{1,3}$/.test(numero)) return [];
   return laminas.flatMap((l) => { const t = dondeSigue(Number(numero), x, textosDe(lamina), textosDe(l)); return t && !(l.id === lamina.id && Math.abs(medio(t) - x) < t.alto * 2) ? [{ lamina: l, texto: t }] : []; });
+}
+
+/** Un resultado del buscador que está escrito en una lámina. */
+export function FilaEnLamina({ h }: { h: HalladoEnLamina }) {
+  const que = queEs(h.t, useAuto()!.datos.laminas)?.que, corto = h.t.length < 12;
+  return (
+    <button className="hallazgo" onClick={() => irATexto(h.lamina, h.n)}>
+      {corto && <span className="cod">{h.t}</span>}<span>{(que || !corto) && <b>{que ?? h.t}</b>}<span className="gris bloque">{h.lamina.titulo}{h.veces > 1 && `, ${h.veces} veces`}</span></span>
+    </button>
+  );
 }
 
 export const irATexto = (l: Lamina, n: number): void => nav.irAPestana('circuito', { modo: 'lamina', lamina: l.id, elegido: { tipo: 'texto', lamina: l.id, n } });

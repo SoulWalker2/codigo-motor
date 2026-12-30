@@ -72,6 +72,9 @@ export function piezasDelCodigo(codigo: string, piezas: Pieza[]): Pieza[] {
   return [...new Set([...suyas, ...porCodigo, ...porNombre])].slice(0, 3);
 }
 
+/** Cómo nombra Volkswagen en sus diagramas la pieza de ese código: P0321 es G28. */
+export const designacionesDelCodigo = (codigo: string): string[] => PIEZAS[CODIGOS.get(codigo)?.pieza ?? '']?.vw ?? [];
+
 /** Al revés: los códigos de la lista general que mandan a mirar esta pieza, sin los que ya están en su ficha. */
 export function codigosDeLaPieza(pieza: Pieza, piezas: Pieza[]): CodigoFalla[] {
   const suyos = new Set(pieza.codigos_falla?.map((f) => f.codigo.toUpperCase()));

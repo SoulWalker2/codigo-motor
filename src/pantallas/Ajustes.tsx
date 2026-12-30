@@ -4,7 +4,7 @@ import { resumen } from '../dominio/registro';
 import { avisar, buscarVersion, cambiarTema, exportar, ponerNombre, respaldar, useTienda } from '../estado/tienda';
 import { BotonAbrir } from './Carros';
 import { Capa } from './comunes/Capa';
-import { Partes, plural } from './comunes/datos';
+import { Partes, Plegado, plural } from './comunes/datos';
 import { Icono } from './comunes/Icono';
 
 export function Ajustes() {
@@ -27,10 +27,22 @@ export function Ajustes() {
         <p>Versión {__VERSION__}{__CANAL__ ? ` (${__CANAL__})` : ''}. {versionNueva ? `Hay una más nueva: la ${versionNueva.version}.` : ''}</p>
         {plataforma.nombre === 'web' ? <p className="gris">{__CANAL__ ? 'Es para probar y mostrar. La que se instala abre también sin internet.' : 'La web se actualiza sola cuando hay internet.'}</p> : __URL_VERSION__ ? <button className="btn ancho" onClick={() => void buscarVersion(true)}>Ver si hay una versión nueva</button> : <p className="gris">Esta copia no avisa cuando hay una versión nueva.</p>}
         {versionNueva && <button className="btn lleno ancho" onClick={() => void plataforma.abrirEnlace(versionNueva.enlace)}>Bajar la {versionNueva.version}</button>}
-        <p className="gris">Funciona sin internet y no manda nada a ningún lado. Solo consulta si hay una versión nueva. Letra Barlow, de Jeremy Tribby, con licencia SIL OFL.</p>
+        <p className="gris">Funciona sin internet y no manda nada a ningún lado. Solo consulta si hay una versión nueva.</p>
+        <Plegado titulo="Programas libres que usa la app"><Licencias /></Plegado>
       </div>
     </Capa>
   );
+}
+
+/** El archivo lo arma scripts/licencias.mjs y viaja con la app. */
+function Licencias() {
+  const [texto, setTexto] = useState('');
+  useEffect(() => {
+    let vivo = true;
+    void fetch('./licencias.txt').then((r) => (r.ok && !r.headers.get('content-type')?.includes('html') ? r.text() : '')).catch(() => '').then((t) => { if (vivo) setTexto(t || 'La lista viene con la app instalada. En esta vista previa no está.'); });
+    return () => { vivo = false; };
+  }, []);
+  return <pre translate="no">{texto || 'Abriendo…'}</pre>;
 }
 
 export function Exportar() {

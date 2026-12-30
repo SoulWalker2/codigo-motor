@@ -1,5 +1,5 @@
 // De una foto o una hoja dibujada a la imagen que se guarda. La foto de un papel se endereza y se le quitan las sombras.
-import type { TextoLamina } from '../dominio/textosLamina';
+import type { TextoLamina } from '../dominio/armarTextos';
 import { deCuatro, medidaDerecha, type Cuatro } from '../dominio/papel';
 
 export interface Hoja { datos: Blob; ancho: number; alto: number; textos: TextoLamina[] }

@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
       ...(mode === 'web' ? [VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icono.svg', 'icono-192.png'],
-        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,pfb,ttf}'], navigateFallback: 'index.html', maximumFileSizeToCacheInBytes: 6_000_000 },
+        workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,pfb,ttf,txt}'], navigateFallback: 'index.html', maximumFileSizeToCacheInBytes: 6_000_000 },
         manifest: {
           id: './', name: 'Punta a Punta', short_name: 'Punta a Punta', lang: 'es', start_url: './', scope: './', display: 'standalone',
           description: 'Toca un cable o una pieza y mira qué es, a dónde va y cuánto debe medir.', background_color: '#DCE2E6', theme_color: '#FFFFFF',

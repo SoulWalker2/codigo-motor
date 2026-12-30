@@ -1,6 +1,6 @@
 // Los diagramas que agregó él desde el teléfono, y los carros que todavía no tienen paquete.
 // Viajan en una nota, como todo lo que hace: se ven enseguida y salen en el archivo que se exporta.
-import type { TextoLamina } from './textosLamina';
+import type { TextoLamina } from './armarTextos';
 import type { Conteo } from './falta';
 import type { Contenido, Evento, Idioma, Lamina } from './tipos';
 
@@ -33,7 +33,8 @@ export function laminasPropias(notas: Evento[], auto: string): Lamina[] {
 
 /** El contenido de un paquete con los diagramas que agregó él, para que el resto de la app no los distinga. */
 export function conPropias(d: Contenido, notas: Evento[]): Contenido {
-  const suyas = laminasPropias(notas, d.auto.id);
+  // Quien arma el paquete usa el mismo identificador: cuando la lámina vuelve cargada, reemplaza a la suya.
+  const delPaquete = new Set(d.laminas.filter((l) => !l.propia).map((l) => l.id)), suyas = laminasPropias(notas, d.auto.id).filter((l) => !delPaquete.has(l.id));
   return suyas.length || d.laminas.some((l) => l.propia) ? { ...d, laminas: [...d.laminas.filter((l) => !l.propia), ...suyas] } : d;
 }
 

@@ -38,9 +38,11 @@ test('por dentro: una pieza chica se elige por cercanía y contesta las tres pre
 });
 
 test('en 3D: gira, se toca un pin, y con la tapa abierta se toca una pieza de la placa', async ({ page }) => {
+  test.setTimeout(120_000);
   await page.getByRole('button', { name: 'Girar' }).click();
   const tres = page.locator('.tres-d.lista'), foto = () => tres.screenshot(), tocar = async (x: number, y: number) => { const r = (await tres.boundingBox())!; await page.touchscreen.tap(r.x + r.width * x, r.y + r.height * y); };
-  await expect(tres.locator('canvas')).toBeVisible();
+  // Sin placa de video, como en las máquinas de GitHub, lo dibuja el procesador y puede tardar.
+  await expect(tres.locator('canvas')).toBeVisible({ timeout: 45_000 });
   await page.waitForTimeout(300);
   const antes = await foto(), r = (await tres.boundingBox())!;
   await page.mouse.move(r.x + 150, r.y + 150); await page.mouse.down(); await page.mouse.move(r.x + 230, r.y + 130, { steps: 5 }); await page.mouse.up();

@@ -12,6 +12,7 @@ import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import standalone from 'ajv/dist/standalone/index.js';
 import { empaquetar } from './empaquetar.mjs';
+import { licencias } from './licencias.mjs';
 
 const RAIZ = join(import.meta.dirname, '..');
 const ESQUEMAS = join(RAIZ, 'datos/esquema'), EJEMPLOS = join(RAIZ, 'datos/ejemplos');
@@ -44,7 +45,9 @@ export default function taller({ unaPagina = false } = {}) {
     resolveId: (id) => (id in modulos ? `\0${id}` : undefined),
     load: (id) => modulos[id.slice(1)]?.(),
     generateBundle() {
-      if (!unaPagina) for (const [carpeta, cuales] of AL_LADO) for (const f of readdirSync(join(PDF, carpeta))) if (cuales.test(f)) this.emitFile({ type: 'asset', fileName: `pdf/${carpeta}/${f}`, source: readFileSync(join(PDF, carpeta, f)) });
+      if (unaPagina) return;
+      this.emitFile({ type: 'asset', fileName: 'licencias.txt', source: licencias() });
+      for (const [carpeta, cuales] of AL_LADO) for (const f of readdirSync(join(PDF, carpeta))) if (cuales.test(f)) this.emitFile({ type: 'asset', fileName: `pdf/${carpeta}/${f}`, source: readFileSync(join(PDF, carpeta, f)) });
     },
   };
 }

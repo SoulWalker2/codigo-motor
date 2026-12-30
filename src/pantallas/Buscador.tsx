@@ -9,7 +9,7 @@ import { useAuto } from '../estado/selectores';
 import { abrirAuto, nav, useEnsamblado, useTienda } from '../estado/tienda';
 import type { Elegido, Vista } from '../estado/tipos';
 import { FilaCodigo, TarjetaCodigo } from './Codigo';
-import { irATexto, queEs } from './FichaTexto';
+import { FilaEnLamina } from './FichaTexto';
 import { Capa } from './comunes/Capa';
 import { Chip, Plegado, plural } from './comunes/datos';
 import { FilaPieza } from './comunes/FilaPieza';
@@ -63,10 +63,7 @@ export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
         {codigo && <TarjetaCodigo leido={codigo} abrir={abrir} />}
         {!texto.trim() && auto && listaDePiezas(auto.datos.componentes).map((p) => <FilaPieza key={p.id} pieza={p} abrir={abrir} />)}
         {auto && aqui.slice(0, DE_ENTRADA).map((h) => <Resultado key={h.tipo === 'cable' ? `c${h.cable.id}` : h.tipo === 'pin' ? `n${h.pieza.id}.${h.pin.n}` : `p${h.pieza.id}`} h={h} datos={auto.datos} lugar={lugar} abrir={abrir} />)}
-        {!!enLaminas.length && <div><h3>En las láminas</h3>{enLaminas.slice(0, DE_ENTRADA).map((h) => {
-          const que = queEs(h.t, auto!.datos.laminas)?.que, corto = h.t.length < 12;
-          return <button key={`${h.lamina.id} ${h.n}`} className="hallazgo" onClick={() => irATexto(h.lamina, h.n)}>{corto && <span className="cod">{h.t}</span>}<span>{(que || !corto) && <b>{que ?? h.t}</b>}<span className="gris bloque">{h.lamina.titulo}{h.veces > 1 && `, ${h.veces} veces`}</span></span></button>;
-        })}</div>}
+        {!!enLaminas.length && <div><h3>En las láminas</h3>{enLaminas.slice(0, DE_ENTRADA).map((h) => <FilaEnLamina key={`${h.lamina.id} ${h.n}`} h={h} />)}</div>}
         {otros.map(({ f, r }) => <div key={f.clave}><h3>En {nombreAuto(f.contenido.auto)}</h3>{r.map((h, i) => <Resultado key={i} h={h} datos={f.contenido} lugar={null} abrir={(e) => void abrirAuto(f.id, e.tipo === 'pin' ? { pestana: 'computadora', elegido: e, ecu: e.ecu } : destino(f.contenido, e))} />)}</div>)}
         {!!codigos.length && (
           <Plegado key={aqui.length || otros.length ? 'con' : 'sin'} abierto={!aqui.length && !otros.length} titulo={plural(codigos.length, 'código del escáner', 'códigos del escáner')}>
