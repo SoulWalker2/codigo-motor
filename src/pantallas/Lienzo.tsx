@@ -1,0 +1,166 @@
+// Mover y ampliar un dibujo con el dedo, la rueda o los botones.
+//
+// Solo cambia una transformación: el dibujo no se vuelve a armar. Por eso una lámina grande se mueve sin tirones.
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
+import type { Caja } from '../dominio/geometria';
+
+export interface Camara { x: number; y: number; z: number }
+export interface MandoLienzo {
+  encuadrar(): void;
+  acercar(factor: number): void;
+  /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre. */
+  mostrar(caja: Caja, altoLibre: number): void;
+  camara(): Camara;
+  volverA(c: Camara): void;
+}
+
+interface Props {
+  ancho: number;
+  alto: number;
+  children: ReactNode;
+  mando?: Ref<MandoLienzo>;
+  /** x e y en unidades del dibujo; escala, cuántos píxeles mide cada unidad. */
+  alTocar?: (x: number, y: number, escala: number) => void;
+  /** Arrastrar con un dedo dibuja un rectángulo en vez de mover (para marcar una zona). */
+  alMarcar?: ((caja: Caja, terminado: boolean) => void) | undefined;
+  margen?: { arriba: number; abajo: number };
+  maximo?: number;
+  /** Con esta escala o menos, se esconden los detalles. */
+  lejos?: number;
+  etiqueta: string;
+  clase?: string;
+}
+
+const MINIMO_MOVIDO = 8;
+
+export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = { arriba: 8, abajo: 8 }, maximo = 4, lejos = 0, etiqueta, clase = '' }: Props) {
+  const marco = useRef<HTMLDivElement>(null), mundo = useRef<HTMLDivElement>(null);
+  const cam = useRef<Camara>({ x: 0, y: 0, z: 1 });
+  const tocado = useRef(false); // si la persona ya lo acomodó, no se vuelve a encuadrar solo
+  const cuadro = useRef(0), quieto = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { arriba, abajo } = margen;
+
+  const medidas = useCallback(() => {
+    const m = marco.current!, w = m.clientWidth, h = m.clientHeight;
+    const entera = Math.min((w - 16) / ancho, Math.max(40, h - arriba - abajo) / alto);
+    return { w, h, entera, min: Math.min(entera * 0.8, 1), max: Math.max(maximo, entera) };
+  }, [ancho, alto, arriba, abajo, maximo]);
+
+  const pintar = useCallback(() => {
+    cuadro.current = 0;
+    const { x, y, z } = cam.current, el = mundo.current;
+    if (!el) return;
+    el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${z})`;
+    el.classList.toggle('lejos', z < lejos);
+    // Mientras se mueve va por la placa de video; al parar se vuelve a dibujar nítido.
+    el.classList.add('moviendo');
+    clearTimeout(quieto.current);
+    quieto.current = setTimeout(() => el.classList.remove('moviendo'), 160);
+  }, [lejos]);
+
+  const poner = useCallback((c: Camara) => {
+    const { w, h, min, max } = medidas(), z = Math.max(min, Math.min(max, c.z));
+    // Siempre queda a la vista por lo menos un pedazo del dibujo.
+    const borde = Math.min(80, w / 4);
+    cam.current = { z, x: Math.max(borde - ancho * z, Math.min(w - borde, c.x)), y: Math.max(borde - alto * z, Math.min(h - borde, c.y)) };
+    if (!cuadro.current) cuadro.current = requestAnimationFrame(pintar);
+  }, [medidas, pintar, ancho, alto]);
+
+  const encuadrar = useCallback(() => {
+    const { w, h, entera } = medidas(), z = Math.min(entera, 1.15), libre = h - arriba - abajo;
+    tocado.current = false;
+    poner({ z, x: (w - ancho * z) / 2, y: arriba + Math.max(0, (libre - alto * z) / 2) });
+  }, [medidas, poner, ancho, alto, arriba, abajo]);
+
+  const ampliar = useCallback((f: number, px: number, py: number) => {
+    const c = cam.current, { min, max } = medidas(), z = Math.max(min, Math.min(max, c.z * f));
+    poner({ z, x: px - (px - c.x) * z / c.z, y: py - (py - c.y) * z / c.z });
+  }, [medidas, poner]);
+
+  useImperativeHandle(mando, () => ({
+    encuadrar,
+    acercar(f) { const { w, h } = medidas(); tocado.current = true; ampliar(f, w / 2, h / 2); },
+    camara: () => ({ ...cam.current }),
+    volverA(c) { poner(c); },
+    mostrar(caja, altoLibre) {
+      const { w } = medidas(), c = cam.current, aire = 28;
+      const entra = Math.min((w - aire * 2) / Math.max(caja.ancho, 1), (altoLibre - aire * 2) / Math.max(caja.alto, 1));
+      const z = Math.min(c.z, Math.max(entra, 0.2));
+      const cx = caja.x + caja.ancho / 2, cy = caja.y + caja.alto / 2;
+      tocado.current = true;
+      poner({ z, x: ancho * z > w ? w / 2 - cx * z : (w - ancho * z) / 2, y: altoLibre / 2 - cy * z });
+    },
+  }), [encuadrar, ampliar, medidas, poner, ancho]);
+
+  useLayoutEffect(() => {
+    encuadrar();
+    const o = new ResizeObserver(() => { if (tocado.current) poner(cam.current); else encuadrar(); });
+    o.observe(marco.current!);
+    return () => { o.disconnect(); cancelAnimationFrame(cuadro.current); cuadro.current = 0; clearTimeout(quieto.current); };
+  }, [encuadrar, poner]);
+
+  // Los dedos. Se escuchan a mano para poder frenar el desplazamiento de la página con la rueda.
+  const acciones = useRef({ alTocar, alMarcar });
+  acciones.current = { alTocar, alMarcar };
+  useEffect(() => {
+    const m = marco.current!, dedos = new Map<number, [number, number]>();
+    let movido = 0, separados = 0, inicio: [number, number] | null = null;
+    const enDibujo = (e: PointerEvent): [number, number] => {
+      const r = m.getBoundingClientRect(), c = cam.current;
+      return [(e.clientX - r.left - c.x) / c.z, (e.clientY - r.top - c.y) / c.z];
+    };
+    const caja = (a: [number, number], b: [number, number]): Caja => ({ x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), ancho: Math.abs(a[0] - b[0]), alto: Math.abs(a[1] - b[1]) });
+    const abajo_ = (e: PointerEvent) => {
+      if (e.button > 0) return;
+      m.setPointerCapture(e.pointerId);
+      dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (dedos.size === 1) { movido = 0; inicio = enDibujo(e); }
+      else { const [a, b] = [...dedos.values()] as [[number, number], [number, number]]; separados = Math.hypot(a[0] - b[0], a[1] - b[1]); movido = 99; inicio = null; }
+    };
+    const mover = (e: PointerEvent) => {
+      const q = dedos.get(e.pointerId);
+      if (!q) return;
+      const dx = e.clientX - q[0], dy = e.clientY - q[1];
+      dedos.set(e.pointerId, [e.clientX, e.clientY]);
+      if (dedos.size === 1) {
+        movido += Math.hypot(dx, dy);
+        if (movido <= MINIMO_MOVIDO) return;
+        if (acciones.current.alMarcar) { if (inicio) acciones.current.alMarcar(caja(inicio, enDibujo(e)), false); return; }
+        tocado.current = true;
+        poner({ ...cam.current, x: cam.current.x + dx, y: cam.current.y + dy });
+      } else {
+        const [a, b] = [...dedos.values()] as [[number, number], [number, number]], n = Math.hypot(a[0] - b[0], a[1] - b[1]), r = m.getBoundingClientRect();
+        tocado.current = true;
+        ampliar(n / (separados || n), (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+        poner({ ...cam.current, x: cam.current.x + dx / 2, y: cam.current.y + dy / 2 });
+        separados = n;
+      }
+    };
+    const arriba_ = (e: PointerEvent) => {
+      if (!dedos.delete(e.pointerId) || dedos.size) return;
+      if (movido > MINIMO_MOVIDO) { if (acciones.current.alMarcar && inicio) acciones.current.alMarcar(caja(inicio, enDibujo(e)), true); return; }
+      acciones.current.alTocar?.(...enDibujo(e), cam.current.z);
+    };
+    const cancelar = (e: PointerEvent) => { dedos.delete(e.pointerId); };
+    const rueda = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = m.getBoundingClientRect();
+      tocado.current = true;
+      ampliar(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004), e.clientX - r.left, e.clientY - r.top);
+    };
+    m.addEventListener('pointerdown', abajo_); m.addEventListener('pointermove', mover);
+    m.addEventListener('pointerup', arriba_); m.addEventListener('pointercancel', cancelar);
+    m.addEventListener('wheel', rueda, { passive: false });
+    return () => {
+      m.removeEventListener('pointerdown', abajo_); m.removeEventListener('pointermove', mover);
+      m.removeEventListener('pointerup', arriba_); m.removeEventListener('pointercancel', cancelar);
+      m.removeEventListener('wheel', rueda);
+    };
+  }, [ampliar, poner]);
+
+  return (
+    <div ref={marco} className={`lienzo ${clase}`} role="img" aria-label={etiqueta}>
+      <div ref={mundo} className="mundo" style={{ width: ancho, height: alto }}>{children}</div>
+    </div>
+  );
+}

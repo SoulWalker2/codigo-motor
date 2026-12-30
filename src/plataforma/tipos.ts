@@ -1,0 +1,34 @@
+// Lo único que cambia entre el teléfono, la PC y la web. Ninguna pantalla pregunta en qué sistema está:
+// usa esto, y lo que aquí es null no se puede hacer en este aparato.
+
+export interface Archivo { nombre: string; datos: Uint8Array; titulo: string }
+
+export interface Escaneo {
+  detener(): Promise<void>;
+  linterna(): Promise<void>;
+}
+
+export interface Plataforma {
+  nombre: 'android' | 'windows' | 'web';
+  /** Con este nombre quedan firmadas las notas. */
+  equipo: 'telefono' | 'pc';
+  /** Lo manda por WhatsApp o lo guarda, según lo que haya. */
+  entregar(a: Archivo): Promise<'compartido' | 'guardado' | 'cancelado'>;
+  /** Escribe la copia de seguridad sin preguntar nada. Devuelve dónde quedó. */
+  respaldar: null | ((nombre: string, datos: Uint8Array) => Promise<string>);
+  /** Cada cuántas notas se escribe esa copia, además de al salir. */
+  copiaCada: number;
+  abrirEnlace(url: string): Promise<void>;
+  mantenerEncendida(si: boolean): Promise<void>;
+  /** La app pasa a segundo plano: es la última oportunidad para guardar la copia. */
+  alSalir(hacer: () => void): void;
+  /** El botón o el gesto de volver del teléfono. `hacer` devuelve false si ya no hay a dónde volver.
+   *  Es null donde lo maneja el historial del navegador. */
+  alVolver: null | ((hacer: () => boolean) => void);
+  /** Los íconos de la barra de arriba del teléfono tienen que verse sobre el fondo de la app. */
+  vestirBarras(oscuro: boolean): Promise<void>;
+  /** Lee códigos de barras y QR con la cámara, sin internet. */
+  escanear: null | ((alLeer: (texto: string) => void, alFallar: (mensaje: string) => void) => Promise<Escaneo>);
+  /** Lee el texto y los códigos de una foto de la etiqueta, sin internet. */
+  leerEtiqueta: null | ((foto: Blob) => Promise<{ renglones: string[]; codigos: string[] }>);
+}

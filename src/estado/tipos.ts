@@ -1,0 +1,54 @@
+import type { FilaPaquete } from '../datos/base';
+import type { Conteo } from '../dominio/falta';
+import type { Cable, Circuito, Contenido, Pieza, PuntoPin, Sobre, TipoEvento } from '../dominio/tipos';
+
+export type Pestana = 'carros' | 'circuito' | 'computadora' | 'notas';
+
+/** Lo que está abierto en la ficha. */
+export type Elegido =
+  | { tipo: 'pieza'; id: string }
+  | { tipo: 'cable'; id: string }
+  | { tipo: 'pin'; ecu: string; conector: string; n: string }
+  | { tipo: 'placa'; ecu: string; lado: number; id: string };
+
+export type ClaseNota = Exclude<TipoEvento, 'medicion' | 'anulacion' | 'pedido_auto'>;
+
+/** Una pantalla completa por encima de las cuatro principales. */
+export type Capa =
+  | { tipo: 'buscador' }
+  | { tipo: 'ajustes' }
+  | { tipo: 'exportar' }
+  | { tipo: 'pedido' }
+  | { tipo: 'carro' }
+  | { tipo: 'nota'; clase: ClaseNota; sobre?: Sobre; causa?: string }
+  | { tipo: 'corte'; objetivo?: PuntoPin }
+  | { tipo: 'revision'; cable?: string | undefined; saltados?: string[] }
+  | { tipo: 'zona'; lamina: string }
+  | { tipo: 'nueva-ecu'; evento?: string };
+
+export interface Vista {
+  pestana: Pestana;
+  circuito: string | null;
+  lamina: string | null;
+  modo: 'circuito' | 'lamina';
+  ecu: string | null;
+  ecuModo: 'pines' | 'placa' | 'girar';
+  elegido: Elegido | null;
+  capa: Capa | null;
+}
+
+/** El carro de verdad que está ahora en el taller, para este modelo. */
+export interface CarroTaller { descripcion: string; vin: string; sano: boolean | null }
+
+/** Un auto abierto, con los índices que usan todas las pantallas. */
+export interface AutoAbierto {
+  fila: FilaPaquete;
+  datos: Contenido;
+  conteo: Conteo;
+  piezas: Map<string, Pieza>;
+  cables: Map<string, { cable: Cable; circuito: Circuito }>;
+  /** El aviso fijo de arriba, o null si ya hay algo confirmado. */
+  aviso: string | null;
+}
+
+export interface Pregunta { titulo: string; texto?: string; detalle?: string[]; si: string; no?: string; peligro?: boolean }

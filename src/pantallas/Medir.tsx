@@ -1,0 +1,156 @@
+// El bloque de medición: dónde poner las puntas, cuánto debe dar, cuánto dio y qué hacer si no coincide.
+// Es el centro de la app.
+import { useEffect, useState, type FormEvent } from 'react';
+import {
+  BOTONES, INFINITO, NOMBRE_MAGNITUD, SI_NO, comparar, compararSiNo, esDeSiONo, escalasDe, esperadoCorto, leerNumero, puntasAlReves, rango, unidadDe, unidadNormal, verMedida,
+} from '../dominio/medir';
+import { referenciaSana } from '../dominio/sanos';
+import { fechaCorta, horaCorta, num } from '../dominio/textos';
+import type { Dato, Evento, Medicion, Prueba, Sobre } from '../dominio/tipos';
+import { useAuto, useVigentes } from '../estado/selectores';
+import { anotar, contarError, nav, ponerCarro, useCarro } from '../estado/tienda';
+import { Aviso, Estado, Partes, Punta, plural } from './comunes/datos';
+
+function DebeDar({ d }: { d: Dato }) {
+  if (d.estado === 'no_encontrado') return <div className="g texto">Falta este dato</div>;
+  if (d.estado === 'contradictorio') return <div className="g texto">{d.alternativas?.map((a) => `${typeof a.valor === 'number' ? num(a.valor) : a.valor} ${unidadNormal(a.unidad ?? '')}`.trim()).join(' o ')}</div>;
+  if (typeof d.valor !== 'number') return <div className="g texto">{String(d.valor)}</div>;
+  const r = rango(d);
+  return <><div className="g">{num(d.valor)}<small> {unidadNormal(d.unidad ?? '')}</small></div>{r && <div className="gris">{r}</div>}</>;
+}
+
+function Veredicto({ prueba: p, medida: m }: { prueba: Prueba; medida: Medicion }) {
+  if (m.resultado === 'dentro') {
+    return <div className="veredicto" role="status">Está dentro de lo esperado.{p.esperado.estado === 'sin_verificar' && <p>Ojo: el valor con el que se compara está sin verificar.</p>}</div>;
+  }
+  if (m.resultado === 'fuera') {
+    return (
+      <div className="veredicto fuera" role="status">Está fuera de lo esperado.
+        {puntasAlReves(p.esperado, m.valor) ? <p>Marcó lo correcto pero en negativo: revisa si cambiaste las puntas.</p> : p.si_no_da && <p>{p.si_no_da}</p>}
+      </div>
+    );
+  }
+  return <div className="veredicto" role="status">Guardado, sin valor para comparar.<p>Tu medida ayuda a completar el dato.</p></div>;
+}
+
+/** Lo que dio la misma prueba en autos que andan bien. Va al lado del valor del manual, no en su lugar. */
+function AutosSanos({ prueba }: { prueba: Prueba }) {
+  const auto = useAuto()!, notas = useVigentes();
+  const r = referenciaSana(notas, { auto: auto.datos.auto.id, prueba: prueba.id });
+  if (!r) return null;
+  const v = (n: number) => verMedida({ magnitud: prueba.magnitud, valor: n, unidad: r.unidad });
+  const dio = r.unidad === SI_NO ? `${r.si} de ${r.autos} dieron «${BOTONES[prueba.magnitud]?.[0] ?? 'sí'}»` : r.min === r.max ? `dio ${v(r.min)}` : `dio entre ${v(r.min).replace(/ \S+$/, '')} y ${v(r.max)}`;
+  return <p className="sanos">{r.alcanza ? `En ${r.autos} autos sanos ${dio}.` : `En ${plural(r.autos, 'auto sano', 'autos sanos')} ${dio}. Con menos de 3 todavía no es una referencia.`}</p>;
+}
+
+/** ¿El carro anda bien? Solo las medidas de autos sanos sirven de referencia. */
+function CarroSano() {
+  const carro = useCarro();
+  return (
+    <div className="carro-sano">
+      <span>¿Este carro anda bien?</span>
+      <Partes que="¿Este carro anda bien?" valor={carro.sano === null ? null : carro.sano ? 'si' : 'no'} opciones={[['si', 'Anda bien'], ['no', 'Tiene falla']]}
+        elegir={(v) => void ponerCarro({ ...carro, sano: v === 'si' })} />
+      <button type="button" className="enlace" onClick={() => nav.ir({ capa: { tipo: 'carro' } })}>{carro.descripcion ? `Es: ${carro.descripcion}` : 'Anotar qué carro es'}</button>
+    </div>
+  );
+}
+
+/** Con el teclado abierto queda poco lugar: la ficha usa toda la pantalla mientras se escribe. */
+let salida: ReturnType<typeof setTimeout>;
+const escribiendo = {
+  onFocus: () => { clearTimeout(salida); document.documentElement.classList.add('escribiendo'); },
+  onBlur: () => { salida = setTimeout(() => document.documentElement.classList.remove('escribiendo'), 250); },
+};
+
+function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
+  const unidad = unidadDe(p), escalas = escalasDe(unidad);
+  const [texto, setTexto] = useState(''), [escala, setEscala] = useState(escalas[0]![0]), [mal, setMal] = useState(false);
+
+  const guardar = async (valor: number, u: string, resultado: Medicion['resultado'], nota = '') => {
+    try {
+      await anotar({ tipo: 'medicion', texto: nota, sobre: { ...sobre, prueba: p.id }, medicion: { magnitud: p.magnitud, valor, unidad: u, condicion: p.condicion, ...(resultado ? { resultado } : {}) } });
+      setTexto('');
+    } catch (e) { await contarError(e, 'No se pudo guardar la medida.'); }
+  };
+
+  useEffect(() => () => document.documentElement.classList.remove('escribiendo'), []);
+
+  if (esDeSiONo(p)) {
+    return <div className="fila">{BOTONES[p.magnitud]!.map((t, i) => <button key={t} className="btn ancho" onClick={() => void guardar(i ? 0 : 1, SI_NO, compararSiNo(p, !i))}>{t}</button>)}</div>;
+  }
+  const mandar = (e: FormEvent) => {
+    e.preventDefault();
+    const n = leerNumero(texto);
+    if (n === null) { setMal(true); return; }
+    const valor = Math.round(n * escalas.find((x) => x[0] === escala)![1] * 1e9) / 1e9;
+    (document.activeElement as HTMLElement | null)?.blur();
+    void guardar(valor, unidad, comparar(p.esperado, valor));
+  };
+  return (
+    <form onSubmit={mandar} className="medida">
+      <div className="fila">
+        <div className="con-unidad">
+          <input className="campo" inputMode="decimal" autoComplete="off" placeholder="Lo que marcó" aria-label={`Lo que marcó el tester, en ${escala}`} aria-invalid={mal} {...escribiendo} value={texto} onChange={(e) => { setTexto(e.target.value); setMal(false); }} />
+          {escalas.length > 1
+            ? <select aria-label="Escala del tester" value={escala} onChange={(e) => setEscala(e.target.value)}>{escalas.map(([u]) => <option key={u}>{u}</option>)}</select>
+            : <span className="unidad">{escala}</span>}
+        </div>
+        <button className="btn lleno">Guardar</button>
+      </div>
+      {mal && <p className="error" role="alert">Escribe solo el número, por ejemplo 4,97.</p>}
+      {p.magnitud === 'resistencia' && <button type="button" className="btn ancho" onClick={() => void guardar(INFINITO, unidad, comparar(p.esperado, INFINITO), 'Marcó infinito (OL)')}>Marca infinito (OL)</button>}
+    </form>
+  );
+}
+
+export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: Prueba; sobre: Sobre; abierta: boolean; alternar: () => void }) {
+  const auto = useAuto()!, notas = useVigentes();
+  const medidas = notas.filter((e): e is Evento & { medicion: Medicion } => e.tipo === 'medicion' && Boolean(e.medicion) && e.sobre?.prueba === p.id && e.sobre.auto === auto.datos.auto.id && e.sobre.componente === sobre.componente).reverse();
+  const ultima = medidas[0];
+  return (
+    <div className={`prueba ${abierta ? 'abierta' : ''}`} data-prueba={p.id}>
+      <button onClick={alternar} aria-expanded={abierta}><span>{p.titulo}</span><span>{esperadoCorto(p.esperado)}</span></button>
+      {abierta && (
+        <div className="dentro">
+          <p className="gris">{p.condicion}</p>
+          <p className="tester">{NOMBRE_MAGNITUD[p.magnitud]}</p>
+          <div className="puntas"><Punta color="roja" en={p.roja} piezas={auto.piezas} /><Punta color="negra" en={p.negra} piezas={auto.piezas} /></div>
+          {p.riesgo && <Aviso nivel="peligro">{p.riesgo}</Aviso>}
+          <div className="lectura">
+            <div><span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
+            <div><span className="gris">Te dio</span><div className={`g ${ultima && (ultima.medicion.unidad === SI_NO || ultima.medicion.valor >= INFINITO) ? 'texto' : ''}`}>{ultima ? <Valor m={ultima.medicion} /> : '–'}</div>
+              {ultima && <div className="gris">{fechaCorta(ultima.fecha)}, {horaCorta(ultima.fecha)}</div>}</div>
+          </div>
+          <Estado de={p.esperado} />
+          <AutosSanos prueba={p} />
+          <Formulario prueba={p} sobre={sobre} />
+          {ultima && <Veredicto prueba={p} medida={ultima.medicion} />}
+          <CarroSano />
+          {medidas.length > 1 && (
+            <details className="antes"><summary>{plural(medidas.length - 1, 'medida anterior', 'medidas anteriores')}</summary>
+              <ul>{medidas.slice(1, 12).map((e) => <li key={e.id}><b>{verMedida(e.medicion)}</b> <span className="gris">{fechaCorta(e.fecha)}{e.carro?.descripcion ? `, ${e.carro.descripcion}` : ''}{e.carro?.sano === true ? ', auto sano' : e.carro?.sano === false ? ', con falla' : ''}</span></li>)}</ul>
+            </details>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Valor({ m }: { m: Medicion }) {
+  if (m.unidad === SI_NO || m.valor >= INFINITO) return <>{verMedida(m)}</>;
+  return <>{num(m.valor)}<small> {m.unidad}</small></>;
+}
+
+/** Todas las pruebas de una pieza. La primera viene abierta: con el auto abierto no hay que buscar nada. */
+export function Medir({ pruebas, sobre }: { pruebas: Prueba[]; sobre: Sobre }) {
+  const [abierta, setAbierta] = useState<string | null>(pruebas[0]?.id ?? null);
+  return (
+    <>
+      <h3>Medir</h3>
+      {pruebas.map((p) => <BloquePrueba key={p.id} prueba={p} sobre={sobre} abierta={abierta === p.id} alternar={() => setAbierta(abierta === p.id ? null : p.id)} />)}
+    </>
+  );
+}
+
