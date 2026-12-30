@@ -1,0 +1,12 @@
+{
+  "formato": 1,
+  "id": "demo-inventado",
+  "version": "1.0.0",
+  "titulo": "Auto de prueba (datos inventados)",
+  "creado": "2026-12-29",
+  "hecho_por": "ia",
+  "ficticio": true,
+  "novedades": [
+    "Primer paquete, para probar la app sin riesgo."
+  ]
+}

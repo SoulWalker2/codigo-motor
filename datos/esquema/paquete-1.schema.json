@@ -1,0 +1,1505 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "paquete-1.schema.json",
+  "title": "Paquete de datos de un auto, formato 1",
+  "description": "Un paquete es una carpeta (o un .vwpack, que es esa carpeta en zip) con: manifest.json, auto.json, fuentes.json, componentes.json, circuitos/*.json, laminas/*.json, ecus/*.json e imagenes/. Cada archivo se valida contra su definicion en $defs. Las reglas que cruzan archivos estan en validar.mjs.",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_.][a-z0-9]+)*$",
+      "maxLength": 80,
+      "description": "Minusculas, numeros, guion, guion bajo o punto. Una vez publicado NO cambia nunca: las notas del mecanico apuntan a el."
+    },
+    "fecha": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "estado": {
+      "enum": [
+        "medido",
+        "con_fuente",
+        "sin_verificar",
+        "contradictorio",
+        "no_encontrado"
+      ],
+      "description": "medido: lo midio una persona en un auto. con_fuente: una persona lo comparo con el diagrama o manual. sin_verificar: lo leyo una IA o viene de una fuente debil. contradictorio: las fuentes no coinciden. no_encontrado: falta el dato. Una IA solo puede escribir los tres ultimos."
+    },
+    "cita": {
+      "type": "object",
+      "required": [
+        "fuente"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fuente": {
+          "$ref": "#/$defs/id"
+        },
+        "pagina": {
+          "type": "string"
+        },
+        "texto": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "El fragmento corto que respalda el dato, tal como sale en la fuente."
+        }
+      }
+    },
+    "respaldo": {
+      "description": "Campos comunes que dicen de donde sale un dato y cuanto se puede confiar en el.",
+      "type": "object",
+      "required": [
+        "estado"
+      ],
+      "properties": {
+        "estado": {
+          "$ref": "#/$defs/estado"
+        },
+        "fuentes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cita"
+          }
+        },
+        "confirmado_por": {
+          "type": "string",
+          "minLength": 1
+        },
+        "confirmado_el": {
+          "$ref": "#/$defs/fecha"
+        },
+        "nota": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "enum": [
+                  "medido",
+                  "con_fuente"
+                ]
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "required": [
+              "confirmado_por",
+              "confirmado_el",
+              "fuentes"
+            ],
+            "properties": {
+              "fuentes": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "const": "sin_verificar"
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "required": [
+              "fuentes"
+            ],
+            "properties": {
+              "fuentes": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dato": {
+      "description": "Todo valor tecnico viaja envuelto asi. Nunca un numero suelto.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/respaldo"
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "const": "no_encontrado"
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "properties": {
+              "valor": {
+                "type": "null"
+              },
+              "min": {
+                "type": "null"
+              },
+              "max": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "const": "contradictorio"
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "required": [
+              "alternativas"
+            ],
+            "properties": {
+              "alternativas": {
+                "minItems": 2
+              },
+              "valor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "enum": [
+                  "medido",
+                  "con_fuente",
+                  "sin_verificar"
+                ]
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "required": [
+              "valor"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "valor": {
+          "type": [
+            "number",
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        "unidad": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "alternativas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "valor",
+              "fuentes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "valor": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "unidad": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "fuentes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/cita"
+                }
+              }
+            }
+          }
+        },
+        "estado": true,
+        "fuentes": true,
+        "confirmado_por": true,
+        "confirmado_el": true,
+        "nota": true
+      },
+      "additionalProperties": false
+    },
+    "color_iec": {
+      "enum": [
+        "BK",
+        "BN",
+        "RD",
+        "OG",
+        "YE",
+        "GN",
+        "BU",
+        "VT",
+        "GY",
+        "WH",
+        "PK",
+        "TQ"
+      ],
+      "description": "Codigo internacional (IEC 60757). La app lo traduce al espanol con colores.json."
+    },
+    "color": {
+      "description": "Color de un cable: base y, si tiene, la raya.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/respaldo"
+        },
+        {
+          "if": {
+            "properties": {
+              "estado": {
+                "enum": [
+                  "medido",
+                  "con_fuente",
+                  "sin_verificar"
+                ]
+              }
+            },
+            "required": [
+              "estado"
+            ]
+          },
+          "then": {
+            "required": [
+              "base"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/color_iec"
+        },
+        "raya": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/color_iec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "texto_fuente": {
+          "type": "string",
+          "description": "La abreviatura exacta del diagrama, por ejemplo MR/AZ o sw/ro."
+        },
+        "idioma_fuente": {
+          "enum": [
+            "pt",
+            "de",
+            "en",
+            "es"
+          ],
+          "description": "Obligatorio si hay texto_fuente: BR en portugues es blanco y br en aleman es marron."
+        },
+        "estado": true,
+        "fuentes": true,
+        "confirmado_por": true,
+        "confirmado_el": true,
+        "nota": true
+      },
+      "dependentRequired": {
+        "texto_fuente": [
+          "idioma_fuente"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "conexion": {
+      "description": "Respaldo de que el cable va de donde dice a donde dice.",
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/respaldo"
+        }
+      ],
+      "properties": {
+        "estado": true,
+        "fuentes": true,
+        "confirmado_por": true,
+        "confirmado_el": true,
+        "nota": true
+      },
+      "additionalProperties": false
+    },
+    "punto": {
+      "description": "Un lugar donde se apoya una punta del tester o termina un cable.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "componente",
+            "pin"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "componente": {
+              "$ref": "#/$defs/id"
+            },
+            "pin": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "lugar"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lugar": {
+              "enum": [
+                "bateria_positivo",
+                "bateria_negativo",
+                "masa_chasis"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "prueba": {
+      "type": "object",
+      "required": [
+        "id",
+        "titulo",
+        "condicion",
+        "magnitud",
+        "roja",
+        "negra",
+        "esperado"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "condicion": {
+          "type": "string",
+          "description": "Como tiene que estar el auto: contacto puesto, conector suelto, motor en marcha."
+        },
+        "magnitud": {
+          "enum": [
+            "tension_dc",
+            "tension_ac",
+            "resistencia",
+            "continuidad",
+            "corriente",
+            "frecuencia",
+            "forma_de_onda",
+            "presion"
+          ]
+        },
+        "roja": {
+          "$ref": "#/$defs/punto"
+        },
+        "negra": {
+          "$ref": "#/$defs/punto"
+        },
+        "esperado": {
+          "$ref": "#/$defs/dato"
+        },
+        "si_no_da": {
+          "type": "string"
+        },
+        "riesgo": {
+          "type": "string"
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "required": [
+        "formato",
+        "id",
+        "version",
+        "titulo",
+        "creado",
+        "hecho_por",
+        "ficticio"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "formato": {
+          "const": 1
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "creado": {
+          "$ref": "#/$defs/fecha"
+        },
+        "hecho_por": {
+          "enum": [
+            "ia",
+            "persona"
+          ]
+        },
+        "ficticio": {
+          "type": "boolean",
+          "description": "true solo para paquetes de prueba con datos inventados. La app muestra un aviso permanente."
+        },
+        "novedades": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "auto": {
+      "type": "object",
+      "required": [
+        "id",
+        "marca",
+        "modelo",
+        "anio_desde",
+        "anio_hasta",
+        "motor",
+        "ensamblado",
+        "falta"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "marca": {
+          "type": "string"
+        },
+        "modelo": {
+          "type": "string"
+        },
+        "generacion": {
+          "type": "string"
+        },
+        "anio_desde": {
+          "type": "integer",
+          "minimum": 1950,
+          "maximum": 2100
+        },
+        "anio_hasta": {
+          "type": "integer",
+          "minimum": 1950,
+          "maximum": 2100
+        },
+        "motor": {
+          "type": "object",
+          "required": [
+            "nombre"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "nombre": {
+              "type": "string"
+            },
+            "familia": {
+              "type": "string"
+            },
+            "codigos": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ensamblado": {
+          "description": "Donde se armo. De esto dependen los colores de los cables.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "pais",
+              "vin_prefijos"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "pais": {
+                "type": "string"
+              },
+              "vin_prefijos": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-HJ-NPR-Z0-9]{3}$"
+                }
+              }
+            }
+          }
+        },
+        "falta": {
+          "description": "Lista de lo que todavia no se tiene, escrita para el mecanico.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "que"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "que": {
+                "type": "string"
+              },
+              "como_conseguirlo": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "fuentes": {
+      "type": "object",
+      "required": [
+        "fuentes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fuentes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "tipo",
+              "titulo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "tipo": {
+                "enum": [
+                  "manual",
+                  "diagrama",
+                  "articulo",
+                  "catalogo",
+                  "medicion",
+                  "audio",
+                  "foro",
+                  "inventado",
+                  "otro"
+                ]
+              },
+              "titulo": {
+                "type": "string"
+              },
+              "detalle": {
+                "type": "string"
+              },
+              "enlace": {
+                "type": "string"
+              },
+              "idioma": {
+                "enum": [
+                  "pt",
+                  "de",
+                  "en",
+                  "es"
+                ]
+              },
+              "consultado": {
+                "$ref": "#/$defs/fecha"
+              }
+            }
+          }
+        }
+      }
+    },
+    "componentes": {
+      "type": "object",
+      "required": [
+        "componentes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "componentes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/componente"
+          }
+        }
+      }
+    },
+    "componente": {
+      "type": "object",
+      "required": [
+        "id",
+        "codigo",
+        "nombre",
+        "tipo",
+        "pines"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "codigo": {
+          "type": "string",
+          "description": "El codigo del diagrama: G28, J220, S12."
+        },
+        "nombre": {
+          "type": "string"
+        },
+        "otros_nombres": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Para que el buscador lo encuentre: nombres del taller, en portugues o en ingles."
+        },
+        "tipo": {
+          "enum": [
+            "sensor",
+            "actuador",
+            "computadora",
+            "fusible",
+            "rele",
+            "interruptor",
+            "motor",
+            "luz",
+            "conector",
+            "empalme",
+            "masa",
+            "alimentacion",
+            "otro"
+          ]
+        },
+        "tecnologia": {
+          "enum": [
+            "hall",
+            "inductivo",
+            "resistivo",
+            "ntc",
+            "piezo",
+            "optico",
+            "oxigeno",
+            "otra"
+          ]
+        },
+        "que_es": {
+          "type": "string"
+        },
+        "como_funciona": {
+          "type": "string"
+        },
+        "ubicacion": {
+          "type": "object",
+          "required": [
+            "texto"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "texto": {
+              "type": "string"
+            },
+            "imagen": {
+              "type": "string"
+            }
+          }
+        },
+        "pines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "funcion"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "n": {
+                "type": "string",
+                "description": "Si no se sabe el numero, se escribe con ? al principio (?1, ?2). La app muestra solo ?."
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "funcion": {
+                "enum": [
+                  "bateria",
+                  "contacto",
+                  "referencia_5v",
+                  "masa",
+                  "senal",
+                  "control",
+                  "bobina",
+                  "contacto_rele",
+                  "comunicacion",
+                  "blindaje",
+                  "paso",
+                  "desconocida"
+                ]
+              }
+            }
+          }
+        },
+        "continuidad": {
+          "description": "Pines unidos siempre por dentro (fusible, empalme, conector). El recorrido pasa por aqui.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "conmutada": {
+          "description": "Pines que se unen solo en cierta condicion (rele, interruptor).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pines",
+              "cuando"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pines": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "cuando": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "amperaje": {
+          "$ref": "#/$defs/dato"
+        },
+        "pruebas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prueba"
+          }
+        },
+        "advertencias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "nivel",
+              "texto"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "nivel": {
+                "enum": [
+                  "peligro",
+                  "cuidado"
+                ],
+                "description": "peligro: puede romper algo o lastimar. Es lo unico que la app pinta de rojo."
+              },
+              "texto": {
+                "type": "string"
+              },
+              "fuentes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cita"
+                }
+              }
+            }
+          }
+        },
+        "fallas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sintoma"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sintoma": {
+                "type": "string"
+              },
+              "causa": {
+                "type": "string"
+              },
+              "fuentes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cita"
+                }
+              }
+            }
+          }
+        },
+        "codigos_falla": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "codigo",
+              "texto"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "codigo": {
+                "type": "string"
+              },
+              "texto": {
+                "type": "string"
+              },
+              "fuentes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cita"
+                }
+              }
+            }
+          }
+        },
+        "repuestos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "numero"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "numero": {
+                "type": "string"
+              },
+              "marca": {
+                "type": "string"
+              },
+              "fuentes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/cita"
+                }
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "fusible"
+              }
+            },
+            "required": [
+              "tipo"
+            ]
+          },
+          "then": {
+            "required": [
+              "amperaje",
+              "continuidad"
+            ]
+          }
+        }
+      ]
+    },
+    "circuito": {
+      "type": "object",
+      "required": [
+        "id",
+        "titulo",
+        "cables",
+        "dibujo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "resumen": {
+          "type": "string"
+        },
+        "cables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "de",
+              "a",
+              "conexion",
+              "color"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "de": {
+                "type": "object",
+                "required": [
+                  "componente",
+                  "pin"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "componente": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "pin": {
+                    "type": "string"
+                  }
+                }
+              },
+              "a": {
+                "type": "object",
+                "required": [
+                  "componente",
+                  "pin"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "componente": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "pin": {
+                    "type": "string"
+                  }
+                }
+              },
+              "conexion": {
+                "$ref": "#/$defs/conexion"
+              },
+              "color": {
+                "$ref": "#/$defs/color"
+              },
+              "seccion_mm2": {
+                "$ref": "#/$defs/dato"
+              },
+              "variantes": {
+                "description": "Que cambia segun donde se ensamblo.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ensamblado",
+                    "color"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "ensamblado": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "color": {
+                      "$ref": "#/$defs/color"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "dibujo": {
+          "description": "Posiciones para dibujar. Se calculan al hacer el paquete, no en el telefono.",
+          "type": "object",
+          "required": [
+            "ancho",
+            "alto",
+            "piezas",
+            "rutas"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ancho": {
+              "type": "number"
+            },
+            "alto": {
+              "type": "number"
+            },
+            "piezas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "componente",
+                  "x",
+                  "y",
+                  "ancho",
+                  "alto",
+                  "pines"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "componente": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "ancho": {
+                    "type": "number"
+                  },
+                  "alto": {
+                    "type": "number"
+                  },
+                  "pines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "n",
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "n": {
+                          "type": "string"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "rutas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "cable",
+                  "puntos"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cable": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "puntos": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "lamina": {
+      "description": "Un diagrama conseguido (escaneado o PDF) que se ve tal cual, con zonas tocables encima.",
+      "type": "object",
+      "required": [
+        "id",
+        "titulo",
+        "imagen",
+        "ancho",
+        "alto",
+        "cita",
+        "zonas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "titulo": {
+          "type": "string"
+        },
+        "imagen": {
+          "type": "string"
+        },
+        "ancho": {
+          "type": "number"
+        },
+        "alto": {
+          "type": "number"
+        },
+        "cita": {
+          "$ref": "#/$defs/cita"
+        },
+        "zonas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "x",
+              "y",
+              "w",
+              "h"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "w": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "h": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "componente": {
+                "$ref": "#/$defs/id"
+              },
+              "circuito": {
+                "$ref": "#/$defs/id"
+              },
+              "sigue_en": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ecu": {
+      "type": "object",
+      "required": [
+        "id",
+        "componente",
+        "marca",
+        "familia",
+        "numeros",
+        "conectores"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "componente": {
+          "$ref": "#/$defs/id"
+        },
+        "marca": {
+          "type": "string"
+        },
+        "familia": {
+          "type": "string"
+        },
+        "numeros": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Numeros de pieza que pueden salir en la etiqueta, sin espacios."
+        },
+        "medidas_mm": {
+          "type": "object",
+          "required": [
+            "ancho",
+            "alto",
+            "fondo"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "ancho": {
+              "type": "number"
+            },
+            "alto": {
+              "type": "number"
+            },
+            "fondo": {
+              "type": "number"
+            }
+          }
+        },
+        "fotos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "cara",
+              "imagen"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "cara": {
+                "enum": [
+                  "frente",
+                  "atras",
+                  "arriba",
+                  "abajo",
+                  "izquierda",
+                  "derecha",
+                  "etiqueta"
+                ]
+              },
+              "imagen": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "conectores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "vias",
+              "filas",
+              "pines"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "vias": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "filas": {
+                "type": "array",
+                "description": "Como se ven los pines mirando el conector de la ECU, fila por fila.",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "pines": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "n",
+                    "sentido",
+                    "senal"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "n": {
+                      "type": "string"
+                    },
+                    "sentido": {
+                      "enum": [
+                        "entrada",
+                        "salida",
+                        "alimentacion",
+                        "masa",
+                        "referencia_5v",
+                        "comunicacion",
+                        "sin_uso",
+                        "desconocido"
+                      ]
+                    },
+                    "senal": {
+                      "type": "string"
+                    },
+                    "va_a": {
+                      "type": "object",
+                      "required": [
+                        "componente"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "componente": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "pin": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "respaldo": {
+                      "$ref": "#/$defs/conexion"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "placa": {
+          "description": "La tarjeta por dentro: foto real con zonas tocables. Se llena con el trabajo del mecanico, no hay esquema publico.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "cara",
+              "imagen",
+              "piezas"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "cara": {
+                "type": "string"
+              },
+              "imagen": {
+                "type": "string"
+              },
+              "piezas": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "x",
+                    "y",
+                    "w",
+                    "h",
+                    "que_es"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number"
+                    },
+                    "h": {
+                      "type": "number"
+                    },
+                    "marcado": {
+                      "type": "string"
+                    },
+                    "que_es": {
+                      "type": "string"
+                    },
+                    "para_que_sirve": {
+                      "type": "string"
+                    },
+                    "pruebas": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/prueba"
+                      }
+                    },
+                    "hay_repuesto": {
+                      "$ref": "#/$defs/dato"
+                    },
+                    "conviene_cambiarla": {
+                      "$ref": "#/$defs/dato"
+                    },
+                    "hay_que_reprogramar": {
+                      "$ref": "#/$defs/dato"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 890 1150" font-family="Courier New, monospace" font-size="17" fill="none" stroke="#2a2a2a" stroke-width="2">
+<rect width="890" height="1150" fill="#F3F1EA" stroke="none"/>
+<g transform="translate(40,40)">
+<path d="M130 74 L130 130"/>
+<path d="M130 214 L130 310"/>
+<path d="M130 430 L130 610"/>
+<path d="M130 710 L130 960"/>
+<path d="M290 74 L290 310"/>
+<path d="M290 430 L290 500 L450 500 L450 430"/>
+<path d="M560 74 L560 250"/>
+<path d="M535 430 L535 620"/>
+<path d="M580 430 L580 620"/>
+<path d="M625 430 L625 517"/>
+<path d="M625 533 L625 620"/>
+<path d="M633 525 L690 525 L690 770"/>
+<path d="M735 430 L735 770"/>
+<path d="M490 430 L490 960"/>
+<rect x="40" y="40" width="190" height="34" fill="#F3F1EA"/>
+<text x="135.0" y="63.0" text-anchor="middle" fill="#2a2a2a" stroke="none">30</text>
+<rect x="250" y="40" width="520" height="34" fill="#F3F1EA"/>
+<text x="510.0" y="63.0" text-anchor="middle" fill="#2a2a2a" stroke="none">15</text>
+<rect x="96" y="130" width="68" height="84" fill="#F3F1EA"/>
+<path d="M130.0 130V214"/>
+<text x="174" y="178.0" text-anchor="start" fill="#2a2a2a" stroke="none">F1</text>
+<rect x="80" y="310" width="260" height="120" fill="#F3F1EA"/>
+<text x="210.0" y="376.0" text-anchor="middle" fill="#2a2a2a" stroke="none">K1</text>
+<text x="136" y="328" font-size="13" fill="#2a2a2a" stroke="none">30</text>
+<text x="136" y="423" font-size="13" fill="#2a2a2a" stroke="none">87</text>
+<text x="296" y="328" font-size="13" fill="#2a2a2a" stroke="none">86</text>
+<text x="296" y="423" font-size="13" fill="#2a2a2a" stroke="none">85</text>
+<circle cx="130.0" cy="660.0" r="50.0" fill="#F3F1EA"/>
+<text x="130.0" y="666.0" text-anchor="middle" fill="#2a2a2a" stroke="none">M1</text>
+<rect x="420" y="250" width="350" height="180" fill="#F3F1EA"/>
+<text x="595.0" y="346.0" text-anchor="middle" fill="#2a2a2a" stroke="none">U1</text>
+<text x="566" y="268" font-size="13" fill="#2a2a2a" stroke="none">1</text>
+<text x="456" y="423" font-size="13" fill="#2a2a2a" stroke="none">2</text>
+<text x="496" y="423" font-size="13" fill="#2a2a2a" stroke="none">12</text>
+<text x="541" y="423" font-size="13" fill="#2a2a2a" stroke="none">5</text>
+<text x="586" y="423" font-size="13" fill="#2a2a2a" stroke="none">6</text>
+<text x="631" y="423" font-size="13" fill="#2a2a2a" stroke="none">7</text>
+<text x="741" y="423" font-size="13" fill="#2a2a2a" stroke="none">9</text>
+<rect x="510" y="620" width="140" height="100" fill="#F3F1EA"/>
+<text x="580.0" y="676.0" text-anchor="middle" fill="#2a2a2a" stroke="none">S1</text>
+<text x="541" y="638" font-size="13" fill="#2a2a2a" stroke="none">1</text>
+<text x="586" y="638" font-size="13" fill="#2a2a2a" stroke="none">2</text>
+<text x="631" y="638" font-size="13" fill="#2a2a2a" stroke="none">3</text>
+<circle cx="625.0" cy="525.0" r="6" fill="#2a2a2a"/>
+<rect x="664" y="770" width="106" height="100" fill="#F3F1EA"/>
+<text x="717.0" y="826.0" text-anchor="middle" fill="#2a2a2a" stroke="none">S2</text>
+<text x="696" y="788" font-size="13" fill="#2a2a2a" stroke="none">2</text>
+<text x="741" y="788" font-size="13" fill="#2a2a2a" stroke="none">1</text>
+<rect x="40" y="960" width="730" height="34" fill="#F3F1EA"/>
+<text x="405.0" y="983.0" text-anchor="middle" fill="#2a2a2a" stroke="none">31</text>
+<text x="810" y="1060" text-anchor="end" fill="#2a2a2a" stroke="none">LAMINA INVENTADA - pag. 1</text></g></svg>

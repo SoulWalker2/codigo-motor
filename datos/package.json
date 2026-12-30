@@ -1,0 +1,13 @@
+{
+  "name": "datos-del-taller",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validar": "node validar.mjs",
+    "probar": "node probar-validador.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1"
+  }
+}

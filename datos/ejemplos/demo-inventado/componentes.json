@@ -1,0 +1,578 @@
+{
+  "componentes": [
+    {
+      "id": "b30",
+      "codigo": "30",
+      "nombre": "Positivo de batería",
+      "tipo": "alimentacion",
+      "que_es": "Corriente directa de la batería, siempre presente.",
+      "pines": [
+        {
+          "n": "30",
+          "funcion": "bateria"
+        }
+      ]
+    },
+    {
+      "id": "b15",
+      "codigo": "15",
+      "nombre": "Positivo con contacto",
+      "tipo": "alimentacion",
+      "que_es": "Corriente que aparece al girar la llave.",
+      "pines": [
+        {
+          "n": "15",
+          "funcion": "contacto"
+        }
+      ]
+    },
+    {
+      "id": "gnd1",
+      "codigo": "31",
+      "nombre": "Masa",
+      "otros_nombres": [
+        "tierra",
+        "negativo"
+      ],
+      "tipo": "masa",
+      "que_es": "Punto de masa atornillado al chasis.",
+      "pines": [
+        {
+          "n": "31",
+          "funcion": "masa"
+        }
+      ]
+    },
+    {
+      "id": "f1",
+      "codigo": "F1",
+      "nombre": "Fusible de la bomba",
+      "tipo": "fusible",
+      "que_es": "Protege el circuito de la bomba de combustible.",
+      "como_funciona": "Si pasa más corriente de la que aguanta, el hilo se corta y deja de pasar.",
+      "ubicacion": {
+        "texto": "Caja de fusibles, posición 1."
+      },
+      "pines": [
+        {
+          "n": "a",
+          "nombre": "entrada",
+          "funcion": "paso"
+        },
+        {
+          "n": "b",
+          "nombre": "salida",
+          "funcion": "paso"
+        }
+      ],
+      "continuidad": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "amperaje": {
+        "valor": 15,
+        "unidad": "A",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "pruebas": [
+        {
+          "id": "f1-salida",
+          "titulo": "Sale corriente del fusible",
+          "condicion": "Fusible puesto. No hace falta contacto.",
+          "magnitud": "tension_dc",
+          "roja": {
+            "componente": "f1",
+            "pin": "b"
+          },
+          "negra": {
+            "lugar": "masa_chasis"
+          },
+          "esperado": {
+            "valor": 12.6,
+            "unidad": "V",
+            "min": 12.0,
+            "max": 14.8,
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Mide en la entrada (pin a). Si ahí sí hay tensión, el fusible está quemado."
+        }
+      ]
+    },
+    {
+      "id": "k1",
+      "codigo": "K1",
+      "nombre": "Relé de la bomba",
+      "otros_nombres": [
+        "relay",
+        "rele de combustible"
+      ],
+      "tipo": "rele",
+      "que_es": "Interruptor que la computadora cierra para dar corriente a la bomba.",
+      "como_funciona": "Cuando pasa corriente por la bobina (85 y 86), el imán cierra el contacto y une 30 con 87.",
+      "ubicacion": {
+        "texto": "Debajo del tablero, portarrelés, posición 3."
+      },
+      "pines": [
+        {
+          "n": "30",
+          "funcion": "contacto_rele"
+        },
+        {
+          "n": "87",
+          "funcion": "contacto_rele"
+        },
+        {
+          "n": "86",
+          "funcion": "bobina"
+        },
+        {
+          "n": "85",
+          "funcion": "bobina"
+        }
+      ],
+      "conmutada": [
+        {
+          "pines": [
+            "30",
+            "87"
+          ],
+          "cuando": "con el relé activado"
+        }
+      ],
+      "pruebas": [
+        {
+          "id": "k1-bobina",
+          "titulo": "Bobina del relé",
+          "condicion": "Relé fuera de su base.",
+          "magnitud": "resistencia",
+          "roja": {
+            "componente": "k1",
+            "pin": "86"
+          },
+          "negra": {
+            "componente": "k1",
+            "pin": "85"
+          },
+          "esperado": {
+            "valor": 80,
+            "unidad": "Ω",
+            "min": 60,
+            "max": 100,
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Si marca infinito, la bobina está cortada: cambia el relé."
+        },
+        {
+          "id": "k1-entrada",
+          "titulo": "Llega corriente al relé",
+          "condicion": "Relé fuera de su base. Mide en la base.",
+          "magnitud": "tension_dc",
+          "roja": {
+            "componente": "k1",
+            "pin": "30"
+          },
+          "negra": {
+            "lugar": "masa_chasis"
+          },
+          "esperado": {
+            "valor": 12.6,
+            "unidad": "V",
+            "min": 12.0,
+            "max": 14.8,
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Revisa el fusible F1 y el cable que sale de él."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "codigo": "M1",
+      "nombre": "Bomba de combustible",
+      "otros_nombres": [
+        "bomba de gasolina",
+        "pila"
+      ],
+      "tipo": "motor",
+      "que_es": "Motor eléctrico que manda el combustible a presión.",
+      "como_funciona": "Gira mientras recibe 12 V entre sus dos pines.",
+      "ubicacion": {
+        "texto": "Dentro del tanque."
+      },
+      "pines": [
+        {
+          "n": "1",
+          "nombre": "+",
+          "funcion": "bateria"
+        },
+        {
+          "n": "2",
+          "nombre": "−",
+          "funcion": "masa"
+        }
+      ],
+      "pruebas": [
+        {
+          "id": "m1-tension",
+          "titulo": "Tensión en la bomba",
+          "condicion": "Con el conector puesto, durante los 2 segundos que siguen a dar contacto.",
+          "magnitud": "tension_dc",
+          "roja": {
+            "componente": "m1",
+            "pin": "1"
+          },
+          "negra": {
+            "componente": "m1",
+            "pin": "2"
+          },
+          "esperado": {
+            "valor": 12.1,
+            "unidad": "V",
+            "min": 11.5,
+            "max": 14.8,
+            "estado": "medido",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Si llega menos de 11,5 V hay una caída: mide antes y después del relé."
+        }
+      ],
+      "fallas": [
+        {
+          "sintoma": "El motor gira y no arranca",
+          "causa": "La bomba no recibe corriente o está trabada",
+          "fuentes": [
+            {
+              "fuente": "inventado"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u1",
+      "codigo": "U1",
+      "nombre": "Computadora del motor",
+      "otros_nombres": [
+        "ECU",
+        "centralita",
+        "módulo"
+      ],
+      "tipo": "computadora",
+      "que_es": "Lee los sensores y manda sobre el relé de la bomba.",
+      "ubicacion": {
+        "texto": "Bajo el parabrisas, del lado del acompañante."
+      },
+      "pines": [
+        {
+          "n": "1",
+          "nombre": "12 V con contacto",
+          "funcion": "contacto"
+        },
+        {
+          "n": "2",
+          "nombre": "Control del relé",
+          "funcion": "control"
+        },
+        {
+          "n": "12",
+          "nombre": "Masa principal",
+          "funcion": "masa"
+        },
+        {
+          "n": "5",
+          "nombre": "5 V para S1",
+          "funcion": "referencia_5v"
+        },
+        {
+          "n": "6",
+          "nombre": "Señal de S1",
+          "funcion": "senal"
+        },
+        {
+          "n": "7",
+          "nombre": "Masa de sensores",
+          "funcion": "masa"
+        },
+        {
+          "n": "9",
+          "nombre": "Señal de S2",
+          "funcion": "senal"
+        }
+      ],
+      "advertencias": [
+        {
+          "nivel": "peligro",
+          "texto": "El pin 5 es una línea de 5 V. No le metas 12 V: puede quemar la computadora."
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "codigo": "S1",
+      "nombre": "Sensor de giro",
+      "otros_nombres": [
+        "sensor de cigüeñal",
+        "sensor de rotación",
+        "CKP"
+      ],
+      "tipo": "sensor",
+      "tecnologia": "hall",
+      "que_es": "Le dice a la computadora a qué velocidad gira el motor.",
+      "como_funciona": "Al pasar los dientes de la rueda frente al sensor, su salida salta entre 0 y 5 V.",
+      "ubicacion": {
+        "texto": "Junto al volante del motor."
+      },
+      "pines": [
+        {
+          "n": "1",
+          "nombre": "5 V",
+          "funcion": "referencia_5v"
+        },
+        {
+          "n": "2",
+          "nombre": "Señal",
+          "funcion": "senal"
+        },
+        {
+          "n": "3",
+          "nombre": "Masa",
+          "funcion": "masa"
+        }
+      ],
+      "advertencias": [
+        {
+          "nivel": "peligro",
+          "texto": "Trabaja con 5 V. No lo pruebes con 12 V de la batería."
+        },
+        {
+          "nivel": "cuidado",
+          "texto": "Es un sensor Hall: no midas resistencia entre sus pines."
+        }
+      ],
+      "pruebas": [
+        {
+          "id": "s1-alimentacion",
+          "titulo": "Le llegan 5 V",
+          "condicion": "Contacto puesto, conector suelto. Mide del lado del cableado.",
+          "magnitud": "tension_dc",
+          "roja": {
+            "componente": "s1",
+            "pin": "1"
+          },
+          "negra": {
+            "componente": "s1",
+            "pin": "3"
+          },
+          "esperado": {
+            "valor": 5.0,
+            "unidad": "V",
+            "min": 4.8,
+            "max": 5.2,
+            "estado": "medido",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Mide lo mismo en la computadora, pines 5 y 7. Si ahí sí están los 5 V, hay un cable cortado en el camino.",
+          "riesgo": "Usa puntas finas: si juntas los pines 1 y 3 haces un corto en la línea de 5 V."
+        },
+        {
+          "id": "s1-masa",
+          "titulo": "Tiene buena masa",
+          "condicion": "Contacto quitado, conector suelto. Mide del lado del cableado.",
+          "magnitud": "resistencia",
+          "roja": {
+            "componente": "s1",
+            "pin": "3"
+          },
+          "negra": {
+            "lugar": "masa_chasis"
+          },
+          "esperado": {
+            "valor": 0.3,
+            "unidad": "Ω",
+            "min": 0,
+            "max": 1,
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "si_no_da": "Busca el empalme E1 y la masa de la computadora."
+        },
+        {
+          "id": "s1-senal",
+          "titulo": "El sensor responde",
+          "condicion": "Conector puesto, dando arranque. Con osciloscopio.",
+          "magnitud": "forma_de_onda",
+          "roja": {
+            "componente": "s1",
+            "pin": "2"
+          },
+          "negra": {
+            "componente": "s1",
+            "pin": "3"
+          },
+          "esperado": {
+            "valor": "onda cuadrada de 0 a 5 V",
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ]
+          },
+          "si_no_da": "Si hay 5 V y masa pero no hay onda, el sensor está malo o la rueda está sucia."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "codigo": "S2",
+      "nombre": "Sensor de temperatura",
+      "otros_nombres": [
+        "bulbo de temperatura",
+        "ECT"
+      ],
+      "tipo": "sensor",
+      "tecnologia": "ntc",
+      "que_es": "Mide la temperatura del agua del motor.",
+      "como_funciona": "Es una resistencia que baja cuando sube la temperatura.",
+      "ubicacion": {
+        "texto": "En la salida de agua de la culata."
+      },
+      "pines": [
+        {
+          "n": "1",
+          "nombre": "Señal",
+          "funcion": "senal"
+        },
+        {
+          "n": "2",
+          "nombre": "Masa",
+          "funcion": "masa"
+        }
+      ],
+      "pruebas": [
+        {
+          "id": "s2-frio",
+          "titulo": "Resistencia en frío",
+          "condicion": "Conector suelto, motor a unos 20 °C. Mide en el sensor.",
+          "magnitud": "resistencia",
+          "roja": {
+            "componente": "s2",
+            "pin": "1"
+          },
+          "negra": {
+            "componente": "s2",
+            "pin": "2"
+          },
+          "esperado": {
+            "estado": "contradictorio",
+            "valor": null,
+            "alternativas": [
+              {
+                "valor": 2500,
+                "unidad": "Ω",
+                "fuentes": [
+                  {
+                    "fuente": "inventado"
+                  }
+                ]
+              },
+              {
+                "valor": 3300,
+                "unidad": "Ω",
+                "fuentes": [
+                  {
+                    "fuente": "inventado"
+                  }
+                ]
+              }
+            ],
+            "nota": "Dos fuentes inventadas que no coinciden, para probar cómo se ve."
+          },
+          "si_no_da": "Compara con un auto que funcione bien."
+        }
+      ]
+    },
+    {
+      "id": "e1",
+      "codigo": "E1",
+      "nombre": "Empalme de masas",
+      "tipo": "empalme",
+      "que_es": "Punto del cableado donde se juntan las masas de los sensores.",
+      "ubicacion": {
+        "texto": "Dentro del mazo, cerca de la computadora."
+      },
+      "pines": [
+        {
+          "n": "1",
+          "funcion": "paso"
+        },
+        {
+          "n": "2",
+          "funcion": "paso"
+        },
+        {
+          "n": "3",
+          "funcion": "paso"
+        }
+      ],
+      "continuidad": [
+        [
+          "1",
+          "2"
+        ],
+        [
+          "1",
+          "3"
+        ]
+      ]
+    }
+  ]
+}

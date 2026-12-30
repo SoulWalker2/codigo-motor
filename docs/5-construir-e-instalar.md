@@ -1,0 +1,87 @@
+# Construir, instalar y actualizar
+
+Todo se compila en GitHub, gratis. No hace falta instalar Android Studio ni Rust en la PC.
+
+**La compilación y la instalación todavía no se probaron:** para eso está la fase 0. Las versiones se revisaron el 29/12/2026. Los guiones de `herramientas/` sí se probaron, en Linux, con Git, Java 21 y OpenSSL de verdad y un GitHub simulado. En Windows, todavía no.
+
+## 1. Los repositorios
+
+| Repositorio | Visibilidad | Qué lleva |
+|---|---|---|
+| `punta-a-punta` | Público | Código, ejemplos, web instalable, versiones para bajar |
+| `punta-a-punta-datos` | **Privado** | Diagramas, paquetes reales, notas y audios. En la PC es la carpeta `datos-privados/` |
+
+El código va público por dos razones: GitHub no cobra las compilaciones en repositorios públicos, y la app puede preguntar si hay versión nueva sin llevar una clave adentro. Los diagramas nunca van ahí.
+
+Si prefieren todo privado, funciona igual: el plan gratis incluye USD 12 al mes de compilación, unos 2.000 minutos de Linux. En ese caso el aviso de versión nueva no funciona y el APK se manda por WhatsApp.
+
+## 2. La clave de firma (la crea la persona)
+
+Android solo acepta una actualización si está firmada con la misma clave que la versión instalada. **Si se pierde, hay que desinstalar la app.**
+
+La persona abre una terminal en la carpeta del proyecto y escribe:
+
+```
+node herramientas/crear-clave.mjs
+```
+
+Pide una contraseña dos veces, crea la clave en la carpeta `claves-punta-a-punta` de su usuario, fuera del proyecto, y la carga en GitHub como cuatro secretos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. La contraseña no se muestra ni queda en ningún archivo, y Claude no la ve: solo va a los secretos de GitHub, que la guarda cifrada. Usa Java si está; si no, el OpenSSL que viene con Git.
+
+Si ya hay una clave, no la cambia: pide su contraseña y vuelve a cargar los secretos. Si la clave no es la que firmó las versiones anteriores, se niega.
+
+Después hay que hacer **dos copias**: la carpeta en un pendrive y la contraseña en un gestor de contraseñas.
+
+## 3. Las compilaciones
+
+**En cada cambio:** pruebas, validador de datos y web de prueba.
+
+**Se publica cuando llega a `main` un número de versión nuevo en `package.json`.** La compilación mira si ya existe la etiqueta de esa versión. Si no existe, compila, crea la etiqueta y arma la página de descarga, todo en el mismo archivo, porque una etiqueta creada por una compilación no dispara otra. El permiso para publicar es el sí de la persona para pasar ese cambio a `main`.
+
+**Los archivos de `.github/workflows/` son cortos y llaman a guiones de `scripts/`.** Así casi no cambian. Importa si trabajas en la web, porque GitHub puede rechazar que Claude los suba. Si pasa, los crea la persona en la página del repositorio: *Add file*, *Create new file*, con el nombre `.github/workflows/<archivo>.yml` y el contenido que le da Claude.
+
+| Salida | Pasos | Comprobar |
+|---|---|---|
+| APK | Node 24, JDK 21 (Temurin), SDK de Android; `npm ci`, `npm run build`, `npx cap sync android`, `./gradlew assembleRelease` con la firma tomada de los secretos | La compilación corre `apksigner verify --print-certs`, compara la huella con `huella-firma.txt` y **falla si cambió** |
+| .exe | `windows-latest`, Rust estable, `tauri build` con instalador NSIS por usuario | El instalador abre sin pedir administrador |
+| Web | `npm run build` y publicar en Pages | Abre en modo avión después de la primera visita |
+| `version.json` | Versión, enlaces, tamaño, SHA-256 y novedades en español simple | La app lo lee |
+
+- `versionCode` tiene que subir siempre. Sácalo del número de versión.
+- `huella-firma.txt` guarda la huella de la clave (SHA-256 en minúsculas, sin dos puntos). La escribe el guion que la crea. La compilación falla si falta o si no coincide con la del APK. No es secreta: solo permite notar si se usó otra clave.
+- Fija las acciones de terceros a un commit, no a una etiqueta: tienen acceso a los secretos.
+- Los secretos se usan solo en la compilación de `main`, nunca en las pruebas de un cambio propuesto.
+- WebView2: si la PC del taller no tiene internet, usar el instalador que lo trae incluido (`offlineInstaller`, unos 127 MB más). Windows 11 ya lo tiene.
+
+## 4. Instalar en el teléfono
+
+La primera vez, Android pide permitir «Instalar apps desconocidas» para la app desde la que se abre el APK (WhatsApp, Chrome o Archivos).
+
+**Regla nueva de Google.** Desde enero de 2027, y por etapas, Android solo deja instalar apps registradas por un desarrollador verificado, también las que se instalan a mano. Hay dos salidas gratis:
+
+| Opción | Qué pide | Para quién |
+|---|---|---|
+| **Cuenta de distribución limitada** (recomendada) | Cuenta de Google con verificación en dos pasos y un perfil de pagos con nombre y dirección. Sin documento de identidad. Hasta 50 dispositivos, autorizados con un QR o un enlace | Se hace una vez y sirve para siempre |
+| **Ajuste avanzado en el teléfono** | Activarlo en el teléfono del mecánico y esperar 24 horas, una sola vez | Respaldo si lo otro no funciona |
+
+La cuenta la crea la persona: [guía oficial](https://developer.android.com/developer-verification/guides/limited-distribution). Google la describe para uso personal y de aficionados. Si algún día venden la app, hace falta la cuenta completa, que es paga y pide documento.
+
+## 5. Instalar en Windows
+
+El .exe no va firmado, porque el certificado es pago. Puede pasar una de dos cosas:
+
+- **SmartScreen** avisa. Se resuelve con «Más información» y «Ejecutar de todas formas».
+- **Control inteligente de aplicaciones** (Windows 11) lo bloquea. Microsoft dice que no hay forma de permitir una sola app. **No lo apagues solo por esto**: usa la web instalable, que hace lo mismo desde Edge o Chrome.
+
+Mira cuál es el caso en la fase 0: *Seguridad de Windows, Control de aplicaciones y navegador*.
+
+## 6. Actualizar
+
+Cuando hay internet, la app lee `version.json` una vez al día. Si hay algo nuevo, muestra las novedades y un botón que abre el enlace en el navegador. La persona baja el archivo y lo instala encima.
+
+La app no descarga ni instala por su cuenta: así no necesita permiso para instalar otras apps.
+
+## 7. Sobre la seguridad de la app
+
+- No pide permiso de contactos, ubicación, micrófono ni teléfono. Solo cámara, y al usarla.
+- No manda nada a ningún lado. La única conexión es para leer `version.json`.
+- No cuentes con la copia automática de Google para las notas: tiene un límite de 25 MB por app y las láminas lo pasan. Para eso está el archivo de respaldo (`2-arquitectura.md`).

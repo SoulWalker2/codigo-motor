@@ -1,0 +1,18 @@
+{
+  "aviso": "El peligro: 'br' en un diagrama aleman es MARRON y 'BR' en uno brasileno es BLANCO. Nunca traduzcas una abreviatura sin saber el idioma del diagrama, y ante la duda manda la leyenda que trae el propio diagrama.",
+  "colores": [
+    { "iec": "BK", "es": "negro",    "abrev": "NE", "hex": "#1B1B1B", "de": ["sw"],       "pt": ["PR"],       "en": ["BLK", "BK"] },
+    { "iec": "BN", "es": "marrón",   "abrev": "MA", "hex": "#7A4A21", "de": ["br"],       "pt": ["MR", "MA"], "en": ["BRN", "BN"] },
+    { "iec": "RD", "es": "rojo",     "abrev": "RO", "hex": "#D0261E", "de": ["ro", "rt"], "pt": ["VM"],       "en": ["RED", "RD"] },
+    { "iec": "OG", "es": "naranja",  "abrev": "NA", "hex": "#F07A13", "de": ["or"],       "pt": ["LR", "LA"], "en": ["ORN", "OG"] },
+    { "iec": "YE", "es": "amarillo", "abrev": "AM", "hex": "#F5C800", "de": ["ge"],       "pt": ["AM"],       "en": ["YEL", "YE"] },
+    { "iec": "GN", "es": "verde",    "abrev": "VE", "hex": "#1E8E3E", "de": ["gn"],       "pt": ["VD"],       "en": ["GRN", "GN"] },
+    { "iec": "BU", "es": "azul",     "abrev": "AZ", "hex": "#1F5FBF", "de": ["bl"],       "pt": ["AZ"],       "en": ["BLU", "BU"] },
+    { "iec": "VT", "es": "violeta",  "abrev": "VI", "hex": "#7B3FA0", "de": ["li", "vi"], "pt": ["VI", "LI"], "en": ["VIO", "VT"] },
+    { "iec": "GY", "es": "gris",     "abrev": "GR", "hex": "#8A9299", "de": ["gr"],       "pt": ["CZ", "CI"], "en": ["GRY", "GY"] },
+    { "iec": "WH", "es": "blanco",   "abrev": "BL", "hex": "#FFFFFF", "de": ["ws"],       "pt": ["BR"],       "en": ["WHT", "WH"] },
+    { "iec": "PK", "es": "rosa",     "abrev": "RS", "hex": "#F29BB2", "de": ["rs"],       "pt": ["RS"],       "en": ["PNK", "PK"] },
+    { "iec": "TQ", "es": "turquesa", "abrev": "TQ", "hex": "#17A2A2", "de": ["tk"],       "pt": ["TQ"],       "en": ["TRQ", "TQ"] }
+  ],
+  "sin_confirmar": "Las abreviaturas en portugues PR, MA, LR, LA, VI, LI, CZ, CI, RS y TQ, y 'tk' en aleman, cambian segun la editorial. Confirmarlas con la leyenda de cada diagrama."
+}

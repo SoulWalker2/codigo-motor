@@ -1,0 +1,10 @@
+{
+  "fuentes": [
+    {
+      "id": "inventado",
+      "tipo": "inventado",
+      "titulo": "Datos inventados para probar la app",
+      "detalle": "No corresponden a ningún auto real. No medir con ellos."
+    }
+  ]
+}

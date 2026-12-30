@@ -1,0 +1,27 @@
+# El otro repositorio (privado): diagramas, paquetes reales, notas y audios
+/datos-privados
+*.vwpack
+*.vwnotas
+
+# Claves
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
+.env.*
+
+# El paquete original
+*.zip
+
+# Generado
+node_modules/
+dist/
+android/app/build/
+android/.gradle/
+android/local.properties
+src-tauri/target/
+test-results/
+playwright-report/
+.claude/settings.local.json
+.claude/worktrees/
