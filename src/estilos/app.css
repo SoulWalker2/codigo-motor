@@ -10,6 +10,7 @@
   --izq: env(safe-area-inset-left, 0px); --der: env(safe-area-inset-right, 0px);
   /* Todo lo que se mueve arranca rápido y frena suave: la pantalla contesta apenas se toca. */
   --curva: cubic-bezier(.23, 1, .32, 1);
+  --cruz: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
   color-scheme: light;
 }
 :root[data-tema="oscuro"] {
@@ -78,7 +79,8 @@ p, li { text-wrap: pretty; }
 .campo[aria-invalid="true"] { border-color: var(--peligro); }
 .campo.n { font-family: var(--num); font-weight: 600; font-size: 20px; }
 textarea.campo { padding: 10px 12px; min-height: 96px; resize: vertical; line-height: 1.35; }
-input[type="search"]::-webkit-search-cancel-button { width: 24px; height: 24px; }
+/* La cruz que trae el navegador es azul, y aquí el color es de los cables. */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-left: 8px; background: currentColor; -webkit-mask: var(--cruz) center / contain; mask: var(--cruz) center / contain; }
 .btn { min-height: 52px; padding: 6px 16px; border-radius: 8px; border: 2px solid var(--tinta); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; line-height: 1.2; background: var(--panel); }
 /* Al tocarlo se marca adentro y no cambia de tamaño: con guantes, si se achicara, el borde se escaparía del dedo. */
 .btn:active:not(:disabled) { background: var(--suave); box-shadow: inset 0 0 0 2px var(--tinta); }
@@ -287,6 +289,8 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .codigo .estado { margin-top: 0; }
 .codigos .estado { margin: 0 0 8px; }
 .hallazgos > details { border-top: 1px solid var(--linea); }
+/* Los códigos del escáner tienen todos cinco caracteres: así quedan en columna. */
+.hallazgo .cod.ancho { min-width: 72px; }
 
 /* ---- Agregar un diagrama ---- */
 .hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); gap: 12px; margin-top: 14px; }
@@ -401,6 +405,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
 .revision .cual { font-size: 17px; line-height: 1.35; }
 
 /* ---- Avisos ---- */
+.soltando .app::after { content: "Suelta aquí el archivo"; position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; font-size: 24px; font-weight: 600; background: color-mix(in srgb, var(--fondo) 88%, transparent); outline: 4px dashed var(--tinta); outline-offset: -16px; pointer-events: none; }
 .avisos { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(80px + var(--abajo)); display: grid; justify-items: center; pointer-events: none; }
 .avisos p { background: var(--tinta); color: var(--panel); padding: 12px 16px; border-radius: 8px; max-width: 520px; font-weight: 600; box-shadow: 0 4px 18px rgb(0 0 0 / .3); }
 .ocupado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: color-mix(in srgb, var(--fondo) 80%, transparent); font-size: 20px; font-weight: 600; }
@@ -431,7 +436,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
   /* El encabezado se agarra con el dedo para agrandarla o cerrarla: comunes/arrastrar.ts. */
   .ficha > header { padding-top: 22px; touch-action: none; }
   .asa { display: block; position: absolute; inset: 0 0 auto; height: 22px; }
-  .asa::before { content: ""; position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--linea); }
+  .asa::before { content: ""; position: absolute; left: 50%; top: 8px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--tinta2); opacity: .7; }
   .asa:focus-visible { outline-offset: -3px; }
   .ficha.entera { max-height: 100%; }
   /* Con el teclado abierto la ficha usa todo el lugar. La clase la pone y la saca Medir.tsx, con una demora al salir del campo: si la ficha cambiara de tamaño

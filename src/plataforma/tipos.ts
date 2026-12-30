@@ -1,9 +1,7 @@
 // Lo único que cambia entre el teléfono, la PC y la web. Ninguna pantalla pregunta en qué sistema está:
 // usa esto, y lo que aquí es null no se puede hacer en este aparato.
 
-import type { TextoPx } from '../dominio/textosLamina';
-
-export type TextoSuelto = Omit<TextoPx, 'n'>;
+import type { TextoSuelto } from '../dominio/armarTextos';
 
 export interface Archivo { nombre: string; datos: Uint8Array; titulo: string }
 
@@ -29,6 +27,8 @@ export interface Plataforma {
   /** El botón o el gesto de volver del teléfono. `hacer` devuelve false si ya no hay a dónde volver.
    *  Es null donde lo maneja el historial del navegador. */
   alVolver: null | ((hacer: () => boolean) => void);
+  /** Un archivo que llega de afuera: «Abrir con» y «Compartir» en el teléfono; arrastrado a la ventana en la PC. */
+  alRecibir(hacer: (traer: () => Promise<File>) => void): void;
   /** Los íconos de la barra de arriba del teléfono tienen que verse sobre el fondo de la app. */
   vestirBarras(oscuro: boolean): Promise<void>;
   /** Lee códigos de barras y QR con la cámara, sin internet. */

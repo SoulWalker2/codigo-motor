@@ -48,6 +48,14 @@ export function crearWeb(): Plataforma {
       window.addEventListener('pagehide', hacer);
     },
     alVolver: null,
+    alRecibir(hacer) {
+      const trae = (e: DragEvent) => Boolean(e.dataTransfer?.types.includes('Files')), marcar = (si: boolean) => document.documentElement.classList.toggle('soltando', si);
+      addEventListener('dragover', (e) => { if (trae(e)) { e.preventDefault(); marcar(true); } });
+      addEventListener('dragleave', (e) => { if (!e.relatedTarget) marcar(false); });
+      addEventListener('drop', (e) => { marcar(false); const f = e.dataTransfer?.files[0]; if (f) { e.preventDefault(); hacer(async () => f); } });
+      // Con la web instalada en una PC, el archivo también puede llegar con doble clic.
+      (window as { launchQueue?: { setConsumer(f: (p: { files?: { getFile(): Promise<File> }[] }) => void): void } }).launchQueue?.setConsumer(({ files }) => { const f = files?.[0]; if (f) hacer(() => f.getFile()); });
+    },
     async vestirBarras(oscuro) { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#192025' : '#FFFFFF'); },
     escanear: null,
     leerEtiqueta: null,

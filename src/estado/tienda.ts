@@ -13,7 +13,7 @@ import { ErrorArchivo } from '../datos/zip';
 import { avisoFijo } from '../dominio/falta';
 import { carroPedido, conPropias, idDePedido, laminasPropias, type LaminaPropia } from '../dominio/laminaPropia';
 import { vigentes } from '../dominio/registro';
-import { armarTextos } from '../dominio/textosLamina';
+import { armarTextos } from '../dominio/armarTextos';
 import { cuenta, fechaLocal } from '../dominio/textos';
 import type { Evento, Idioma } from '../dominio/tipos';
 import { ensambladoPorVin } from '../dominio/vin';
@@ -272,7 +272,6 @@ export async function guardarDiagrama(d: DiagramaNuevo): Promise<void> {
         primera ??= id;
       }
     });
-    avisar('Listo. Toca una línea y la app la sigue.');
   } catch (e) { await contarError(e, 'No se pudo guardar el diagrama.'); } finally { d.alTerminar(); }
   if (primera) nav.irAPestana('circuito', { modo: 'lamina', lamina: primera });
 }
@@ -426,6 +425,7 @@ export async function arrancar(): Promise<void> {
     else nav.conectarHistorial();
     plataforma.alSalir(() => void respaldar());
     poner({ listo: true });
+    plataforma.alRecibir((traer) => void ocupado('Abriendo…', traer).then(importar, (e) => contarError(e, 'No se pudo abrir el archivo.')));
     // Pide que el sistema no borre lo guardado si se queda sin lugar.
     void navigator.storage?.persist?.().then((protegido) => poner({ protegido }), () => {});
     void buscarVersion();

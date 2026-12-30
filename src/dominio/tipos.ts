@@ -1,6 +1,6 @@
 // La forma de los datos. Sigue datos/esquema/paquete-1.schema.json y notas-1.schema.json:
 // si cambia el esquema, cambia también aquí.
-import type { TextoLamina } from './textosLamina';
+import type { TextoLamina } from './armarTextos';
 
 export type EstadoDato = 'medido' | 'con_fuente' | 'sin_verificar' | 'contradictorio' | 'no_encontrado';
 export type Idioma = 'pt' | 'de' | 'en' | 'es';

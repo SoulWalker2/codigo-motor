@@ -153,6 +153,28 @@ test('la foto de un papel: se endereza por las esquinas y sus líneas se siguen'
   for (const c of claros) expect(c).toBeGreaterThan(215);
 });
 
+test('un archivo arrastrado a la ventana se abre, sea un diagrama o un paquete', async ({ page }) => {
+  const soltar = async (a: { name: string; buffer: Buffer }) => {
+    const dt = await page.evaluateHandle(([nombre, b64]) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64!), (c) => c.charCodeAt(0))], nombre!)); return d; }, [a.name, a.buffer.toString('base64')]);
+    await page.dispatchEvent('body', 'dragover', { dataTransfer: dt });
+    await expect(page.locator('html')).toHaveClass(/soltando/);
+    await page.dispatchEvent('body', 'drop', { dataTransfer: dt });
+    await expect(page.locator('html')).not.toHaveClass(/soltando/);
+  };
+  await soltar(elPdf());
+  await expect(page.getByRole('heading', { name: '¿Qué hojas quieres?' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await soltar({ name: 'cualquiera.bin', buffer: Buffer.from('esto no es nada') });
+  await expect(page.locator('dialog')).toBeVisible();
+});
+
+test('las licencias de lo que usa la app se leen desde Ajustes', async ({ page }) => {
+  await page.getByRole('button', { name: /Ajustes/ }).click();
+  await page.getByText('Programas libres que usa la app').click();
+  await expect(page.locator('.capa pre')).toContainText('pdfjs-dist');
+  await expect(page.locator('.capa pre')).toContainText('SIL OPEN FONT LICENSE');
+});
+
 test('abrir un PDF con el botón de los carros también sirve, y uno roto lo dice', async ({ page }) => {
   await page.locator('[data-prueba="abrir-archivo"]').first().setInputFiles(elPdf());
   await expect(page.getByRole('heading', { name: '¿Qué hojas quieres?' })).toBeVisible();

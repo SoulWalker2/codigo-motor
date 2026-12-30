@@ -28,8 +28,8 @@ const foto = (nombre) => writeFileSync(join(CAPTURAS, `telefono-${nombre}.png`),
 const alFrente = () => /(?:topResumedActivity|mResumedActivity|ResumedActivity)[=:].*?([\w.]+)\/([\w.$]+)/.exec(sh('dumpsys', 'activity', 'activities'));
 
 let page, origen = null; // la página no empieza arriba de todo: primero está la barra de la hora
-async function abrir() {
-  sh('am', 'start', '-n', ACTIVIDAD);
+async function abrir(con = []) {
+  sh('am', 'start', '-n', ACTIVIDAD, ...con);
   const [aparato] = await _android.devices({ omitDriverInstall: true });
   aparato.setDefaultTimeout(90_000 * LENTO);
   page = await hasta('la app abre su ventana', async () => (await aparato.webView({ pkg: APP }, { timeout: 60_000 * LENTO })).page(), 150 * LENTO);
@@ -179,7 +179,7 @@ await paso('Lee lo que dice la foto de un diagrama, sin internet', async () => {
   await page.getByRole('button', { name: 'Seguir', exact: true }).click();
   await page.getByRole('button', { name: 'Alemán' }).click();
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await hasta('se ve la foto', async () => (await page.locator('.cab p').innerText()).includes('foto'), 90 * LENTO);
+  await hasta('se ve la foto', async () => (await page.locator('.cab p').innerText()) === 'Foto del diagrama', 90 * LENTO);
   await page.locator('.ocupado').waitFor({ state: 'detached' });
   await esperar(2500 * LENTO);
   const m = await page.locator('.lienzo .mundo').boundingBox();
@@ -190,8 +190,29 @@ await paso('Lee lo que dice la foto de un diagrama, sin internet', async () => {
   exigir(/J17/.test(t) && /rojo con raya negra/.test(t), `La ficha dice: ${t.slice(0, 300)}`);
 }, conFoto);
 
+await paso('«Abrir con» y «Compartir», desde otra app', async () => {
+  // Un PDF en Descargas y la dirección que le da Android: es lo mismo que hacen WhatsApp y Archivos.
+  const local = join(CAPTURAS, 'manual-de-prueba.pdf'), titulo = () => page.getByRole('heading', { name: '¿Qué hojas quieres?' });
+  writeFileSync(local, pdfDePrueba());
+  adb('push', local, '/sdcard/Download/manual-de-prueba.pdf');
+  sh('content call --uri content://media --method scan_volume --arg external_primary');
+  const id = await hasta('Android conoce el archivo', () => /_id=(\d+)/.exec(sh(`content query --uri content://media/external/file --projection _id --where "_display_name='manual-de-prueba.pdf'"`))?.[1], 40 * LENTO);
+  const archivo = `content://media/external/file/${id}`, dar = ['-t', 'application/pdf', '--grant-read-uri-permission'];
+  await cerrar();
+  await abrir(['-a', 'android.intent.action.VIEW', '-d', archivo, ...dar]);
+  await titulo().waitFor(); foto('10-abrir-con');
+  exigir((await page.locator('.capa').innerText()).includes('manual de prueba, 3 hojas'), 'No trajo el nombre del archivo');
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await titulo().waitFor({ state: 'detached' });
+  sh('am', 'start', '-n', ACTIVIDAD, '-a', 'android.intent.action.SEND', '--eu', 'android.intent.extra.STREAM', archivo, ...dar);
+  await titulo().waitFor();
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+}, conFoto);
+
 if (apkNuevo) await paso('La versión siguiente se instala encima, y las notas y los diagramas siguen', async () => {
   const antes = await versionQueDice(page), habia = (await notas()).length;
+  // Cerrada: si no, por un momento quedan dos ventanas y no se sabe cuál se está mirando.
+  await cerrar();
   adb('install', '-r', apkNuevo);
   await abrir();
   const despues = await versionQueDice(page), n = await notas();
@@ -215,7 +236,7 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
   await page.getByRole('button', { name: 'Ajustes y copia de seguridad' }).click();
   await page.getByRole('button', { name: 'Hacer una copia ahora' }).click();
   const t = await hasta('avisa dónde quedó', async () => /en Documentos, (respaldo-taller[\w-]*\.vwnotas)/.exec(await page.locator('body').innerText())?.[1], 30 * LENTO);
-  foto('10-ajustes');
+  foto('11-ajustes');
   const hay = sh('ls', '/sdcard/Documents/').trim().split(/\s+/);
   exigir(hay.includes('respaldo-taller.vwnotas') && hay.includes(t), hay.join(', '));
   exigir(abrirNotas(adb('exec-out', 'cat', `/sdcard/Documents/${t}`)).length === 1, 'La copia nueva no tiene la nota');

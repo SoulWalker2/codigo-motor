@@ -1,5 +1,5 @@
 // El teléfono: APK hecho con Capacitor.
-import { SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Directory, Filesystem } from '@capacitor/filesystem';
@@ -58,6 +58,17 @@ export function crearAndroid(): Plataforma {
     async mantenerEncendida(si) { await (si ? KeepAwake.keepAwake() : KeepAwake.allowSleep()).catch(() => {}); },
     alSalir(hacer) { void App.addListener('pause', hacer); },
     alVolver(hacer) { void App.addListener('backButton', () => { if (!hacer()) void App.minimizeApp(); }); },
+    alRecibir(hacer) {
+      // También avisa del archivo con el que se abrió la app: Capacitor lo guarda hasta que alguien escucha. El nombre viene después del «#».
+      void App.addListener('appUrlOpen', ({ url }) => {
+        const [lugar, nombre] = url.split('#');
+        if (lugar?.startsWith('content://')) hacer(async () => {
+          const r = await fetch(Capacitor.convertFileSrc(lugar));
+          if (!r.ok) throw new Error('La otra app no dejó leer el archivo. Guárdalo en el teléfono y ábrelo desde Carros.');
+          return new File([await r.blob()], decodeURIComponent(nombre ?? 'archivo'));
+        });
+      });
+    },
     async vestirBarras(oscuro) { await SystemBars.setStyle({ style: oscuro ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {}); },
     async escanear(alLeer, alFallar) {
       const { camera } = await BarcodeScanner.requestPermissions();
