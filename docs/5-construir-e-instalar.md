@@ -2,7 +2,7 @@
 
 Todo se compila en GitHub, gratis. No hace falta instalar Android Studio ni Rust en la PC.
 
-**La compilación y la instalación todavía no se probaron:** para eso está la fase 0. Las versiones se revisaron el 29/12/2026. Los guiones de `herramientas/` sí se probaron, en Linux, con Git, Java 21 y OpenSSL de verdad y un GitHub simulado. En Windows, todavía no.
+Qué se probó de todo esto y qué no está en [8-estado.md](8-estado.md).
 
 ## 1. Los repositorios
 
@@ -32,6 +32,18 @@ Si ya hay una clave, no la cambia: pide su contraseña y vuelve a cargar los sec
 Después hay que hacer **dos copias**: la carpeta en un pendrive y la contraseña en un gestor de contraseñas.
 
 ## 3. Las compilaciones
+
+| Archivo | Cuándo corre | Qué hace |
+|---|---|---|
+| `.github/workflows/pruebas.yml` | En cada cambio propuesto | `scripts/pruebas.sh`: lo mismo que `npm run comprobar` |
+| `.github/workflows/aparatos.yml` | Cuando cambia algo de Android o de Windows, o a mano | Instala el APK en tres teléfonos simulados y el .exe en una PC con Windows, y los usa: toca, guarda, cierra, actualiza encima y recupera la copia. Deja las fotos de cada paso |
+| `.github/workflows/publicar.yml` | Cuando algo llega a `main` | Si el número de `package.json` es nuevo: pruebas, APK, .exe, etiqueta, descarga y web |
+
+Para publicar: sube el número en `package.json`, cuenta en `novedades.json` qué trae (en español simple, es lo que lee el mecánico) y pasa el cambio a `main`.
+
+**Mientras no exista `huella-firma.txt` se publica sin APK**, y la descarga lo dice. Desde que existe, sin un APK firmado con esa clave no se publica nada.
+
+**Versión de prueba.** `npm run android` y `npm run windows` arman copias que se instalan al lado de la definitiva, con otro nombre («Punta (prueba)»), otro identificador y sus propios datos. Sirven para probar sin fijar nada. El APK de prueba se firma con una clave que se inventa cada máquina: uno hecho en otra PC no se instala encima, hay que desinstalar el anterior.
 
 **En cada cambio:** pruebas, validador de datos y web de prueba.
 
@@ -82,6 +94,8 @@ La app no descarga ni instala por su cuenta: así no necesita permiso para insta
 
 ## 7. Sobre la seguridad de la app
 
-- No pide permiso de contactos, ubicación, micrófono ni teléfono. Solo cámara, y al usarla.
-- No manda nada a ningún lado. La única conexión es para leer `version.json`.
-- No cuentes con la copia automática de Google para las notas: tiene un límite de 25 MB por app y las láminas lo pasan. Para eso está el archivo de respaldo (`2-arquitectura.md`).
+- No pide permiso de contactos, ubicación, micrófono ni teléfono. Solo cámara, y al usarla. En Android 8, 9 y 10 pide también el de archivos, porque sin él no puede dejar la copia de seguridad en Documentos.
+- No manda nada a ningún lado. La única conexión es para leer `version.json`. El lector de textos y códigos de Google manda estadísticas de uso por su cuenta: en `AndroidManifest.xml` se le quitó el servicio que las envía.
+- La app no puede cargar programas de afuera ni ejecutar texto: lo impide la política de seguridad que agrega `vite.config.ts`.
+- En Windows, la ventana solo puede pedir tres cosas al sistema: guardar un archivo donde la persona elija, dejar la copia en Documentos y abrir un enlace `https`.
+- La copia automática de Google está apagada (`allowBackup`): tiene un límite de 25 MB por app, las láminas lo pasan y sacaría las notas del teléfono sin avisar. Para eso está el archivo de respaldo (`2-arquitectura.md`).

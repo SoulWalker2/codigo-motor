@@ -44,17 +44,32 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 
 ## Carpetas
 
-- `src/dominio/`: reglas puras, sin pantalla ni plataforma (recorrido, colores, comparar medidas, buscar etiqueta). Todo con pruebas.
+- `src/dominio/`: reglas puras, sin pantalla ni plataforma (recorrido, colores, comparar medidas, buscar etiqueta, buscar un corte). Todo con pruebas.
 - `src/datos/`: abrir, validar y guardar paquetes; registro de notas; exportar.
+- `src/estado/`: qué está abierto y elegido, ir y volver, y las acciones que usan las pantallas (`tienda.ts`).
 - `src/plataforma/`: lo único que cambia entre Android, Windows y web.
-- `src/pantallas/`: carros, circuito, ficha, computadora, notas.
-- `datos/`: esquema, validador y ejemplos. Ya está hecho y probado: es el contrato entre los datos y la app.
+- `src/pantallas/`: carros, circuito, ficha, computadora, notas y las que se abren por encima.
+- `datos/`: esquema, reglas, validador y ejemplos. Es el contrato entre los datos y la app: las reglas de `datos/reglas.mjs` las usan los dos.
+- `scripts/`: armar paquetes, compilar, comparar la firma y publicar. `android/` y `src-tauri/` son los proyectos de cada sistema.
 - `diseno/maqueta.html`: referencia de aspecto e interacción. Lee los mismos ejemplos.
+
+## Comandos
+
+| Para | Comando |
+|---|---|
+| Comprobar todo antes de subir | `npm run comprobar` |
+| Solo las reglas y el guardado | `npm test` |
+| La app en un teléfono y una PC simulados | `npm run build && npm run test:telefono` |
+| Convertir una carpeta en `.vwpack` | `node scripts/empaquetar.mjs <carpeta> <salida>` |
+| APK o .exe de prueba | `npm run android`, `npm run windows` |
+| Usar el APK y el .exe en aparatos simulados | GitHub, *Actions*, *Aparatos* (`e2e/aparatos/`) |
+| La app entera en una página, para mostrarla | `npm run build:muestra` |
 
 ## Cómo se trabaja
 
+- **En qué está cada fase: `docs/8-estado.md`.** Actualízalo cuando algo se pruebe o deje de andar.
 - Si los repositorios todavía no existen, empieza por `prompts/arranque.md`.
-- Una fase a la vez, en orden: `prompts/fase-0.md` a `prompts/fase-5.md`. Empieza cada una en modo plan.
+- El código de las fases 0 a 5 ya está escrito. Lo que falta de cada una es probarlo en los aparatos y con autos reales. Para algo nuevo, una cosa a la vez, y empieza en modo plan.
 - Una fase termina cuando cumple todo su «Listo cuando» y la persona la probó en el teléfono.
 - Prueba primero sin el aparato (Vitest y Playwright a 390 × 844) y después en el aparato.
 - Commits chicos, con mensaje en español, en una rama por fase. Tu rama la subes sin pedir permiso.
@@ -88,3 +103,4 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 | Compilar, firmar, instalar, actualizar | `docs/5-construir-e-instalar.md` |
 | Ideas futuras y qué recortar | `docs/6-mejoras.md` |
 | Fuentes de lo que se afirma | `docs/7-investigacion.md` |
+| Qué está probado y qué falta | `docs/8-estado.md` |

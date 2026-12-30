@@ -34,6 +34,14 @@ Consultado el 30/12/2026.
 | Con la conexión normal del navegador también pasó. Lo cuentan usuarios, no la documentación | [Caso 1](https://github.com/Emrys-Merlin/odin/issues/16), [caso 2](https://github.com/nrstough/ht-stock/pull/4) |
 | Desde el navegador, GitHub acepta hasta 25 MiB por archivo | [GitHub](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository) |
 
+### Comprobado al construir, el 30/12/2026
+
+| Afirmación | Cómo se vio |
+|---|---|
+| ✔ Conectando GitHub desde Claude, se puede leer y escribir en repositorios que ya existen, pero no crearlos en una cuenta personal | GitHub contestó 403 al intentarlo |
+| ✔ Además de conectar la cuenta, hay que darle a la app de Claude acceso a cada repositorio. Sin eso, el público se lee pero no se escribe, y el privado ni aparece | Pasó con los dos |
+| ✔ Desde la nube se pueden bajar el SDK de Android, Gradle y lo de Rust, y compilar el APK y el .exe | Se hizo |
+
 ## Instalación
 
 | Afirmación | Fuente |

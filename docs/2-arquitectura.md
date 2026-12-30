@@ -41,22 +41,31 @@ Hubo un cambio de rumbo: la primera idea fue usar Tauri en los dos sistemas. Se 
 
 ```
 src/
-  dominio/      reglas puras: recorrido, colores, comparar medida, qué falta, buscar etiqueta
+  dominio/      reglas puras: recorrido, colores, comparar medida, qué falta, buscar etiqueta, buscar un corte
   datos/        abrir .vwpack, validar, guardar, registro de notas, exportar
-  plataforma/   compartir, guardar archivo, elegir archivo, cámara, leer códigos, abrir enlace, versión
-  pantallas/    carros, circuito, ficha, computadora, notas
+  estado/       qué auto está abierto, qué está elegido, ir y volver
+  plataforma/   compartir, guardar archivo, cámara, leer códigos, abrir enlace
+  pantallas/    carros, circuito, ficha, computadora, notas, y las que se abren por encima
+datos/          el formato, las reglas (reglas.mjs), el validador y los ejemplos
+scripts/        armar paquetes, compilar, firmar, publicar
+android/        el proyecto de Android (Capacitor)
+src-tauri/      el proyecto de Windows (Tauri): tres comandos y nada más
+pruebas/ e2e/   reglas y guardado; la app entera en un teléfono y una PC simulados
 ```
 
 - `dominio/` no importa React ni `plataforma/`. Se prueba entero con Vitest.
 - `plataforma/` es una interfaz con tres implementaciones: `android`, `windows` y `web`. Ninguna pantalla pregunta en qué sistema está.
-- La app valida los paquetes con el mismo esquema de `datos/esquema/`. No hay dos versiones de las reglas.
+- La app valida los paquetes con el mismo esquema de `datos/esquema/` y las mismas reglas de `datos/reglas.mjs`. No hay dos versiones. Al compilar, el esquema se convierte en funciones (`scripts/vite-taller.mjs`), porque la política de seguridad de la app no deja ejecutar texto.
+- Todo lo que se abre lleva un paso atrás: el botón de volver del teléfono cierra la ficha antes que la app.
 
 ## Guardado
 
-Tablas de Dexie: `paquetes` (con sus archivos e imágenes), `eventos` (el registro) y `ajustes`.
+Tablas de Dexie: `paquetes`, `imagenes` (las de cada paquete), `eventos` (el registro), `fotos` (las de las notas) y `ajustes`. Las tablas publicadas no se cambian: se agrega una versión nueva en `src/datos/base.ts`.
 
 - Al abrir la app, pedir `navigator.storage.persist()` y mostrar en Ajustes si fue concedido. En Android, la documentación de Capacitor indica ese camino para que el sistema no borre IndexedDB.
-- **Copia de seguridad automática**: después de cada 10 notas, o al salir con cambios, escribir `respaldo-taller.vwnotas` en Documentos. Si se reinstala la app, se recupera con «Importar».
+- **Copia de seguridad automática**: en el teléfono, después de cada 10 notas o al salir con cambios; en la PC, después de cada nota, porque al cerrar la ventana ya no hay tiempo. Escribe `respaldo-taller.vwnotas` en Documentos. Si se reinstala la app, se recupera con «Recuperar una copia». La web no puede escribir ahí: solo tiene «Exportar».
+- Android no deja que la app reinstalada pise el archivo de la instalación anterior. En ese caso escribe `respaldo-taller-2.vwnotas` al lado y el viejo queda.
+- Lo que se está escribiendo se guarda solo. Abrir la cámara puede hacer que un teléfono con poca memoria cierre la app.
 - Importar un paquete es todo o nada: se valida entero en memoria, se reemplaza en una transacción y se guarda la versión anterior para poder volver.
 - Un paquete nuevo no toca las notas. Si trae menos `id` que el anterior y alguno tenía notas, la app avisa y las conserva en «Notas sin pieza».
 
