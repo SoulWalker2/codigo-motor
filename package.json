@@ -1,0 +1,59 @@
+{
+  "name": "punta-a-punta",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "App del taller: toca un cable o una pieza y mira qué es, a dónde va y cuánto debe medir.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:web": "vite build --mode web",
+    "build:muestra": "vite build --mode muestra && node scripts/una-pagina.mjs",
+    "servir": "node scripts/servir.mjs dist 4173",
+    "tipos": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "test:telefono": "playwright test",
+    "comprobar": "bash scripts/pruebas.sh",
+    "empaquetar": "node scripts/empaquetar.mjs",
+    "android": "bash scripts/compilar-android.sh prueba salida",
+    "windows": "bash scripts/compilar-windows.sh prueba salida"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
+    "@capacitor-mlkit/barcode-scanning": "^9.0.0",
+    "@capacitor-mlkit/text-recognition": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/browser": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
+    "@fontsource/barlow": "^6.0.2",
+    "@fontsource/barlow-condensed": "^6.0.2",
+    "@tauri-apps/api": "^2.13.0",
+    "dexie": "^4.4.7",
+    "fake-indexeddb": "^6.2.9",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@playwright/test": "^1.66.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}
