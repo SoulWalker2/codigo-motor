@@ -85,8 +85,9 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 
 | Qué | Estado | Cómo se sabe o qué falta |
 |---|---|---|
-| Elegir el logo, el nombre escrito y el estilo de las pantallas | ○ | El 31/12/2026 se le mostró a la persona un atlas con 16 logos y 8 estilos: `diseno/atlas/LEEME.md`. Hasta que elija, la app sigue con el de siempre |
-| Los 8 estilos se leen en todas las pantallas, en claro y en oscuro | ◐ | `diseno/atlas/recorrido.mjs`, con 23 pantallas. Falta mirarlos en un teléfono y al sol |
+| Elegir el logo y el nombre escrito | ✔ | El 31/12/2026 la persona eligió L6, la luz de motor, y N1 |
+| Elegir cómo se ven las pantallas | ○ | Eligió pieza por pieza, y con eso se armaron tres finales: `diseno/atlas/LEEME.md`. Falta que diga cuál. Hasta entonces, la app y su ícono siguen como siempre |
+| Los tres finales se leen en todas las pantallas, en claro y en oscuro | ◐ | `diseno/atlas/recorrido.mjs`, con 23 pantallas, y `lecturas.mjs`, con todas las pruebas de los ejemplos. Falta mirarlos en un teléfono y al sol |
 
 ## En qué teléfonos anda
 

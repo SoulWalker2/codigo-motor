@@ -1,19 +1,18 @@
 // Pasa por todas las pantallas de la app con cada estilo, en claro y en oscuro. Saca una foto de cada una y le pide a axe que revise el contraste y el uso.
 //   node recorrido.mjs [letras] [claro,oscuro] [sinaxe]      deja salida/recorrido/<letra>-<tema>-NN-<pantalla>.jpg y salida/recorrido/<letra>-<tema>.json
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import { X, pdfDePrueba } from '../../e2e/pdf-de-prueba.ts';
 import { servir } from '../../scripts/servir.mjs';
-import { letras } from './letras.mjs';
+import { FINALES, css, prender } from './css.mjs';
 mkdirSync('salida/recorrido', { recursive: true });
 const cuales = process.argv[2] ?? 'abcdefgh', temas = (process.argv[3] ?? 'claro,oscuro').split(','), sinAxe = process.argv[4] === 'sinaxe';
 const { puerto, cerrar } = await servir('../../dist'), b = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--enable-unsafe-swiftshader'] });
 async function uno(l, tema) {
-  const css = l === 'a' ? '' : letras(l) + readFileSync('estilos/comun.css', 'utf8') + readFileSync(`estilos/${l}.css`, 'utf8');
   const c = await b.newContext({ deviceScaleFactor: 2, locale: 'es-AR', colorScheme: tema === 'oscuro' ? 'dark' : 'light', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), p = await c.newPage(), males = [], listo = [], dudas = [];
   p.setDefaultTimeout(15000); p.on('pageerror', (e) => males.push({ donde: 'error', id: e.message }));
-  await p.addInitScript(([l, css]) => { document.addEventListener('DOMContentLoaded', () => { if (l !== 'a') document.documentElement.dataset.estilo = l; const s = document.createElement('style'); s.textContent = css; document.head.append(s); }); }, [l, css]);
+  await p.addInitScript(prender, [l, css(l), FINALES]);
   let n = 0;
   const ver = async (donde) => {
     await p.waitForTimeout(330); const nn = String(++n).padStart(2, '0'), f = `salida/recorrido/${l}-${tema}-${nn}-${donde.replaceAll(' ', '-')}.png`; await p.screenshot({ path: f }); listo.push([donde, f]);

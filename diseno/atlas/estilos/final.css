@@ -1,0 +1,62 @@
+/* Lo que comparten los tres finales: la cabeza, la letra y el código de C, los botones de A, el nombre N1 y la luz de motor L6. */
+:root[data-final]{--ambar:#FFA319;--sobre-ambar:#1A0D00;--carcasa:#15181B;--carcasa2:#2E3439;--lcd:#BDCBA6;--lcd2:#CDDAB9;--lcd-tinta:#17200F;--txt:"B612",system-ui,sans-serif;--num:"B612",system-ui,sans-serif;--mono:"B612 Mono","B612",ui-monospace,monospace;--boton:"Barlow",system-ui,sans-serif;--r:12px;--r-btn:8px;
+--luz-motor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='76 110 364 276'%3E%3Cmask id='m'%3E%3Crect width='512' height='512' fill='%23fff'/%3E%3Cpath d='M196 358V248L257 308L318 248V358' fill='none' stroke='%23000' stroke-width='35'/%3E%3C/mask%3E%3Cg mask='url(%23m)'%3E%3Crect x='170' y='116' width='156' height='42' rx='11'/%3E%3Cpath d='M225 150h46v50h-46zM108 268h50v42h-50zM368 272h40v44h-40z'/%3E%3Cpath d='M148 212a22 22 0 0 1 22-22h158a22 22 0 0 1 16 7l27 30a22 22 0 0 1 6 15v112a22 22 0 0 1-6 15l-24 26a22 22 0 0 1-16 7H186a22 22 0 0 1-16-7l-16-18a22 22 0 0 1-6-15z'/%3E%3Crect x='82' y='224' width='38' height='134' rx='13'/%3E%3Crect x='394' y='224' width='40' height='146' rx='14'/%3E%3C/g%3E%3C/svg%3E")}
+[data-final] body{font-size:15.5px;font-weight:400}
+[data-final] h1,[data-final] h2,[data-final] h3,[data-final] h4,[data-final] b,[data-final] .confianza,[data-final] summary,[data-final] .aviso.peligro,[data-final] .tester,[data-final] .prueba>button,[data-final] .n,[data-final] .prueba>button span:last-child,[data-final] .camino button b,[data-final] td:first-child,[data-final] .campo.n,[data-final] .nota .valor,[data-final] .veredicto{font-weight:700}
+[data-final] h2{font-size:19px}[data-final] .tarjeta h2{font-size:20px}
+[data-final] .icono{stroke-width:2.3}
+/* Los botones de A, con su letra: lo que se aprieta va en Barlow y lo que se lee, en B612. */
+[data-final] .btn,[data-final] .hoja .btn{font-family:var(--boton);font-size:17px;font-weight:600}
+[data-final] .btn.chico{font-size:16px}[data-final] .textos .btn{font-family:var(--num);font-size:16px}
+/* La cabeza: carcasa oscura, pantalla y dos teclas redondas. */
+[data-final] .cab{background:linear-gradient(180deg,var(--carcasa2),var(--carcasa));border-bottom:0;box-shadow:0 2px 6px rgb(0 0 0/.42);padding:calc(9px + var(--arriba)) 10px 10px;gap:8px;z-index:3}
+[data-final] .cab>div{background:linear-gradient(180deg,var(--lcd),var(--lcd2));color:var(--lcd-tinta);border-radius:6px;padding:7px 11px 8px;box-shadow:inset 0 2px 5px rgb(0 0 0/.42),0 1px 0 rgb(255 255 255/.14)}
+[data-final] .cab h1{font:700 16.5px/1.2 var(--mono);letter-spacing:-.02em}
+[data-final] .cab p{color:var(--lcd-tinta);font-size:14px}
+[data-final] .cab .redondo{width:46px;height:46px;background:linear-gradient(180deg,#565C62,#383D42);color:#fff;box-shadow:0 3px 0 #0D0F11,inset 0 1px 0 rgb(255 255 255/.25)}
+[data-final] .cab .redondo:active{transform:translateY(3px);box-shadow:none}
+/* En la primera pantalla, la luz de motor prendida al lado del nombre. */
+[data-final] .cab .marca{font:600 23px/1.1 var(--boton);letter-spacing:.005em}
+[data-final] .cab:has(.marca)::before{content:"";flex:none;width:54px;align-self:stretch;border-radius:6px;background:var(--ambar);-webkit-mask:var(--luz-motor) center/40px auto no-repeat;mask:var(--luz-motor) center/40px auto no-repeat}
+[data-final] .cab:has(.marca){background:radial-gradient(38px 34px at 37px 50%,rgb(255 163 25/.3),transparent 78%),linear-gradient(180deg,var(--carcasa2),var(--carcasa))}
+[data-final] .franja{background:#0E1012;color:#FFC97D;border-bottom:0;font-size:14px;padding:6px 16px 7px 32px;position:relative}
+[data-final] .franja::before{content:"";position:absolute;left:15px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--ambar);box-shadow:0 0 8px 1px rgb(255 163 25/.7)}
+[data-final] .partes{background:var(--carcasa);border:1px solid rgb(255 255 255/.16);border-radius:11px;padding:3px;box-shadow:inset 0 2px 5px rgb(0 0 0/.5)}
+[data-final] .partes button{color:#D5D7D6;border-radius:8px}
+[data-final] .partes button:active:not([aria-pressed="true"]){background:var(--carcasa2)}
+[data-final] .partes button[aria-pressed="true"]{background:linear-gradient(180deg,#FBFAF6,#D9D7CD);color:#1E2124;font-weight:700;box-shadow:0 1px 3px rgb(0 0 0/.6),inset 0 1px 0 #fff}
+[data-final] .cod,[data-final] .pz text{font-family:var(--mono)}
+[data-final] .cod{background:var(--carcasa2);color:#fff;border:0;border-radius:6px;font-weight:700;font-size:22px;padding:9px 10px}
+[data-final] .hallazgo .cod{font-size:17px;padding:7px 8px}
+[data-final] .ficha{border-top:7px solid var(--carcasa2);border-radius:16px 16px 0 0;box-shadow:0 -6px 20px rgb(0 0 0/.28)}
+[data-final] .ficha>header{box-shadow:0 1px 0 var(--linea);margin-bottom:12px}
+[data-final] .prueba{border:1px solid var(--linea);border-radius:12px;background:var(--papel)}
+[data-final] .campo{border:1px solid var(--linea);box-shadow:inset 0 2px 4px rgb(0 0 0/.12)}
+[data-final] .con-unidad .campo{font-weight:700;font-size:22px}
+[data-final] .aviso{border-radius:9px}
+/* Sobre el dibujo, las teclas son claras. */
+[data-final] .sobre .btn,[data-final] .sobre .redondo,[data-final] .sobre .elegir{background:#FCFCFA;color:#14181B;border-color:#14181B}
+[data-final] .sobre .redondo{border:0;box-shadow:0 2px 0 #7C878C,0 3px 7px rgb(0 0 0/.4)}
+[data-final] .sobre .redondo:active{transform:translateY(2px);box-shadow:none}
+[data-final] .sobre .elegir{border:0}
+[data-final] .lienzo-vista .pista{color:var(--sobre-dibujo,#DCE9F5);background:none}
+[data-final] .cb.vivo .borde{stroke:#fff;stroke-width:15}
+/* La medida fuera de lo esperado prende la luz de motor. */
+[data-final] .veredicto{position:relative;border:0;border-radius:10px;background:var(--carcasa);color:#F3F5F4;padding:13px 14px 13px 64px;min-height:52px}
+[data-final] .veredicto::before{content:"";position:absolute;left:15px;top:14px;width:35px;height:26px;background:#4B545B;-webkit-mask:var(--luz-motor) center/contain no-repeat;mask:var(--luz-motor) center/contain no-repeat}
+[data-final] .veredicto.fuera{background:radial-gradient(56px 46px at 32px 27px,rgb(255 163 25/.34),transparent 80%),var(--carcasa);color:#fff;box-shadow:inset 0 0 0 2px var(--ambar)}
+[data-final] .veredicto.fuera::before{background:var(--ambar)}
+[data-final] .veredicto p{font-weight:400}
+[data-final] .lectura .g:not(.texto){font-family:"DSEG7","B612",sans-serif;font-weight:700;--cifra:.82;--cifra-alto:36px;height:38px;line-height:38px;margin:5px 0 7px;letter-spacing:0}
+[data-final] .lectura .g small{font-family:var(--num);font-weight:700;font-size:max(14px,.47em)}
+[data-final] .lectura .g.texto{white-space:normal;font-family:var(--num);font-size:19px}
+[data-final] .arco .aguja{transition:transform .55s cubic-bezier(.3,1.35,.5,1)}
+[data-final] .nav button{border:0}
+[data-final] .nav .punto{background:var(--lcd);border-color:var(--carcasa)}
+[data-final] .escena{border-color:var(--linea)}
+@media (prefers-reduced-motion:reduce){[data-final] .arco .aguja{transition:none}}
+@media (min-width:900px){[data-final] .cab>div{flex:0 1 560px;margin-right:auto}}
+@media (min-width:900px),(min-width:560px) and (max-height:500px){
+[data-final] .nav{border-top:0;border-right:0}
+[data-final] .ficha{border-top:0;border-left:7px solid var(--carcasa2);border-radius:16px 0 0 16px;box-shadow:-6px 0 20px rgb(0 0 0/.28)}
+}
