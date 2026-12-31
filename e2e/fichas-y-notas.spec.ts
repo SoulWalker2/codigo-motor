@@ -157,6 +157,22 @@ test('medir en kΩ, marcar infinito y contestar con botones', async ({ page }) =
   await expect(page.locator('[data-prueba="s1-senal"] .veredicto')).toContainText('fuera');
 });
 
+test('un número largo se achica: no se parte en dos renglones ni se sale de su lugar', async ({ page }) => {
+  await abrirAuto(page);
+  await tocarPieza(page, 'k1');
+  await medir(page, 'k1-bobina', '12345,67');
+  const dio = page.locator('[data-prueba="k1-bobina"] .lectura .g').nth(1);
+  await expect(dio).toHaveText('12345,67 Ω');
+  const m = await dio.evaluate((e) => {
+    const cifras = document.createRange(), todo = document.createRange(); cifras.selectNodeContents(e.firstChild!); todo.selectNodeContents(e);
+    const c = cifras.getBoundingClientRect(), unidad = e.querySelector('small')!.getBoundingClientRect();
+    return { renglones: cifras.getClientRects().length, alLado: unidad.left >= c.right - 1 && unidad.top < c.bottom, sobra: Math.round(e.parentElement!.getBoundingClientRect().right - todo.getBoundingClientRect().right), letra: parseFloat(getComputedStyle(e).fontSize) };
+  });
+  expect(m).toMatchObject({ renglones: 1, alLado: true });
+  expect(m.sobra).toBeGreaterThanOrEqual(0);
+  expect(m.letra).toBeGreaterThan(20);
+});
+
 test('un valor que falta no se reemplaza por uno típico, y la medida se guarda igual', async ({ page }) => {
   await abrirAuto(page, 'vw-fox-16-2005');
   await tocarPieza(page, 'g28');

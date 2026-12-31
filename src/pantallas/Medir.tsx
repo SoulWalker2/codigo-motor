@@ -1,6 +1,6 @@
 // El bloque de medición: dónde poner las puntas, cuánto debe dar, cuánto dio y qué hacer si no coincide.
 // Es el centro de la app.
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   BOTONES, INFINITO, NOMBRE_MAGNITUD, SI_NO, comparar, compararSiNo, esDeSiONo, escalasDe, esperadoCorto, leerNumero, puntasAlReves, rango, unidadDe, unidadNormal, verMedida,
 } from '../dominio/medir';
@@ -11,13 +11,21 @@ import { useAuto, useVigentes } from '../estado/selectores';
 import { anotar, contarError, nav, ponerCarro, useCarro } from '../estado/tienda';
 import { Aviso, Estado, Partes, Punta, plural } from './comunes/datos';
 
+/** Un número con su unidad, siempre en un solo renglón: si es largo, se achica. Partido en dos se puede leer mal. */
+function Cifra({ valor, unidad }: { valor: number; unidad: string }) {
+  const n = num(valor), largo = n.length - (n.includes(',') ? 0.55 : 0) + unidad.length * 0.62 + 0.25;
+  return <div className="g" style={{ '--largo': largo } as CSSProperties}>{n}<small>{'\u00a0'}{unidad}</small></div>;
+}
+
 function DebeDar({ d }: { d: Dato }) {
   if (d.estado === 'no_encontrado') return <div className="g texto">Falta este dato</div>;
-  if (d.estado === 'contradictorio') return <div className="g texto">{d.alternativas?.map((a) => `${typeof a.valor === 'number' ? num(a.valor) : a.valor} ${unidadNormal(a.unidad ?? '')}`.trim()).join(' o ')}</div>;
+  if (d.estado === 'contradictorio') return <div className="g texto">{d.alternativas?.map((a) => `${typeof a.valor === 'number' ? num(a.valor) : a.valor}\u00a0${unidadNormal(a.unidad ?? '')}`.trim()).join(' o ')}</div>;
   if (typeof d.valor !== 'number') return <div className="g texto">{String(d.valor)}</div>;
   const r = rango(d);
-  return <><div className="g">{num(d.valor)}<small> {unidadNormal(d.unidad ?? '')}</small></div>{r && <div className="gris">{r}</div>}</>;
+  return <><Cifra valor={d.valor} unidad={unidadNormal(d.unidad ?? '')} />{r && <div className="gris">{r}</div>}</>;
 }
+
+const TeDio = ({ m }: { m: Medicion }) => (m.unidad === SI_NO || m.valor >= INFINITO ? <div className="g texto">{verMedida(m)}</div> : <Cifra valor={m.valor} unidad={m.unidad} />);
 
 function Veredicto({ prueba: p, medida: m }: { prueba: Prueba; medida: Medicion }) {
   if (m.resultado === 'dentro') {
@@ -123,7 +131,7 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
           {p.riesgo && <Aviso nivel="peligro">{p.riesgo}</Aviso>}
           <div className="lectura">
             <div><span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
-            <div><span className="gris">Te dio</span><div className={`g ${ultima && (ultima.medicion.unidad === SI_NO || ultima.medicion.valor >= INFINITO) ? 'texto' : ''}`}>{ultima ? <Valor m={ultima.medicion} /> : '–'}</div>
+            <div><span className="gris">Te dio</span>{ultima ? <TeDio m={ultima.medicion} /> : <div className="g">–</div>}
               {ultima && <div className="gris">{fechaCorta(ultima.fecha)}, {horaCorta(ultima.fecha)}</div>}</div>
           </div>
           <Estado de={p.esperado} />
@@ -140,11 +148,6 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
       )}
     </div>
   );
-}
-
-function Valor({ m }: { m: Medicion }) {
-  if (m.unidad === SI_NO || m.valor >= INFINITO) return <>{verMedida(m)}</>;
-  return <>{num(m.valor)}<small> {m.unidad}</small></>;
 }
 
 /** Todas las pruebas de una pieza. La primera viene abierta: con el auto abierto no hay que buscar nada. */

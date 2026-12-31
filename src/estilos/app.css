@@ -215,11 +215,13 @@ td:first-child { font: 600 20px/1.2 var(--num); width: 40px; }
 .punta { display: flex; align-items: center; gap: 10px; }
 .punta svg { width: 58px; height: 16px; flex: none; }
 .lectura { display: grid; grid-template-columns: 1fr 1fr; border-block: 1px solid var(--linea); margin: 12px 0; }
-.lectura > div { padding: 8px 0 10px; min-width: 0; }
+.lectura > div { padding: 8px 0 10px; min-width: 0; container-type: inline-size; }
 .lectura > div + div { border-left: 1px solid var(--linea); padding-left: 14px; }
 .lectura .g { font: 600 46px/1 var(--num); font-variant-numeric: tabular-nums; margin-top: 2px; overflow-wrap: anywhere; }
+/* Un número nunca se parte en dos renglones: si no entra, se achica. --cifra es el ancho de una cifra y --largo, cuántas entran. */
+@supports (width: 1cqi) { .lectura .g:not(.texto) { font-size: min(var(--cifra-alto, 46px), calc(var(--cifra-lugar, 98cqi) / (var(--largo, 1) * var(--cifra, .5)))); white-space: nowrap; } }
 .lectura .g.texto { font-size: 23px; line-height: 1.1; }
-.lectura .g small { font-size: .55em; }
+.lectura .g small { font-size: .55em; line-height: 0; }
 .lectura .gris { font-size: 14.5px; }
 .sanos { margin-top: 10px; padding: 8px 12px; border-left: 4px solid var(--tinta); background: var(--suave); }
 .medida { display: grid; gap: 8px; margin-top: 12px; }

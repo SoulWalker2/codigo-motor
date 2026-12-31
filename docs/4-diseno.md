@@ -64,6 +64,7 @@ El bloque de medición es el centro de la app:
 
 - Punta roja y punta negra, con su lugar.
 - «Debe dar» y «Te dio», uno al lado del otro.
+- Un número largo se achica. Nunca se parte en dos renglones ni se separa de su unidad: se podría leer mal.
 - Al guardar, dice si está dentro o fuera. Si está fuera, dice **qué hacer ahora** (`si_no_da`).
 - Continuidad y forma de onda se responden con dos botones, no con un número.
 - Si el valor esperado falta, igual se puede guardar la medida: con eso se completa el dato.
