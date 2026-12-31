@@ -1,0 +1,61 @@
+/* D. Plano: la copia azul de los planos, con sus líneas finas, su cuadrícula y su cajetín. */
+:root[data-estilo="d"]{--fondo:#EEF3F8;--papel:#F9FBFD;--panel:#FFFFFF;--suave:#E3ECF5;--linea:#7F9FC0;--tinta:#0C3A69;--tinta2:#41648A;--borde-cable:#0C3A69;--raya:12 58 105;--globo:#FFFFFF;--r:0;--r-btn:0;--txt:"IBM Plex Sans Condensed",system-ui,sans-serif;--num:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-estilo="d"][data-tema="oscuro"]{--fondo:#0B3964;--papel:#0D4070;--panel:#0F4678;--suave:#18568D;--linea:#6E9FCB;--tinta:#FFFFFF;--tinta2:#C4DBF0;--borde-cable:#EAF4FF;--raya:255 255 255;--globo:#0F4678;--peligro:#FFD4CB;--peligro-fondo:#7C1D14}
+[data-estilo="d"] body{font-size:17px;font-weight:500}
+[data-estilo="d"] .icono{stroke-width:1.6}
+[data-estilo="d"] h2{font-size:22px}[data-estilo="d"] .tarjeta h2{font-size:24px}
+[data-estilo="d"] .n,[data-estilo="d"] .camino button b{font-weight:600;letter-spacing:-.03em}
+[data-estilo="d"] .app{background:linear-gradient(rgb(var(--raya)/.16) 1px,transparent 1px) 0 0/100% 96px,linear-gradient(90deg,rgb(var(--raya)/.16) 1px,transparent 1px) 0 0/96px 100%,linear-gradient(rgb(var(--raya)/.07) 1px,transparent 1px) 0 0/100% 16px,linear-gradient(90deg,rgb(var(--raya)/.07) 1px,transparent 1px) 0 0/16px 100%,var(--fondo)}
+[data-estilo="d"] .cab{background:var(--panel);border-bottom:2px solid var(--tinta);gap:0;padding-block:calc(0px + var(--arriba)) 0;padding-right:0;min-height:62px;align-items:stretch}
+[data-estilo="d"] .cab>div{align-self:center}
+[data-estilo="d"] .cab h1{font-size:21px}
+[data-estilo="d"] .cab .redondo{border-radius:0;border-left:1px solid var(--linea);width:56px;height:auto}
+[data-estilo="d"] .nav{background:var(--panel);border-top:2px solid var(--tinta)}
+[data-estilo="d"] .nav button{border-top:0;font-size:15px}
+[data-estilo="d"] .nav button+button{border-left:1px solid var(--linea)}
+[data-estilo="d"] .nav button[aria-current="page"]{background:var(--tinta);color:var(--panel)}
+[data-estilo="d"] .nav .punto{background:var(--tinta);border-color:var(--panel)}
+[data-estilo="d"] .tarjeta,[data-estilo="d"] .nota{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1.5px solid var(--tinta);outline:1px solid rgb(var(--raya)/.4);outline-offset:4px;margin:4px;padding:16px}
+[data-estilo="d"] .tarjeta h2{border-bottom:1px solid var(--linea);padding-bottom:9px}
+[data-estilo="d"] .tarjeta h2+.gris{margin-top:-2px}
+[data-estilo="d"] .btn,[data-estilo="d"] .hoja .btn{border-width:1.5px;background:transparent}
+[data-estilo="d"] .btn.lleno,[data-estilo="d"] .hoja .btn.lleno{background:var(--tinta);color:var(--panel)}
+[data-estilo="d"] .sobre .btn,[data-estilo="d"] .sobre .redondo{background:var(--panel);border:1.5px solid var(--tinta)}
+[data-estilo="d"] .sobre .redondo{border-radius:0}[data-estilo="d"] .sobre.abajo{gap:0}[data-estilo="d"] .sobre.abajo .redondo+.redondo{border-left:0}
+[data-estilo="d"] .partes{border-radius:0;border:1.5px solid var(--tinta);padding:0}
+[data-estilo="d"] .partes button{border-radius:0;font-size:16px}
+[data-estilo="d"] .partes button+button{border-left:1px solid var(--linea)}
+/* El código va en un globo, como se numeran las piezas en un plano. */
+[data-estilo="d"] .cod{border:1.5px solid var(--tinta);border-radius:40px;background:var(--globo);min-width:52px;min-height:52px;display:grid;place-items:center;padding:0 12px;font-size:20px;letter-spacing:-.04em}
+[data-estilo="d"] .hallazgo .cod{min-width:44px;min-height:44px;font-size:16px;padding:0 8px;border-width:1.5px}
+[data-estilo="d"] .lienzo{background:linear-gradient(rgb(var(--raya)/.17) 1px,transparent 1px) 0 0/100% 96px,linear-gradient(90deg,rgb(var(--raya)/.17) 1px,transparent 1px) 0 0/96px 100%,linear-gradient(rgb(var(--raya)/.07) 1px,transparent 1px) 0 0/100% 16px,linear-gradient(90deg,rgb(var(--raya)/.07) 1px,transparent 1px) 0 0/16px 100%,var(--papel)}
+[data-estilo="d"] .lienzo.papel{background:var(--suave)}
+[data-estilo="d"] .pz .caja{stroke-width:2;fill:var(--panel)}
+[data-estilo="d"] .haysel .cb:not(.vivo),[data-estilo="d"] .haysel .pz:not(.viva),[data-estilo="d"] .haysel .etq:not(.viva){opacity:.3}
+[data-estilo="d"] .ficha{border-top:2px solid var(--tinta)}
+[data-estilo="d"] .ficha>header{border-bottom:1px solid var(--linea);margin-bottom:12px}
+[data-estilo="d"] .aviso{border-radius:0;background:transparent;border:1px dashed var(--tinta)}
+[data-estilo="d"] .aviso.peligro{background:var(--peligro-fondo);border:1.5px solid var(--peligro)}
+[data-estilo="d"] .prueba{border:1.5px solid var(--tinta);border-radius:0}
+/* La lectura va acotada: una raya con flechas, como una medida en el plano. */
+[data-estilo="d"] .lectura{border:0;gap:18px;margin:16px 0}
+[data-estilo="d"] .lectura>div{border:0!important;padding:0 0 6px!important;text-align:center}
+[data-estilo="d"] .lectura .g{font-weight:500;font-size:36px;letter-spacing:-.06em;padding-bottom:12px;margin-bottom:8px;white-space:nowrap;background:linear-gradient(var(--tinta),var(--tinta)) 0 100%/1.5px 14px no-repeat,linear-gradient(var(--tinta),var(--tinta)) 100% 100%/1.5px 14px no-repeat,linear-gradient(var(--tinta),var(--tinta)) 50% calc(100% - 6px)/calc(100% - 4px) 1.5px no-repeat,conic-gradient(from 60deg at 1px 50%,var(--tinta) 0 60deg,transparent 0) 2px 100%/11px 14px no-repeat,conic-gradient(from 240deg at calc(100% - 1px) 50%,var(--tinta) 0 60deg,transparent 0) calc(100% - 2px) 100%/11px 14px no-repeat}
+[data-estilo="d"] .veredicto{border:1.5px solid var(--tinta);border-radius:0}
+[data-estilo="d"] .conector{border:1.5px solid var(--tinta);border-radius:0;background:color-mix(in srgb,var(--panel) 88%,transparent)}
+[data-estilo="d"] .pin{border:1px solid var(--linea);border-radius:0;background:transparent}
+[data-estilo="d"] .pin b{font-weight:500;font-size:21px}
+[data-estilo="d"] .pin[aria-pressed="true"]{background:var(--tinta);color:var(--panel);border-color:var(--tinta)}[data-estilo="d"] .pin[aria-pressed="true"] span{color:inherit}
+[data-estilo="d"] .campo{border-width:1.5px;border-color:var(--linea);background:var(--panel)}
+[data-estilo="d"] .con-unidad .campo{font-weight:500}
+[data-estilo="d"] .con-unidad select{border-radius:0}
+[data-estilo="d"] .escena,[data-estilo="d"] .placa{border:1.5px solid var(--tinta);border-radius:0;background:linear-gradient(rgb(var(--raya)/.1) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgb(var(--raya)/.1) 1px,transparent 1px) 0 0/24px 100%,var(--papel)}
+[data-estilo="d"] .franja{background:repeating-linear-gradient(135deg,var(--suave) 0 1.5px,transparent 1.5px 9px),var(--panel);border-bottom-color:var(--linea)}
+[data-estilo="d"] .franja,[data-estilo="d"] .confianza.inventado{text-shadow:0 0 4px var(--panel),0 0 4px var(--panel),0 0 4px var(--panel)}
+[data-estilo="d"] .confianza.inventado{border-radius:0;border:1px dashed var(--tinta);background:repeating-linear-gradient(135deg,var(--suave) 0 1.5px,transparent 1.5px 9px)}
+@media (min-width:900px),(min-width:560px) and (max-height:500px){
+[data-estilo="d"] .nav{border-top:0;border-right:2px solid var(--tinta);padding-top:0}
+[data-estilo="d"] .nav button{border-left:0}[data-estilo="d"] .nav button+button{border-left:0;border-top:1px solid var(--linea)}
+[data-estilo="d"] .nav button:last-child{border-bottom:1px solid var(--linea)}
+[data-estilo="d"] .ficha{border-top:0;border-left:2px solid var(--tinta)}
+}

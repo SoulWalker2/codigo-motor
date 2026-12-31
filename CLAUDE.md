@@ -55,6 +55,7 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 - `scripts/`: armar paquetes, compilar, comparar la firma y publicar. `android/` y `src-tauri/` son los proyectos de cada sistema.
 - `herramientas/`: lo que se corre a mano. Revisar lo público, crear la clave, dibujar el ícono, sacar capturas, sacar los textos de un PDF y medir el seguimiento de líneas (`lineas/LEEME.md`).
 - `diseno/maqueta.html`: referencia de aspecto e interacción. Lee los mismos ejemplos.
+- `diseno/atlas/`: los logos y los estilos entre los que elige la persona. Nada de ahí va en la app hasta que elija.
 
 ## Comandos
 

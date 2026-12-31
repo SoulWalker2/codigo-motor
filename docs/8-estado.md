@@ -1,6 +1,6 @@
 # En qué está cada cosa
 
-Actualizado el 30/12/2026, con la versión 0.0.1.
+Actualizado el 31/12/2026, con la versión 0.0.1.
 
 El código de las seis fases está escrito. Lo que falta casi siempre es lo mismo: probarlo en el teléfono y en la PC de verdad, y cargar diagramas reales.
 
@@ -81,6 +81,13 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 | Lo usó en una falla real y dijo si le ahorró tiempo | ○ | Falta un circuito real confirmado |
 | Las medidas de autos con falla no entran en la referencia | ✔ | `pruebas/dominio.test.ts` |
 
+## Cómo se ve
+
+| Qué | Estado | Cómo se sabe o qué falta |
+|---|---|---|
+| Elegir el logo, el nombre escrito y el estilo de las pantallas | ○ | El 31/12/2026 se le mostró a la persona un atlas con 16 logos y 8 estilos: `diseno/atlas/LEEME.md`. Hasta que elija, la app sigue con el de siempre |
+| Los 8 estilos se leen en todas las pantallas, en claro y en oscuro | ◐ | `diseno/atlas/recorrido.mjs`, con 23 pantallas. Falta mirarlos en un teléfono y al sol |
+
 ## En qué teléfonos anda
 
 - **Android 8 o más**, con el navegador interno (Android System WebView) en la versión 111 o más, de marzo de 2023. Todas las pruebas de uso se corrieron también con un Chrome 111 de verdad: `CHROME_PATH=<ruta> npx playwright test`. Si es más viejo, la app explica cómo actualizarlo.
@@ -91,7 +98,7 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 ## Lo que después no se puede cambiar
 
 - **El nombre y el `appId`.** La persona eligió «Código Motor» el 30/12/2026, y el identificador es `app.codigomotor.taller`. Se pueden cambiar hasta que el mecánico instale la primera versión firmada. Después, no.
-- **El nombre del repositorio público.** Hasta el 30/12/2026 era `punta-a-punta`. Lo cambia la persona en la página de GitHub, porque desde la nube no se puede, y tiene que ser antes de publicar la primera versión: `docs/5-construir-e-instalar.md`.
+- **El nombre del repositorio público.** Desde el 31/12/2026 es `codigo-motor`, y el privado, `codigo-motor-datos`. Los cambió la persona. Hasta ese día eran `punta-a-punta` y `punta-a-punta-datos`: GitHub reenvía los enlaces viejos mientras no se cree otro repositorio con esos nombres en la cuenta.
 - **La clave de firma.** La crea una persona, en una PC, con `node herramientas/crear-clave.mjs`. Sin ella se publica la web y el .exe, pero no el APK.
 
 ## Lo que escribió Claude y tiene que revisar alguien del oficio
