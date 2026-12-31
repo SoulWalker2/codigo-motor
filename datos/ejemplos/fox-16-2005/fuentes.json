@@ -1,0 +1,51 @@
+{
+  "fuentes": [
+    {
+      "id": "tury-t37",
+      "tipo": "manual",
+      "titulo": "Tury T37, manual de instalación (tabla de pines por computadora)",
+      "enlace": "https://tury.net.br/manuais/t37.pdf",
+      "idioma": "pt",
+      "consultado": "2026-12-29"
+    },
+    {
+      "id": "injepel-ds1848",
+      "tipo": "catalogo",
+      "titulo": "Injepel, sensor de rotación DS1848",
+      "enlace": "https://www.injepel.com.br/injecao-eletronica/sensor-de-rotacao-gol-power-8v-16v-fox-1-6-4cil-8v-03-gt",
+      "idioma": "pt",
+      "consultado": "2026-12-29"
+    },
+    {
+      "id": "tomodati-ymax0329",
+      "tipo": "catalogo",
+      "titulo": "Tomodati, sensor de rotación Ymax 0329",
+      "enlace": "https://www.tomodatipecas.com.br/injecao-eletronica/sensor-rotacao/sensor-de-rotacao-vw-fox-1-01-6-golf-1-41-6-kombi-1-4-audi-a1-1-4-audi-a3-1-6",
+      "idioma": "pt",
+      "consultado": "2026-12-29"
+    },
+    {
+      "id": "ds-informativo",
+      "tipo": "manual",
+      "titulo": "DS, informativo técnico unificado (sensores Hall)",
+      "enlace": "https://www.ds.ind.br/media/downloads/document/9d/fa/b7/Informativo_Tecnico_Unificado.pdf",
+      "idioma": "pt",
+      "consultado": "2026-12-29"
+    },
+    {
+      "id": "oficina-brasil-ea111",
+      "tipo": "articulo",
+      "titulo": "Oficina Brasil, sensor de rotación del motor EA111",
+      "enlace": "https://oficinabrasil.com.br/noticia/diagnostico/sensor-rotacao-motor-ea111-vw-diagnostico-substituicao",
+      "idioma": "pt",
+      "consultado": "2026-12-29"
+    },
+    {
+      "id": "audio-1",
+      "tipo": "audio",
+      "titulo": "Audio 1 del mecánico, minuto 2:28",
+      "idioma": "es",
+      "consultado": "2026-12-29"
+    }
+  ]
+}

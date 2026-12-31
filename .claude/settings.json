@@ -1,0 +1,60 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(~/claves-codigo-motor/**)",
+      "Read(~/claves-punta-a-punta/**)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --no-verify*)",
+      "Bash(git push * --no-verify*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(git push --no-verify*)",
+      "PowerShell(git push * --no-verify*)"
+    ],
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *main*)",
+      "Bash(git tag *)",
+      "Bash(gh repo create *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh release *)",
+      "Bash(gh secret *)",
+      "Bash(gh pr merge *)",
+      "Bash(winget *)",
+      "PowerShell(git push)",
+      "PowerShell(git push *main*)",
+      "PowerShell(git tag *)",
+      "PowerShell(gh repo create *)",
+      "PowerShell(gh repo delete *)",
+      "PowerShell(gh repo edit *)",
+      "PowerShell(gh release *)",
+      "PowerShell(gh secret *)",
+      "PowerShell(gh pr merge *)",
+      "PowerShell(winget *)",
+      "Bash(rm -rf *)",
+      "PowerShell(Remove-Item *)"
+    ],
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(node datos/validar.mjs *)",
+      "Bash(node datos/probar-validador.mjs)",
+      "Bash(node herramientas/revisar-publico.mjs)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ]
+  }
+}

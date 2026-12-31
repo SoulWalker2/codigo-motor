@@ -1,0 +1,3 @@
+# Los mismos finales de línea en todos lados: con los de Windows, los guiones de scripts/ no corren.
+* text=auto eol=lf
+*.bat text eol=crlf

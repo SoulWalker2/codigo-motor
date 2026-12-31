@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" font-family="monospace" font-size="13">
+  <rect width="600" height="420" rx="10" fill="#1F4D3A"/>
+  <g stroke="#3C7A5E" stroke-width="3" fill="none">
+    <path d="M60 60V120M100 60V170H240M140 60V150H240M180 60V130H300V118M220 60V100H340V118M260 60V90H380V118M300 60V80H430V126"/>
+    <path d="M132 168H240M384 170H426M498 170H540V300H384V240M87 210V260M120 290H160M210 295H300V260"/>
+  </g>
+  <rect x="40" y="14" width="300" height="46" rx="4" fill="#23282C"/>
+  <g fill="#D9B65B"><rect x="54" y="26" width="12" height="22"/><rect x="94" y="26" width="12" height="22"/><rect x="134" y="26" width="12" height="22"/><rect x="174" y="26" width="12" height="22"/><rect x="214" y="26" width="12" height="22"/><rect x="254" y="26" width="12" height="22"/><rect x="294" y="26" width="12" height="22"/></g>
+  <g fill="#15181A" stroke="#C9CFD3" stroke-width="2">
+    <rect x="42" y="126" width="90" height="84" rx="3"/><rect x="240" y="118" width="144" height="142" rx="4"/><rect x="426" y="126" width="72" height="63" rx="3"/><rect x="54" y="260" width="66" height="59" rx="3"/><rect x="162" y="277" width="48" height="34" rx="3"/>
+  </g>
+  <g fill="#E6EBEE" text-anchor="middle"><text x="87" y="173">REG-5</text><text x="312" y="194" font-size="17">CPU-X</text><text x="462" y="162">MEM-1</text><text x="87" y="294">Q1</text><text x="186" y="299">D1</text></g>
+  <text x="586" y="406" text-anchor="end" fill="#A9CDBD" font-size="12">PLACA INVENTADA</text>
+</svg>

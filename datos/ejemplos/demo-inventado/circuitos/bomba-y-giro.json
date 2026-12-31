@@ -1,0 +1,1094 @@
+{
+  "id": "bomba-y-giro",
+  "titulo": "Bomba de combustible y sensores",
+  "resumen": "La computadora cierra el relé K1 para dar corriente a la bomba y lee dos sensores.",
+  "cables": [
+    {
+      "id": "c1",
+      "de": {
+        "componente": "b30",
+        "pin": "30"
+      },
+      "a": {
+        "componente": "f1",
+        "pin": "a"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "RD",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 2.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c2",
+      "de": {
+        "componente": "f1",
+        "pin": "b"
+      },
+      "a": {
+        "componente": "k1",
+        "pin": "30"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "RD",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 2.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c3",
+      "de": {
+        "componente": "k1",
+        "pin": "87"
+      },
+      "a": {
+        "componente": "m1",
+        "pin": "1"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "RD",
+        "raya": "YE",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 2.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c4",
+      "de": {
+        "componente": "m1",
+        "pin": "2"
+      },
+      "a": {
+        "componente": "gnd1",
+        "pin": "31"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BN",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 2.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c5",
+      "de": {
+        "componente": "b15",
+        "pin": "15"
+      },
+      "a": {
+        "componente": "k1",
+        "pin": "86"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BK",
+        "raya": "YE",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c6",
+      "de": {
+        "componente": "k1",
+        "pin": "85"
+      },
+      "a": {
+        "componente": "u1",
+        "pin": "2"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "GN",
+        "raya": "YE",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.5,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "variantes": [
+        {
+          "ensamblado": [
+            "ar"
+          ],
+          "color": {
+            "base": "BU",
+            "raya": "WH",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "de": {
+        "componente": "b15",
+        "pin": "15"
+      },
+      "a": {
+        "componente": "u1",
+        "pin": "1"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BK",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 1.0,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c8",
+      "de": {
+        "componente": "u1",
+        "pin": "5"
+      },
+      "a": {
+        "componente": "s1",
+        "pin": "1"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "GN",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "variantes": [
+        {
+          "ensamblado": [
+            "ar"
+          ],
+          "color": {
+            "base": "VT",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "de": {
+        "componente": "u1",
+        "pin": "6"
+      },
+      "a": {
+        "componente": "s1",
+        "pin": "2"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "WH",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "variantes": [
+        {
+          "ensamblado": [
+            "ar"
+          ],
+          "color": {
+            "base": "GY",
+            "raya": "BU",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "de": {
+        "componente": "u1",
+        "pin": "7"
+      },
+      "a": {
+        "componente": "e1",
+        "pin": "1"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BN",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c11",
+      "de": {
+        "componente": "e1",
+        "pin": "2"
+      },
+      "a": {
+        "componente": "s1",
+        "pin": "3"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BN",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c12",
+      "de": {
+        "componente": "e1",
+        "pin": "3"
+      },
+      "a": {
+        "componente": "s2",
+        "pin": "2"
+      },
+      "conexion": {
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ]
+      },
+      "color": {
+        "estado": "no_encontrado",
+        "fuentes": [],
+        "nota": "Falta mirarlo en el auto."
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c13",
+      "de": {
+        "componente": "u1",
+        "pin": "9"
+      },
+      "a": {
+        "componente": "s2",
+        "pin": "1"
+      },
+      "conexion": {
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ]
+      },
+      "color": {
+        "base": "BU",
+        "raya": "YE",
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ]
+      },
+      "seccion_mm2": {
+        "valor": 0.35,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    },
+    {
+      "id": "c14",
+      "de": {
+        "componente": "u1",
+        "pin": "12"
+      },
+      "a": {
+        "componente": "gnd1",
+        "pin": "31"
+      },
+      "conexion": {
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "color": {
+        "base": "BN",
+        "raya": "BK",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      },
+      "seccion_mm2": {
+        "valor": 1.0,
+        "unidad": "mm²",
+        "estado": "con_fuente",
+        "fuentes": [
+          {
+            "fuente": "inventado"
+          }
+        ],
+        "confirmado_por": "prueba",
+        "confirmado_el": "2026-12-29"
+      }
+    }
+  ],
+  "dibujo": {
+    "ancho": 810,
+    "alto": 1030,
+    "piezas": [
+      {
+        "componente": "b30",
+        "x": 40,
+        "y": 40,
+        "ancho": 190,
+        "alto": 34,
+        "pines": [
+          {
+            "n": "30",
+            "x": 130,
+            "y": 74
+          }
+        ]
+      },
+      {
+        "componente": "b15",
+        "x": 250,
+        "y": 40,
+        "ancho": 520,
+        "alto": 34,
+        "pines": [
+          {
+            "n": "15",
+            "x": 290,
+            "y": 74
+          }
+        ]
+      },
+      {
+        "componente": "f1",
+        "x": 96,
+        "y": 130,
+        "ancho": 68,
+        "alto": 84,
+        "pines": [
+          {
+            "n": "a",
+            "x": 130,
+            "y": 130
+          },
+          {
+            "n": "b",
+            "x": 130,
+            "y": 214
+          }
+        ]
+      },
+      {
+        "componente": "k1",
+        "x": 80,
+        "y": 310,
+        "ancho": 260,
+        "alto": 120,
+        "pines": [
+          {
+            "n": "30",
+            "x": 130,
+            "y": 310
+          },
+          {
+            "n": "87",
+            "x": 130,
+            "y": 430
+          },
+          {
+            "n": "86",
+            "x": 290,
+            "y": 310
+          },
+          {
+            "n": "85",
+            "x": 290,
+            "y": 430
+          }
+        ]
+      },
+      {
+        "componente": "m1",
+        "x": 80,
+        "y": 610,
+        "ancho": 100,
+        "alto": 100,
+        "pines": [
+          {
+            "n": "1",
+            "x": 130,
+            "y": 610
+          },
+          {
+            "n": "2",
+            "x": 130,
+            "y": 710
+          }
+        ]
+      },
+      {
+        "componente": "u1",
+        "x": 420,
+        "y": 250,
+        "ancho": 350,
+        "alto": 180,
+        "pines": [
+          {
+            "n": "1",
+            "x": 560,
+            "y": 250
+          },
+          {
+            "n": "2",
+            "x": 450,
+            "y": 430
+          },
+          {
+            "n": "12",
+            "x": 490,
+            "y": 430
+          },
+          {
+            "n": "5",
+            "x": 535,
+            "y": 430
+          },
+          {
+            "n": "6",
+            "x": 580,
+            "y": 430
+          },
+          {
+            "n": "7",
+            "x": 625,
+            "y": 430
+          },
+          {
+            "n": "9",
+            "x": 735,
+            "y": 430
+          }
+        ]
+      },
+      {
+        "componente": "s1",
+        "x": 510,
+        "y": 620,
+        "ancho": 140,
+        "alto": 100,
+        "pines": [
+          {
+            "n": "1",
+            "x": 535,
+            "y": 620
+          },
+          {
+            "n": "2",
+            "x": 580,
+            "y": 620
+          },
+          {
+            "n": "3",
+            "x": 625,
+            "y": 620
+          }
+        ]
+      },
+      {
+        "componente": "e1",
+        "x": 617,
+        "y": 517,
+        "ancho": 16,
+        "alto": 16,
+        "pines": [
+          {
+            "n": "1",
+            "x": 625,
+            "y": 517
+          },
+          {
+            "n": "2",
+            "x": 625,
+            "y": 533
+          },
+          {
+            "n": "3",
+            "x": 633,
+            "y": 525
+          }
+        ]
+      },
+      {
+        "componente": "s2",
+        "x": 664,
+        "y": 770,
+        "ancho": 106,
+        "alto": 100,
+        "pines": [
+          {
+            "n": "2",
+            "x": 690,
+            "y": 770
+          },
+          {
+            "n": "1",
+            "x": 735,
+            "y": 770
+          }
+        ]
+      },
+      {
+        "componente": "gnd1",
+        "x": 40,
+        "y": 960,
+        "ancho": 730,
+        "alto": 34,
+        "pines": [
+          {
+            "n": "31",
+            "x": 130,
+            "y": 960
+          }
+        ]
+      }
+    ],
+    "rutas": [
+      {
+        "cable": "c1",
+        "puntos": [
+          [
+            130,
+            74
+          ],
+          [
+            130,
+            130
+          ]
+        ]
+      },
+      {
+        "cable": "c2",
+        "puntos": [
+          [
+            130,
+            214
+          ],
+          [
+            130,
+            310
+          ]
+        ]
+      },
+      {
+        "cable": "c3",
+        "puntos": [
+          [
+            130,
+            430
+          ],
+          [
+            130,
+            610
+          ]
+        ]
+      },
+      {
+        "cable": "c4",
+        "puntos": [
+          [
+            130,
+            710
+          ],
+          [
+            130,
+            960
+          ]
+        ]
+      },
+      {
+        "cable": "c5",
+        "puntos": [
+          [
+            290,
+            74
+          ],
+          [
+            290,
+            310
+          ]
+        ]
+      },
+      {
+        "cable": "c6",
+        "puntos": [
+          [
+            290,
+            430
+          ],
+          [
+            290,
+            500
+          ],
+          [
+            450,
+            500
+          ],
+          [
+            450,
+            430
+          ]
+        ]
+      },
+      {
+        "cable": "c7",
+        "puntos": [
+          [
+            560,
+            74
+          ],
+          [
+            560,
+            250
+          ]
+        ]
+      },
+      {
+        "cable": "c8",
+        "puntos": [
+          [
+            535,
+            430
+          ],
+          [
+            535,
+            620
+          ]
+        ]
+      },
+      {
+        "cable": "c9",
+        "puntos": [
+          [
+            580,
+            430
+          ],
+          [
+            580,
+            620
+          ]
+        ]
+      },
+      {
+        "cable": "c10",
+        "puntos": [
+          [
+            625,
+            430
+          ],
+          [
+            625,
+            517
+          ]
+        ]
+      },
+      {
+        "cable": "c11",
+        "puntos": [
+          [
+            625,
+            533
+          ],
+          [
+            625,
+            620
+          ]
+        ]
+      },
+      {
+        "cable": "c12",
+        "puntos": [
+          [
+            633,
+            525
+          ],
+          [
+            690,
+            525
+          ],
+          [
+            690,
+            770
+          ]
+        ]
+      },
+      {
+        "cable": "c13",
+        "puntos": [
+          [
+            735,
+            430
+          ],
+          [
+            735,
+            770
+          ]
+        ]
+      },
+      {
+        "cable": "c14",
+        "puntos": [
+          [
+            490,
+            430
+          ],
+          [
+            490,
+            960
+          ]
+        ]
+      }
+    ]
+  }
+}

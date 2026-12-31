@@ -1,0 +1,68 @@
+/* E. Manual con resaltador: papel blanco, tinta negra y un marcador que señala lo que elegiste. */
+:root[data-estilo="e"]{--fondo:#E9EBEC;--papel:#FFFFFF;--panel:#FFFFFF;--suave:#F0F2F2;--linea:#B9BEC1;--tinta:#101315;--tinta2:#4A5055;--borde-cable:#101315;--flu:#E4FA1E;--sobre-flu:#101315;--r:0;--r-btn:3px;--txt:"Libre Franklin",system-ui,sans-serif;--num:"Codigo Slab",Georgia,serif}
+:root[data-estilo="e"][data-tema="oscuro"]{--fondo:#0C0E0F;--papel:#15181A;--panel:#171A1C;--suave:#24282B;--linea:#474D51;--tinta:#F2F3F1;--tinta2:#B4BABD;--borde-cable:#A9AFB2;--flu:#D9EF12;--sobre-flu:#101315}
+[data-estilo="e"]{--marcado:linear-gradient(transparent 0 46%,var(--flu) 46% 90%,transparent 90%)}
+[data-estilo="e"][data-tema="oscuro"]{--marcado:linear-gradient(transparent 0 82%,var(--flu) 82% 94%,transparent 94%)}
+[data-estilo="e"] body{font-size:15.5px}
+[data-estilo="e"] *{font-variant-numeric:lining-nums tabular-nums!important}
+[data-estilo="e"] h1,[data-estilo="e"] h2,[data-estilo="e"] h3{font-family:var(--num);font-weight:700;letter-spacing:-.005em}
+[data-estilo="e"] h2{font-size:23px}[data-estilo="e"] h3{font-size:20px}[data-estilo="e"] .tarjeta h2{font-size:25px}
+[data-estilo="e"] .icono{stroke-width:2}
+[data-estilo="e"] .cab{border-bottom:4px double var(--tinta)}
+[data-estilo="e"] .cab h1{font-size:21px}
+[data-estilo="e"] .franja{background:var(--panel);border-bottom:1px solid var(--linea);font-style:italic}
+/* Las pestañas de abajo cuelgan de la hoja, como los separadores de una carpeta. */
+[data-estilo="e"] .nav{background:color-mix(in srgb,var(--linea) 72%,var(--fondo));border-top:1.5px solid var(--tinta);gap:4px;padding-inline:6px}
+[data-estilo="e"] .nav button{border:1.5px solid color-mix(in srgb,var(--tinta) 55%,transparent);border-top:0;border-radius:0 0 9px 9px;background:color-mix(in srgb,var(--panel) 55%,transparent);margin:-1.5px 0 7px;min-height:59px;font-size:14px;letter-spacing:-.015em;color:var(--tinta)}
+[data-estilo="e"] .nav button[aria-current="page"]{background:var(--panel);border-color:var(--tinta);border-top:0;color:var(--tinta);margin-bottom:1px}
+[data-estilo="e"] .nav button[aria-current="page"]{background:linear-gradient(var(--flu),var(--flu)) 50% calc(100% - 9px)/calc(100% - 18px) 11px no-repeat,var(--panel)}
+[data-tema="oscuro"][data-estilo="e"] .nav button[aria-current="page"]{background:linear-gradient(var(--flu),var(--flu)) 50% calc(100% - 5px)/calc(100% - 22px) 3px no-repeat,var(--panel)}
+[data-estilo="e"] .tarjeta,[data-estilo="e"] .nota{border:0;border-top:5px solid var(--tinta);box-shadow:0 1px 3px rgb(0 0 0/.2);padding-top:12px}
+[data-estilo="e"] .btn,[data-estilo="e"] .hoja .btn{border-width:1.5px}
+[data-estilo="e"] .btn.lleno,[data-estilo="e"] .hoja .btn.lleno{background:var(--flu);color:var(--sobre-flu);border-color:var(--tinta);font-weight:700}
+[data-tema="oscuro"][data-estilo="e"] .btn.lleno{border-color:var(--flu)}
+[data-estilo="e"] .partes{border:0;border-radius:0;background:transparent;padding:0;gap:2px;border-bottom:1.5px solid var(--tinta)}
+[data-estilo="e"] .sobre .partes{background:var(--panel)}
+[data-estilo="e"] .partes button{border-radius:0;padding-inline:13px;color:var(--tinta)}
+[data-estilo="e"] .partes button[aria-pressed="true"]{color:var(--sobre-flu);background:var(--flu)}
+[data-estilo="e"] .cod{border:0;border-radius:2px;background:var(--flu);color:var(--sobre-flu);font-weight:700;font-size:27px;padding:6px 10px 7px}
+[data-estilo="e"] .hallazgo .cod{background:transparent;color:var(--tinta);border:1.5px solid var(--tinta)}
+/* Lo elegido se marca con una pasada de resaltador, por debajo del cable. */
+[data-estilo="e"] .cb.vivo .borde{stroke:var(--flu);stroke-width:30;stroke-linecap:butt}
+[data-estilo="e"] .cb.vivo .base{stroke-width:9}
+[data-tema="oscuro"][data-estilo="e"] .cb.vivo .borde{stroke-width:22}
+[data-estilo="e"] .pz.elegida .caja{fill:var(--flu);stroke-width:3}[data-estilo="e"] .pz.elegida text{fill:var(--sobre-flu)}
+[data-estilo="e"] .haysel .cb:not(.vivo),[data-estilo="e"] .haysel .pz:not(.viva),[data-estilo="e"] .haysel .etq:not(.viva){opacity:.34}
+[data-estilo="e"] .linea .banda{stroke:var(--flu);stroke-opacity:.8;mix-blend-mode:multiply}
+[data-tema="oscuro"][data-estilo="e"] .linea .banda{stroke:var(--flu);stroke-opacity:.62;mix-blend-mode:normal}
+[data-estilo="e"] .lamina.apagada{opacity:.62}
+[data-estilo="e"] .sobre .redondo{border:1.5px solid var(--tinta)}
+[data-estilo="e"] .ficha{border-top:5px solid var(--tinta)}
+[data-estilo="e"] .aviso{background:transparent;border:1.5px solid var(--linea);border-radius:0}
+[data-estilo="e"] .aviso.peligro{background:var(--peligro-fondo);border-color:var(--peligro)}
+[data-estilo="e"] .prueba{border:1.5px solid var(--tinta);border-radius:0}
+/* Entre lo que se mide y su valor van los puntitos del índice. */
+[data-estilo="e"] .prueba>button span:first-child{flex:1;display:flex;align-items:baseline}
+[data-estilo="e"] .prueba>button span:first-child::after{content:"";flex:1;min-width:16px;border-bottom:2px dotted var(--tinta2);margin-left:8px}
+[data-estilo="e"] .prueba>button span:last-child{font-weight:700;font-size:22px}
+[data-estilo="e"] .lectura{border-block:1.5px solid var(--tinta)}
+[data-estilo="e"] .lectura .g{font-weight:700;font-size:48px;width:fit-content;padding:0 7px 0 3px;margin-left:-3px}
+[data-estilo="e"] .lectura>div:first-child .g{background:var(--marcado)}
+[data-estilo="e"] .veredicto{border-width:1.5px;border-radius:0}
+[data-estilo="e"] .veredicto.fuera{background:var(--tinta)}
+[data-estilo="e"] .conector{border-width:1.5px;border-radius:0}
+[data-estilo="e"] .pin{border-radius:0}[data-estilo="e"] .pin b{font-weight:700;font-size:24px}
+[data-estilo="e"] .pin[aria-pressed="true"]{background:var(--flu);color:var(--sobre-flu);border-color:var(--tinta)}
+[data-estilo="e"] .campo{border-width:1.5px;border-color:var(--tinta2);background:var(--panel)}
+[data-estilo="e"] .escena,[data-estilo="e"] .placa{border-radius:0;border-color:var(--tinta2)}
+[data-estilo="e"] .confianza.inventado{border-radius:0;padding:0;background:none;font-style:italic}
+[data-estilo="e"] .camino .aqui .tramo{background:var(--marcado);width:fit-content}
+[data-estilo="e"] .camino .aqui .tramo{height:fit-content;padding:4px 6px 4px 0}
+[data-estilo="e"] .camino li.nodo .via::after{border-radius:0;width:16px;height:16px;left:4px;top:16px}
+[data-estilo="e"] .buscando,[data-estilo="e"] .avisos p{border-radius:3px}
+@media (min-width:900px),(min-width:560px) and (max-height:500px){
+[data-estilo="e"] .nav{border-top:0;border-right:1.5px solid var(--tinta);padding:12px 0 0 7px;gap:5px}
+[data-estilo="e"] .nav button,[data-estilo="e"] .nav button[aria-current="page"]{border:1.5px solid color-mix(in srgb,var(--tinta) 55%,transparent);border-right:0;border-radius:9px 0 0 9px;margin:0}
+[data-estilo="e"] .nav button[aria-current="page"]{border-color:var(--tinta);margin-right:-1.5px}
+[data-estilo="e"] .ficha{border-top:0;border-left:5px solid var(--tinta)}
+}

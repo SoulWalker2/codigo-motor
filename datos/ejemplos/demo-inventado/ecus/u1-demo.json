@@ -1,0 +1,457 @@
+{
+  "id": "u1-demo",
+  "componente": "u1",
+  "marca": "INVENTADA",
+  "familia": "X-12",
+  "numeros": [
+    "000906000XX",
+    "000906000XY"
+  ],
+  "medidas_mm": {
+    "ancho": 150,
+    "alto": 40,
+    "fondo": 130
+  },
+  "conectores": [
+    {
+      "id": "T12",
+      "vias": 12,
+      "filas": [
+        [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        [
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ]
+      ],
+      "pines": [
+        {
+          "n": "1",
+          "sentido": "alimentacion",
+          "senal": "12 V con contacto",
+          "va_a": {
+            "componente": "b15",
+            "pin": "15"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "n": "2",
+          "sentido": "salida",
+          "senal": "Control del relé de la bomba",
+          "va_a": {
+            "componente": "k1",
+            "pin": "85"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "n": "3",
+          "sentido": "sin_uso",
+          "senal": "Libre"
+        },
+        {
+          "n": "4",
+          "sentido": "sin_uso",
+          "senal": "Libre"
+        },
+        {
+          "n": "5",
+          "sentido": "referencia_5v",
+          "senal": "5 V para el sensor de giro",
+          "va_a": {
+            "componente": "s1",
+            "pin": "1"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "n": "6",
+          "sentido": "entrada",
+          "senal": "Señal del sensor de giro",
+          "va_a": {
+            "componente": "s1",
+            "pin": "2"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "n": "7",
+          "sentido": "masa",
+          "senal": "Masa de sensores",
+          "va_a": {
+            "componente": "e1",
+            "pin": "1"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "n": "8",
+          "sentido": "sin_uso",
+          "senal": "Libre"
+        },
+        {
+          "n": "9",
+          "sentido": "entrada",
+          "senal": "Señal de temperatura",
+          "va_a": {
+            "componente": "s2",
+            "pin": "1"
+          },
+          "respaldo": {
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ]
+          }
+        },
+        {
+          "n": "10",
+          "sentido": "sin_uso",
+          "senal": "Libre"
+        },
+        {
+          "n": "11",
+          "sentido": "comunicacion",
+          "senal": "Línea de diagnóstico",
+          "respaldo": {
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ]
+          }
+        },
+        {
+          "n": "12",
+          "sentido": "masa",
+          "senal": "Masa principal",
+          "va_a": {
+            "componente": "gnd1",
+            "pin": "31"
+          },
+          "respaldo": {
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        }
+      ]
+    }
+  ],
+  "placa": [
+    {
+      "cara": "A",
+      "imagen": "imagenes/placa-inventada.svg",
+      "piezas": [
+        {
+          "id": "ic-5v",
+          "x": 0.07,
+          "y": 0.3,
+          "w": 0.15,
+          "h": 0.2,
+          "marcado": "REG-5",
+          "que_es": "Regulador de 5 V",
+          "para_que_sirve": "Convierte los 12 V en los 5 V de la línea de sensores.",
+          "pruebas": [
+            {
+              "id": "ic-5v-salida",
+              "titulo": "Salida de 5 V",
+              "condicion": "Computadora en el banco, con fuente limitada en corriente.",
+              "magnitud": "tension_dc",
+              "roja": {
+                "componente": "u1",
+                "pin": "5"
+              },
+              "negra": {
+                "componente": "u1",
+                "pin": "12"
+              },
+              "esperado": {
+                "valor": 5.0,
+                "unidad": "V",
+                "min": 4.9,
+                "max": 5.1,
+                "estado": "con_fuente",
+                "fuentes": [
+                  {
+                    "fuente": "inventado"
+                  }
+                ],
+                "confirmado_por": "prueba",
+                "confirmado_el": "2026-12-29"
+              },
+              "si_no_da": "Desconecta los sensores y repite: si vuelven los 5 V, el corto está en el cableado."
+            }
+          ],
+          "hay_repuesto": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "conviene_cambiarla": {
+            "valor": "sí, es barata y se suelda con aire caliente",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "hay_que_reprogramar": {
+            "valor": "no",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "id": "ic-cpu",
+          "x": 0.4,
+          "y": 0.28,
+          "w": 0.24,
+          "h": 0.34,
+          "marcado": "CPU-X",
+          "que_es": "Procesador",
+          "para_que_sirve": "Ejecuta el programa de la computadora.",
+          "hay_repuesto": {
+            "valor": "no",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "conviene_cambiarla": {
+            "valor": "no",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "hay_que_reprogramar": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "id": "ic-mem",
+          "x": 0.71,
+          "y": 0.3,
+          "w": 0.12,
+          "h": 0.15,
+          "marcado": "MEM-1",
+          "que_es": "Memoria",
+          "para_que_sirve": "Guarda el programa y los datos del auto.",
+          "hay_repuesto": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "conviene_cambiarla": {
+            "valor": "solo si se puede leer antes",
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ]
+          },
+          "hay_que_reprogramar": {
+            "valor": "sí, hay que copiar el contenido",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "id": "q-rele",
+          "x": 0.09,
+          "y": 0.62,
+          "w": 0.11,
+          "h": 0.14,
+          "marcado": "Q1",
+          "que_es": "Transistor del relé",
+          "para_que_sirve": "Conecta a masa la bobina del relé de la bomba.",
+          "hay_repuesto": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "conviene_cambiarla": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "hay_que_reprogramar": {
+            "valor": "no",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        },
+        {
+          "id": "d-prot",
+          "x": 0.27,
+          "y": 0.66,
+          "w": 0.08,
+          "h": 0.08,
+          "marcado": "D1",
+          "que_es": "Diodo de protección",
+          "para_que_sirve": "Se sacrifica si conectan la batería al revés.",
+          "hay_repuesto": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "conviene_cambiarla": {
+            "valor": "sí",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          },
+          "hay_que_reprogramar": {
+            "valor": "no",
+            "estado": "con_fuente",
+            "fuentes": [
+              {
+                "fuente": "inventado"
+              }
+            ],
+            "confirmado_por": "prueba",
+            "confirmado_el": "2026-12-29"
+          }
+        }
+      ]
+    }
+  ]
+}

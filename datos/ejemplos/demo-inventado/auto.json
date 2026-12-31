@@ -1,0 +1,38 @@
+{
+  "id": "demo",
+  "marca": "PRUEBA",
+  "modelo": "Auto inventado",
+  "anio_desde": 2005,
+  "anio_hasta": 2008,
+  "motor": {
+    "nombre": "1.6 inventado",
+    "codigos": [
+      "XXX"
+    ]
+  },
+  "ensamblado": [
+    {
+      "id": "br",
+      "pais": "Brasil",
+      "vin_prefijos": [
+        "9BW"
+      ]
+    },
+    {
+      "id": "ar",
+      "pais": "Argentina",
+      "vin_prefijos": [
+        "8AW"
+      ]
+    }
+  ],
+  "falta": [
+    {
+      "que": "Diagrama de luces",
+      "como_conseguirlo": "Cargar la lámina y marcar las zonas."
+    },
+    {
+      "que": "Foto de la placa de la computadora por el lado B"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "appId": "app.codigomotor.taller",
+  "appName": "Código Motor",
+  "webDir": "dist",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "errorPath": "actualizar.html"
+  },
+  "android": {
+    "backgroundColor": "#15181B",
+    "webContentsDebuggingEnabled": false,
+    "minWebViewVersion": 111
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

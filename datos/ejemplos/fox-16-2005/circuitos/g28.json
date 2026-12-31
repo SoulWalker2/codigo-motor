@@ -1,0 +1,188 @@
+{
+  "id": "g28-senal",
+  "titulo": "Sensor de posición del cigüeñal",
+  "resumen": "Tres cables directos entre el sensor y la computadora.",
+  "cables": [
+    {
+      "id": "g28-1",
+      "de": {
+        "componente": "j220",
+        "pin": "?1"
+      },
+      "a": {
+        "componente": "g28",
+        "pin": "?1"
+      },
+      "conexion": {
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "oficina-brasil-ea111",
+            "texto": "normalmente três pinos: alimentação, terra e sinal"
+          }
+        ]
+      },
+      "color": {
+        "estado": "no_encontrado",
+        "nota": "El mecánico dice que al sensor llegan verde, marrón y blanco. Falta saber cuál va a cada pin.",
+        "fuentes": [
+          {
+            "fuente": "audio-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g28-2",
+      "de": {
+        "componente": "j220",
+        "pin": "53"
+      },
+      "a": {
+        "componente": "g28",
+        "pin": "?2"
+      },
+      "conexion": {
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "tury-t37",
+            "texto": "ME7.5.10 / 20 / 30: 53"
+          }
+        ]
+      },
+      "color": {
+        "estado": "no_encontrado",
+        "nota": "El mecánico dice que al sensor llegan verde, marrón y blanco. Falta saber cuál va a cada pin.",
+        "fuentes": [
+          {
+            "fuente": "audio-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "g28-3",
+      "de": {
+        "componente": "j220",
+        "pin": "?3"
+      },
+      "a": {
+        "componente": "g28",
+        "pin": "?3"
+      },
+      "conexion": {
+        "estado": "sin_verificar",
+        "fuentes": [
+          {
+            "fuente": "oficina-brasil-ea111"
+          }
+        ]
+      },
+      "color": {
+        "estado": "no_encontrado",
+        "nota": "El mecánico dice que al sensor llegan verde, marrón y blanco. Falta saber cuál va a cada pin.",
+        "fuentes": [
+          {
+            "fuente": "audio-1"
+          }
+        ]
+      }
+    }
+  ],
+  "dibujo": {
+    "ancho": 560,
+    "alto": 620,
+    "piezas": [
+      {
+        "componente": "j220",
+        "x": 100,
+        "y": 50,
+        "ancho": 360,
+        "alto": 150,
+        "pines": [
+          {
+            "n": "?1",
+            "x": 190,
+            "y": 200
+          },
+          {
+            "n": "53",
+            "x": 280,
+            "y": 200
+          },
+          {
+            "n": "?3",
+            "x": 370,
+            "y": 200
+          }
+        ]
+      },
+      {
+        "componente": "g28",
+        "x": 140,
+        "y": 430,
+        "ancho": 280,
+        "alto": 130,
+        "pines": [
+          {
+            "n": "?1",
+            "x": 190,
+            "y": 430
+          },
+          {
+            "n": "?2",
+            "x": 280,
+            "y": 430
+          },
+          {
+            "n": "?3",
+            "x": 370,
+            "y": 430
+          }
+        ]
+      }
+    ],
+    "rutas": [
+      {
+        "cable": "g28-1",
+        "puntos": [
+          [
+            190,
+            200
+          ],
+          [
+            190,
+            430
+          ]
+        ]
+      },
+      {
+        "cable": "g28-2",
+        "puntos": [
+          [
+            280,
+            200
+          ],
+          [
+            280,
+            430
+          ]
+        ]
+      },
+      {
+        "cable": "g28-3",
+        "puntos": [
+          [
+            370,
+            200
+          ],
+          [
+            370,
+            430
+          ]
+        ]
+      }
+    ]
+  }
+}

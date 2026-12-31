@@ -1,0 +1,252 @@
+{
+  "componentes": [
+    {
+      "id": "g28",
+      "codigo": "G28",
+      "nombre": "Sensor de posición del cigüeñal",
+      "otros_nombres": [
+        "sensor de rotación",
+        "sensor de rotação",
+        "CKP",
+        "sensor de giro"
+      ],
+      "tipo": "sensor",
+      "tecnologia": "hall",
+      "que_es": "Le dice a la computadora a qué velocidad gira el motor y en qué posición está. Sin su señal, el motor no arranca.",
+      "como_funciona": "Lee una rueda que gira con el cigüeñal y entrega una onda cuadrada.",
+      "ubicacion": {
+        "texto": "En la brida de la parte de atrás del motor, junto a la caja. Según Oficina Brasil hay que bajar la caja para cambiarlo."
+      },
+      "pines": [
+        {
+          "n": "?1",
+          "nombre": "Alimentación",
+          "funcion": "desconocida"
+        },
+        {
+          "n": "?2",
+          "nombre": "Señal",
+          "funcion": "senal"
+        },
+        {
+          "n": "?3",
+          "nombre": "Masa",
+          "funcion": "masa"
+        }
+      ],
+      "advertencias": [
+        {
+          "nivel": "peligro",
+          "texto": "No lo alimentes desde la batería: puede ser de 5 V y no está confirmado.",
+          "fuentes": [
+            {
+              "fuente": "ds-informativo",
+              "texto": "Los sensores Hall trabajan con 5 V o 12 V según el vehículo"
+            }
+          ]
+        },
+        {
+          "nivel": "cuidado",
+          "texto": "Es un sensor Hall: no midas resistencia entre sus pines.",
+          "fuentes": [
+            {
+              "fuente": "ds-informativo",
+              "pagina": "12",
+              "texto": "Sensor de efeito Hall NÃO se testa RESISTÊNCIA"
+            },
+            {
+              "fuente": "injepel-ds1848",
+              "texto": "Tecnologia: Hall"
+            }
+          ]
+        },
+        {
+          "nivel": "cuidado",
+          "texto": "Hay dos sensores para este auto: uno con imán, para rueda sin imanes, y otro sin imán, para rueda magnetizada. Compara con el que sacaste antes de comprar.",
+          "fuentes": [
+            {
+              "fuente": "tomodati-ymax0329",
+              "texto": "Sensor com imã, montado em conjunto com roda fônica não magnetizada"
+            },
+            {
+              "fuente": "injepel-ds1848",
+              "texto": "sem imã, montado em conjunto com roda fônica magnetizada"
+            }
+          ]
+        }
+      ],
+      "pruebas": [
+        {
+          "id": "g28-continuidad",
+          "titulo": "La señal llega a la computadora",
+          "condicion": "Batería desconectada. Conector del sensor y de la computadora sueltos.",
+          "magnitud": "continuidad",
+          "roja": {
+            "componente": "g28",
+            "pin": "?2"
+          },
+          "negra": {
+            "componente": "j220",
+            "pin": "53"
+          },
+          "esperado": {
+            "valor": "hay continuidad",
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "tury-t37",
+                "texto": "ME7.5.10 / 20 / 30: 53"
+              }
+            ],
+            "nota": "Solo si la computadora es Bosch ME7.5. En la Marelli 4BV es el pin 54."
+          },
+          "si_no_da": "El cable de la señal está cortado, o la computadora no es Bosch."
+        },
+        {
+          "id": "g28-alimentacion",
+          "titulo": "Le llega alimentación",
+          "condicion": "Contacto puesto, conector del sensor suelto. Mide del lado del cableado.",
+          "magnitud": "tension_dc",
+          "roja": {
+            "componente": "g28",
+            "pin": "?1"
+          },
+          "negra": {
+            "lugar": "masa_chasis"
+          },
+          "esperado": {
+            "valor": null,
+            "estado": "no_encontrado",
+            "nota": "Las fuentes hablan de 5 V o 12 V según el vehículo. Anota lo que te dé: con eso se completa este dato."
+          },
+          "si_no_da": "Revisa los cables hasta la computadora."
+        },
+        {
+          "id": "g28-senal",
+          "titulo": "El sensor responde",
+          "condicion": "Conector puesto, dando arranque. Con osciloscopio.",
+          "magnitud": "forma_de_onda",
+          "roja": {
+            "componente": "g28",
+            "pin": "?2"
+          },
+          "negra": {
+            "lugar": "masa_chasis"
+          },
+          "esperado": {
+            "valor": "onda cuadrada limpia",
+            "estado": "sin_verificar",
+            "fuentes": [
+              {
+                "fuente": "ds-informativo"
+              }
+            ]
+          },
+          "si_no_da": "Si hay alimentación y masa pero no hay onda, sospecha del sensor o de la rueda."
+        }
+      ],
+      "fallas": [
+        {
+          "sintoma": "No arranca o tarda en arrancar",
+          "fuentes": [
+            {
+              "fuente": "oficina-brasil-ea111"
+            }
+          ]
+        },
+        {
+          "sintoma": "Arranca y se apaga a los pocos segundos",
+          "fuentes": [
+            {
+              "fuente": "oficina-brasil-ea111"
+            }
+          ]
+        },
+        {
+          "sintoma": "Falla de encendido o ralentí inestable",
+          "causa": "Conector con óxido, cable dañado o rueda sucia",
+          "fuentes": [
+            {
+              "fuente": "oficina-brasil-ea111"
+            }
+          ]
+        }
+      ],
+      "codigos_falla": [
+        {
+          "codigo": "P0335",
+          "texto": "Sensor de cigüeñal, código genérico. El de Volkswagen puede ser otro.",
+          "fuentes": [
+            {
+              "fuente": "oficina-brasil-ea111"
+            }
+          ]
+        }
+      ],
+      "repuestos": [
+        {
+          "numero": "045906433A",
+          "marca": "Volkswagen",
+          "fuentes": [
+            {
+              "fuente": "injepel-ds1848"
+            }
+          ]
+        },
+        {
+          "numero": "0986280421",
+          "marca": "Bosch",
+          "fuentes": [
+            {
+              "fuente": "injepel-ds1848"
+            }
+          ]
+        },
+        {
+          "numero": "032906433",
+          "marca": "Volkswagen",
+          "fuentes": [
+            {
+              "fuente": "tomodati-ymax0329"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "j220",
+      "codigo": "J220",
+      "nombre": "Computadora del motor",
+      "otros_nombres": [
+        "ECU",
+        "central de injeção",
+        "centralita"
+      ],
+      "tipo": "computadora",
+      "que_es": "Recibe la señal del sensor y decide cuándo inyectar y encender.",
+      "pines": [
+        {
+          "n": "53",
+          "nombre": "Señal del G28 (si es Bosch ME7.5)",
+          "funcion": "senal"
+        },
+        {
+          "n": "?1",
+          "nombre": "Alimentación del sensor",
+          "funcion": "desconocida"
+        },
+        {
+          "n": "?3",
+          "nombre": "Masa del sensor",
+          "funcion": "masa"
+        }
+      ],
+      "advertencias": [
+        {
+          "nivel": "cuidado",
+          "texto": "Lee la etiqueta antes de medir: el pin de la señal cambia según la computadora."
+        }
+      ]
+    }
+  ]
+}

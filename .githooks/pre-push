@@ -1,0 +1,3 @@
+#!/bin/sh
+# Frena la subida si hay algo privado. No lo saltes con --no-verify.
+exec node herramientas/revisar-publico.mjs --push

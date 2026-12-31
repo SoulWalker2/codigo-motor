@@ -1,0 +1,76 @@
+{
+  "id": "lam-bomba",
+  "titulo": "Bomba de combustible (lámina original)",
+  "imagen": "imagenes/lamina-inventada.svg",
+  "ancho": 890,
+  "alto": 1150,
+  "cita": {
+    "fuente": "inventado",
+    "pagina": "1"
+  },
+  "zonas": [
+    {
+      "id": "z-f1",
+      "x": 0.1438,
+      "y": 0.1409,
+      "w": 0.0944,
+      "h": 0.087,
+      "componente": "f1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-k1",
+      "x": 0.1258,
+      "y": 0.2974,
+      "w": 0.3101,
+      "h": 0.1183,
+      "componente": "k1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-m1",
+      "x": 0.1258,
+      "y": 0.5583,
+      "w": 0.1303,
+      "h": 0.1009,
+      "componente": "m1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-u1",
+      "x": 0.5079,
+      "y": 0.2452,
+      "w": 0.4112,
+      "h": 0.1704,
+      "componente": "u1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-s1",
+      "x": 0.609,
+      "y": 0.567,
+      "w": 0.1753,
+      "h": 0.1009,
+      "componente": "s1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-e1",
+      "x": 0.7292,
+      "y": 0.4774,
+      "w": 0.036,
+      "h": 0.0278,
+      "componente": "e1",
+      "circuito": "bomba-y-giro"
+    },
+    {
+      "id": "z-s2",
+      "x": 0.782,
+      "y": 0.6974,
+      "w": 0.1371,
+      "h": 0.1009,
+      "componente": "s2",
+      "circuito": "bomba-y-giro"
+    }
+  ]
+}

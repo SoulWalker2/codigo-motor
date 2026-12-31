@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icono_fondo">#0A0C0E</color>
+    <!-- La cabeza y la barra de la app son oscuras de día y de noche. -->
+    <color name="carcasa">#15181B</color>
+</resources>

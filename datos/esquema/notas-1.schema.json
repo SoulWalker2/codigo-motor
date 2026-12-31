@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "notas-1.schema.json",
+  "title": "Evento del registro del taller, formato 1",
+  "description": "Una linea de eventos.jsonl. El registro solo crece: nada se edita ni se borra. Corregir o anular es agregar otro evento con 'reemplaza'. Juntar el telefono y la PC es unir las dos listas por 'id'.",
+  "type": "object",
+  "required": ["id", "fecha", "equipo", "app", "tipo", "texto"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "fecha": { "type": "string", "format": "date-time" },
+    "equipo": { "type": "string", "description": "telefono, pc u otro nombre corto." },
+    "app": { "type": "string", "description": "Version de la app." },
+    "tipo": {
+      "enum": ["nota", "medicion", "correccion", "confirmacion", "falla_resuelta", "pedido_auto", "pedido_dato", "mejora_app", "anulacion"]
+    },
+    "reemplaza": { "type": "string", "format": "uuid" },
+    "paquete": {
+      "type": "object", "required": ["id", "version"], "additionalProperties": false,
+      "properties": { "id": { "type": "string" }, "version": { "type": "string" } }
+    },
+    "sobre": {
+      "description": "A que se refiere, con los mismos ids del paquete.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "auto": { "type": "string" }, "circuito": { "type": "string" }, "componente": { "type": "string" }, "pin": { "type": "string" },
+        "cable": { "type": "string" }, "prueba": { "type": "string" }, "ecu": { "type": "string" }, "pieza_placa": { "type": "string" }, "lamina": { "type": "string" }
+      }
+    },
+    "carro": {
+      "description": "El auto real que estaba en el taller.",
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "descripcion": { "type": "string" }, "vin": { "type": "string" }, "ensamblado": { "type": "string" },
+        "sano": { "type": "boolean", "description": "true si la medida se tomo en un auto que funciona bien: sirve de referencia." }
+      }
+    },
+    "medicion": {
+      "type": "object", "required": ["magnitud", "valor", "unidad"], "additionalProperties": false,
+      "properties": {
+        "magnitud": { "type": "string" }, "valor": { "type": "number" }, "unidad": { "type": "string" },
+        "condicion": { "type": "string" }, "resultado": { "enum": ["dentro", "fuera", "sin_referencia"] }
+      }
+    },
+    "propuesta": { "description": "En una correccion: el valor que deberia decir.", "type": ["object", "null"] },
+    "texto": { "type": "string" },
+    "fotos": { "type": "array", "items": { "type": "string" } }
+  },
+  "allOf": [
+    { "if": { "properties": { "tipo": { "const": "medicion" } } }, "then": { "required": ["medicion", "sobre"] } },
+    { "if": { "properties": { "tipo": { "const": "anulacion" } } }, "then": { "required": ["reemplaza"] } },
+    { "if": { "properties": { "tipo": { "enum": ["correccion", "confirmacion"] } } }, "then": { "required": ["sobre", "paquete"] } }
+  ]
+}

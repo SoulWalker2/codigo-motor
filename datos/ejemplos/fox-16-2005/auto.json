@@ -1,0 +1,42 @@
+{
+  "id": "vw-fox-16-2005",
+  "marca": "Volkswagen",
+  "modelo": "Fox",
+  "anio_desde": 2003,
+  "anio_hasta": 2008,
+  "motor": {
+    "nombre": "1.6 8V",
+    "familia": "EA111"
+  },
+  "ensamblado": [
+    {
+      "id": "br",
+      "pais": "Brasil",
+      "vin_prefijos": [
+        "9BW"
+      ]
+    }
+  ],
+  "falta": [
+    {
+      "que": "Qué computadora lleva",
+      "como_conseguirlo": "Leer la etiqueta. Si dice Bosch ME7.5, la señal entra por el pin 53; si dice Magneti Marelli 4BV, por el 54."
+    },
+    {
+      "que": "Qué color va a cada pin del sensor",
+      "como_conseguirlo": "En el auto o en el diagrama. El mecánico dice que llegan verde, marrón y blanco."
+    },
+    {
+      "que": "Si el sensor trabaja con 5 V o con 12 V",
+      "como_conseguirlo": "Medir en el conector, con contacto puesto, antes de probar nada más."
+    },
+    {
+      "que": "Pines de la computadora para la alimentación y la masa del sensor",
+      "como_conseguirlo": "Diagrama eléctrico de inyección del Fox 1.6."
+    },
+    {
+      "que": "Si la rueda del motor lleva imanes",
+      "como_conseguirlo": "Mirar el sensor que se saca: hay dos modelos distintos."
+    }
+  ]
+}

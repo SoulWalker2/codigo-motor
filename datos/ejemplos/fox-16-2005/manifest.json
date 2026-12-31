@@ -1,0 +1,12 @@
+{
+  "formato": 1,
+  "id": "vw-fox-16-2005",
+  "version": "0.1.0",
+  "titulo": "VW Fox 1.6 2005: sensor de cigüeñal (piloto, sin verificar)",
+  "creado": "2026-12-29",
+  "hecho_por": "ia",
+  "ficticio": false,
+  "novedades": [
+    "Datos sacados de páginas públicas. Ninguno está confirmado en un auto: faltan los colores, dos pines de la computadora y la tensión del sensor."
+  ]
+}

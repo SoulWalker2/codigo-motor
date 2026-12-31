@@ -1,0 +1,85 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// El número de versión sale de un solo lugar: package.json. Android necesita además un número que siempre suba.
+// VERSION_DE_PRUEBA solo se usa para probar que una versión se instala encima de otra sin perder las notas.
+def version = System.getenv('VERSION_DE_PRUEBA') ?: new JsonSlurper().parse(file('../../package.json')).version
+def (mayor, menor, arreglo) = version.tokenize('.').collect { it as int }
+def claveDefinitiva = System.getenv('ANDROID_KEYSTORE_FILE')
+
+android {
+    namespace = "app.codigomotor.taller"
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        // NO CAMBIAR: con otro identificador, Android la trata como otra app y las notas quedan en la vieja.
+        applicationId "app.codigomotor.taller"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode mayor * 10000 + menor * 100 + arreglo
+        versionName version
+        ndk { abiFilters(*(project.hasProperty('conEmulador') ? ['arm64-v8a', 'armeabi-v7a', 'x86_64'] : ['arm64-v8a', 'armeabi-v7a'])) }
+    }
+
+    androidResources {
+        ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+    }
+
+    signingConfigs {
+        // La clave de verdad la crea la persona con herramientas/crear-clave.mjs y vive en los secretos de GitHub.
+        definitiva {
+            if (claveDefinitiva) {
+                storeFile file(claveDefinitiva)
+                storeType 'PKCS12'
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = claveDefinitiva ? signingConfigs.definitiva : null
+        }
+        // Para probar sin tocar la definitiva: otro identificador, otro nombre y la clave de pruebas de esta máquina.
+        // Se instala al lado de la de verdad, no encima.
+        prueba {
+            initWith release
+            applicationIdSuffix ".prueba"
+            versionNameSuffix "-prueba"
+            signingConfig = signingConfigs.debug
+            matchingFallbacks = ['release']
+            resValue "string", "app_name", "Código Motor (prueba)"
+            resValue "string", "title_activity_main", "Código Motor (prueba)"
+        }
+    }
+
+    buildFeatures { resValues = true }
+
+    packaging {
+        resources { excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module', 'kotlin/**', 'DebugProbesKt.bin'] }
+    }
+
+    lint { checkReleaseBuilds = false }
+}
+
+// El lector de texto trae también chino, japonés, coreano e hindi: varios MB que aquí no se usan.
+configurations.configureEach {
+    if (name.endsWith('RuntimeClasspath')) {
+        ['chinese', 'devanagari', 'japanese', 'korean'].each { exclude group: 'com.google.mlkit', module: "text-recognition-$it" }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
