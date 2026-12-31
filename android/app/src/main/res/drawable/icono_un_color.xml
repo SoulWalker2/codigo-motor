@@ -2,9 +2,13 @@
 <!-- Lo escribe herramientas/iconos.mjs. No se edita a mano. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="688" android:viewportHeight="688">
-    <group android:translateX="88" android:translateY="88">
-        <path android:pathData="M140 304V146L256 256L372 146V304" android:strokeColor="#FFFFFF" android:strokeWidth="44" android:strokeLineJoin="round" />
-        <path android:pathData="M94,350a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" android:strokeColor="#FFFFFF" android:strokeWidth="24" />
-        <path android:pathData="M326,350a46,46 0,1 1,92 0a46,46 0,1 1,-92 0" android:strokeColor="#FFFFFF" android:strokeWidth="24" />
+    <group android:translateX="86" android:translateY="93" android:pivotX="258" android:pivotY="251" android:scaleX="0.92" android:scaleY="0.92">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M181 116h134a11 11 0 0 1 11 11v20a11 11 0 0 1 -11 11h-134a11 11 0 0 1 -11 -11v-20a11 11 0 0 1 11 -11z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M225 150h46v50h-46z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M108 268h50v42h-50z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M95 224h12a13 13 0 0 1 13 13v108a13 13 0 0 1 -13 13h-12a13 13 0 0 1 -13 -13v-108a13 13 0 0 1 13 -13z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M368 272h40v44h-40z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M408 224h12a14 14 0 0 1 14 14v118a14 14 0 0 1 -14 14h-12a14 14 0 0 1 -14 -14v-118a14 14 0 0 1 14 -14z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M148 212a22 22 0 0 1 22 -22h158a22 22 0 0 1 16 7l27 30a22 22 0 0 1 6 15v112a22 22 0 0 1 -6 15l-24 26a22 22 0 0 1 -16 7h-141a22 22 0 0 1 -16 -7l-16 -18a22 22 0 0 1 -6 -15zM213.5 358L213.5 289.76L257 332.55L300.5 289.76L300.5 358L335.5 358L335.5 206.24L257 283.45L178.5 206.24L178.5 358z" />
     </group>
 </vector>
