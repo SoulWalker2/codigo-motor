@@ -30,7 +30,8 @@ interface Ajustes {
   ensamblado: Record<string, string>;
   carro: Record<string, CarroTaller>;
   notasSinCopia: number;
-  copia: { fecha: string; donde: string } | null;
+  /** `archivo` es el de Documentos: el que escribió esta instalación y puede reemplazar. */
+  copia: { fecha: string; donde: string; archivo?: string } | null;
   ejemplosCargados: boolean;
   ultimaConsulta: string | null;
 }
@@ -373,8 +374,8 @@ export async function respaldar(aMano = false): Promise<void> {
   let salio = false;
   try {
     const antes = ajustes.notasSinCopia, { datos } = await exportarNotas(base);
-    const donde = await plataforma.respaldar(NOMBRE_RESPALDO, datos);
-    await ajustar({ copia: { fecha: fechaLocal(new Date()), donde }, notasSinCopia: Math.max(0, leer().ajustes.notasSinCopia - antes) });
+    const archivo = await plataforma.respaldar(NOMBRE_RESPALDO, datos, ajustes.copia?.archivo), donde = `Documentos, ${archivo}`;
+    await ajustar({ copia: { fecha: fechaLocal(new Date()), donde, archivo }, notasSinCopia: Math.max(0, leer().ajustes.notasSinCopia - antes) });
     salio = true;
     if (aMano) avisar(`Copia guardada en ${donde}.`);
   } catch (e) {

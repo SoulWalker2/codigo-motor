@@ -45,12 +45,13 @@ export function crearAndroid(): Plataforma {
       try { await Share.share({ title: titulo, dialogTitle: titulo, files: [uri] }); return 'compartido'; }
       catch (e) { if (/cancel/i.test(String((e as Error).message))) return 'cancelado'; throw e; }
     },
-    async respaldar(nombre, datos) {
-      // Si se reinstaló la app, el archivo viejo pertenece a la instalación anterior y Android no deja pisarlo:
-      // se escribe otro al lado y el viejo queda.
-      let ultimo: unknown;
-      for (const n of [nombre, ...[2, 3, 4, 5].map((i) => nombre.replace(/(\.\w+)$/, `-${i}$1`))]) {
-        try { await escribir(n, Directory.Documents, datos); return `Documentos, ${n}`; } catch (e) { ultimo = e; }
+    async respaldar(nombre, datos, mia) {
+      // Desde Android 11, el archivo de una instalación anterior no se ve, pero tampoco se deja pisar: falla al escribir. En los de antes se ve.
+      const hay = (path: string) => Filesystem.stat({ path, directory: Directory.Documents }).then(() => true, () => false);
+      let ultimo: unknown = new Error('En Documentos hay demasiadas copias viejas. Borra las que no necesites.');
+      for (const n of [...(mia ? [mia] : []), nombre, ...[2, 3, 4, 5, 6, 7, 8, 9].map((i) => nombre.replace(/(\.\w+)$/, `-${i}$1`))]) {
+        if (n !== mia && await hay(n)) continue;
+        try { await escribir(n, Directory.Documents, datos); return n; } catch (e) { ultimo = e; }
       }
       throw ultimo;
     },

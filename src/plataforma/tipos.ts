@@ -16,8 +16,10 @@ export interface Plataforma {
   equipo: 'telefono' | 'pc';
   /** Lo manda por WhatsApp o lo guarda, según lo que haya. */
   entregar(a: Archivo): Promise<'compartido' | 'guardado' | 'cancelado'>;
-  /** Escribe la copia de seguridad sin preguntar nada. Devuelve dónde quedó. */
-  respaldar: null | ((nombre: string, datos: Uint8Array) => Promise<string>);
+  /** Escribe la copia de seguridad en Documentos, sin preguntar nada. Devuelve con qué nombre quedó.
+   *  `mia` es la que ya escribió esta instalación, y se reemplaza. Cualquier otra se deja como está y se escribe
+   *  una al lado: puede ser lo único que quedó de una instalación anterior. */
+  respaldar: null | ((nombre: string, datos: Uint8Array, mia?: string) => Promise<string>);
   /** Cada cuántas notas se escribe esa copia, además de al salir. */
   copiaCada: number;
   abrirEnlace(url: string): Promise<void>;

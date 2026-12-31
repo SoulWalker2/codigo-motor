@@ -4,7 +4,7 @@ mod archivos;
 
 use std::fs;
 
-use archivos::{decodificar, escribir, solo_nombre};
+use archivos::{decodificar, escribir, libre, solo_nombre};
 use tauri::{
     ipc::{InvokeBody, Request},
     AppHandle, Manager,
@@ -31,13 +31,16 @@ fn guardar_como(app: AppHandle, pedido: Request<'_>) -> Result<bool, String> {
     Ok(true)
 }
 
+/// Devuelve con qué nombre quedó. Con el encabezado «mia», reemplaza la que ya escribió esta instalación. Si no, busca
+/// un nombre libre: lo que haya en Documentos puede ser lo único que quedó de una instalación anterior.
 #[tauri::command(async)]
 fn respaldar(app: AppHandle, pedido: Request<'_>) -> Result<String, String> {
     let (nombre, datos) = abrir_pedido(&pedido)?;
     let carpeta = app.path().document_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&carpeta).map_err(|e| e.to_string())?;
+    let nombre = if pedido.headers().contains_key("mia") { nombre } else { libre(&carpeta, &nombre) };
     escribir(&carpeta.join(&nombre), datos)?;
-    Ok(format!("Documentos, {nombre}"))
+    Ok(nombre)
 }
 
 #[tauri::command(async)]

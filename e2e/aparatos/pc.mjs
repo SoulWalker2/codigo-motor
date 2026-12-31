@@ -3,9 +3,10 @@
 //
 //   node e2e/aparatos/pc.mjs <instalador.exe> [<el mismo con un número de versión más alto>.exe]
 //
-// Corre en Windows, con un instalador hecho con «scripts/compilar-windows.sh prueba».
+// Corre en Windows, con un instalador hecho con «scripts/compilar-windows.sh prueba». Es para una PC vacía, como la de GitHub:
+// deja archivos en Documentos y los borra al terminar.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { pdfDePrueba } from '../pdf-de-prueba.ts';
@@ -16,7 +17,8 @@ if (!instalador || process.platform !== 'win32') { console.error('Uso, en Window
 const PUERTO = 9333, CARPETA = join(process.env.LOCALAPPDATA, 'Código Motor (prueba)'), PROGRAMA = join(CARPETA, 'codigo-motor.exe');
 
 const ps = (guion) => spawnSync('powershell', ['-NoProfile', '-Command', guion], { encoding: 'utf8' }).stdout.trim();
-const DOCUMENTOS = ps("[Environment]::GetFolderPath('MyDocuments')"), COPIA = join(DOCUMENTOS, 'respaldo-taller.vwnotas');
+const DOCUMENTOS = ps("[Environment]::GetFolderPath('MyDocuments')"), AJENA = join(DOCUMENTOS, 'respaldo-taller.vwnotas'), COPIA = join(DOCUMENTOS, 'respaldo-taller-2.vwnotas');
+const copias = () => (existsSync(DOCUMENTOS) ? readdirSync(DOCUMENTOS) : []).filter((n) => n.startsWith('respaldo-taller'));
 const instalar = (exe) => { const r = spawnSync(exe, ['/S']); exigir(r.status === 0, `El instalador terminó con ${r.status}`); };
 const pantalla = (nombre) => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${join(CAPTURAS, `pc-${nombre}.png`)}')`);
 const corriendo = () => ps("(Get-Process codigo-motor -ErrorAction SilentlyContinue).Count") > 0;
@@ -46,7 +48,10 @@ const conFoto = { alFallar: async () => { pantalla(`falla-${Date.now()}`); conso
 
 // ------------------------------------------------------------------------------------------------
 
-rmSync(COPIA, { force: true });
+if (copias().length) { console.error(`✘ En ${DOCUMENTOS} hay copias de seguridad que pueden ser de verdad. Esta prueba es para una PC vacía.`); process.exit(2); }
+// Como si antes hubiera habido otra instalación: esa copia puede ser lo único que quedó de sus notas.
+const LO_AJENO = 'la copia de una instalación anterior';
+writeFileSync(AJENA, LO_AJENO);
 await paso('Se instala sin pedir administrador', () => { instalar(instalador); exigir(existsSync(PROGRAMA), `No está en ${CARPETA}: ${existsSync(CARPETA) ? readdirSync(CARPETA) : 'no hay carpeta'}`); return CARPETA.replace(process.env.LOCALAPPDATA, '%LOCALAPPDATA%'); }, { imprescindible: true });
 await paso('Abre', async () => { await abrir(); pantalla('1-carros'); exigir(page.url().startsWith('https://tauri.localhost'), page.url());
   // En una portátil chica, lo de abajo no puede quedar detrás de la barra de Windows. Una ventana agrandada se pasa unos píxeles por cada lado.
@@ -72,6 +77,8 @@ await paso('Escribe la copia en Documentos apenas se guarda la nota', async () =
   await hasta('aparece la copia', () => existsSync(COPIA), 20);
   const eventos = abrirNotas(readFileSync(COPIA));
   exigir(eventos.length === 1 && eventos[0].equipo === 'pc', JSON.stringify(eventos));
+  exigir(readFileSync(AJENA, 'utf8') === LO_AJENO, 'Pisó la copia de otra instalación');
+  return 'al lado de una que ya estaba';
 }, conFoto);
 
 await paso('Exportar pregunta dónde guardar, y guarda ahí', async () => {
@@ -104,10 +111,21 @@ if (siguiente) await paso('La versión siguiente se instala encima y las notas s
   return `${antes} → ${despues}`;
 }, conFoto);
 
+await paso('La copia siguiente reemplaza la suya, y la de otra instalación queda como estaba', async () => {
+  const antes = statSync(COPIA).mtimeMs;
+  await pestana(page, 'Carros');
+  await page.getByRole('button', { name: 'Ajustes y copia de seguridad' }).click();
+  await page.getByRole('button', { name: 'Hacer una copia ahora' }).click();
+  await hasta('la reemplaza', () => statSync(COPIA).mtimeMs !== antes, 20);
+  exigir(copias().length === 2 && readFileSync(AJENA, 'utf8') === LO_AJENO, copias().join(', '));
+  exigir(abrirNotas(readFileSync(COPIA)).length >= 1, 'La copia nueva no tiene la nota');
+}, conFoto);
+
 await paso('Se desinstala y la copia de las notas queda', async () => {
   await cerrar();
   spawnSync(join(CARPETA, 'uninstall.exe'), ['/S']);
   await hasta('se va el programa', () => !existsSync(PROGRAMA), 30);
   exigir(existsSync(COPIA), 'Se borró la copia de Documentos');
 }, conFoto);
+for (const n of copias()) rmSync(join(DOCUMENTOS, n), { force: true });
 terminar();

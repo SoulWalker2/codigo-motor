@@ -4,7 +4,8 @@
 //
 //   node e2e/aparatos/telefono.mjs <app.apk> [<la misma con un número de versión más alto>.apk]
 //
-// Hace falta un emulador encendido y un APK hecho con «scripts/compilar-android.sh simulador».
+// Hace falta un emulador encendido y un APK hecho con «scripts/compilar-android.sh simulador». En un teléfono de verdad
+// no corre: desinstala, borra copias y cambia ajustes.
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,6 +70,9 @@ const etiqueta = async (numero, codigo) => {
 
 // ------------------------------------------------------------------------------------------------
 
+if (!['ro.boot.qemu', 'ro.kernel.qemu'].some((p) => sh('getprop', p).trim() === '1') && !/ranchu|goldfish/.test(sh('getprop', 'ro.hardware'))) {
+  console.error('✘ Lo que está conectado no es un simulador. Esta prueba borra copias de seguridad: no la corras en un teléfono de verdad.'); process.exit(2);
+}
 try { adb('uninstall', APP); } catch { /* no estaba */ }
 try { sh('rm', '-f', '/sdcard/Documents/respaldo-taller*.vwnotas'); } catch { /* no había */ }
 sh('cmd', 'connectivity', 'airplane-mode', 'enable');
@@ -128,7 +132,7 @@ await paso('Se cierra de golpe y al volver la nota sigue, en el mismo auto', asy
   exigir(n.length === 1 && n[0].includes('4,97 V'), `Hay ${n.length} notas`);
 }, { imprescindible: true, ...conFoto });
 
-let copia;
+let copia, dejada;
 await paso('Al salir deja la copia en Documentos, y la copia está sana', async () => {
   sh('input', 'keyevent', '3');
   await hasta('aparece la copia', () => sh('ls', '/sdcard/Documents/').includes('respaldo-taller.vwnotas'), 30 * LENTO);
@@ -239,6 +243,7 @@ if (apkNuevo) await paso('La versión siguiente se instala encima, y las notas y
 await paso('Desinstalada y vuelta a instalar, recupera todo de la copia', async () => {
   await cerrar();
   adb('uninstall', APP); adb('install', '-r', apkNuevo ?? apk);
+  dejada = adb('exec-out', 'cat', '/sdcard/Documents/respaldo-taller.vwnotas');
   await abrir();
   exigir(!(await notas()).length, 'Tenía notas sin haberlas recuperado');
   await page.locator('[data-prueba="abrir-archivo"]').first().setInputFiles({ name: 'respaldo-taller.vwnotas', mimeType: 'application/octet-stream', buffer: copia });
@@ -251,9 +256,17 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
   await page.getByRole('button', { name: 'Hacer una copia ahora' }).click();
   const t = await hasta('avisa dónde quedó', async () => /en Documentos, (respaldo-taller[\w-]*\.vwnotas)/.exec(await page.locator('body').innerText())?.[1], 30 * LENTO);
   foto('11-ajustes');
-  const hay = sh('ls', '/sdcard/Documents/').trim().split(/\s+/);
-  exigir(hay.includes('respaldo-taller.vwnotas') && hay.includes(t), hay.join(', '));
+  exigir(t === 'respaldo-taller-2.vwnotas', t);
+  // La siguiente reemplaza esa misma, y la de antes sigue igual.
+  const cuando = () => sh('stat', '-c', '%Y', `/sdcard/Documents/${t}`).trim(), antes = cuando();
+  await esperar(1500);
+  await page.getByRole('button', { name: 'Hacer una copia ahora' }).click();
+  await hasta('la reemplaza', () => cuando() !== antes, 30 * LENTO);
+  await esperar(1500 * LENTO);
+  const hay = sh('ls', '/sdcard/Documents/').trim().split(/\s+/).filter((n) => n.startsWith('respaldo-taller'));
+  exigir(hay.length === 2, hay.join(', '));
   exigir(abrirNotas(adb('exec-out', 'cat', `/sdcard/Documents/${t}`)).length === 1, 'La copia nueva no tiene la nota');
+  exigir(adb('exec-out', 'cat', '/sdcard/Documents/respaldo-taller.vwnotas').equals(dejada), 'Cambió la copia de la instalación anterior');
   return t;
 }, conFoto);
 

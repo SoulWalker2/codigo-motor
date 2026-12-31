@@ -68,7 +68,7 @@ Tablas de Dexie: `paquetes`, `imagenes` (las de cada paquete), `eventos` (el reg
 
 - Al abrir la app, pedir `navigator.storage.persist()` y mostrar en Ajustes si fue concedido. En Android, la documentación de Capacitor indica ese camino para que el sistema no borre IndexedDB.
 - **Copia de seguridad automática**: en el teléfono, después de cada 10 notas o al salir con cambios; en la PC, después de cada nota, porque al cerrar la ventana ya no hay tiempo. Escribe `respaldo-taller.vwnotas` en Documentos. Si se reinstala la app, se recupera con «Recuperar una copia». La web no puede escribir ahí: solo tiene «Exportar».
-- Android no deja que la app reinstalada pise el archivo de la instalación anterior. En ese caso escribe `respaldo-taller-2.vwnotas` al lado y el viejo queda.
+- **Ninguna instalación pisa la copia de otra.** Si en Documentos ya hay una que no escribió ella, porque se reinstaló la app o porque también está la de prueba, escribe `respaldo-taller-2.vwnotas` al lado y después reemplaza siempre esa. La vieja puede ser lo único que quedó de las notas.
 - Lo que se está escribiendo se guarda solo. Abrir la cámara puede hacer que un teléfono con poca memoria cierre la app.
 - Importar un paquete es todo o nada: se valida entero en memoria, se reemplaza en una transacción y se guarda la versión anterior para poder volver.
 - Un paquete nuevo no toca las notas. Si trae menos `id` que el anterior y alguno tenía notas, la app avisa y las conserva en «Notas sin pieza».

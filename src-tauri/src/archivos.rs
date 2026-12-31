@@ -24,6 +24,18 @@ pub fn solo_nombre(nombre: &str) -> Result<String, String> {
     Ok(nombre.to_owned())
 }
 
+/// El primer nombre que no esté ocupado: `copia.vwnotas`, `copia-2.vwnotas`, `copia-3.vwnotas`…
+pub fn libre(carpeta: &Path, nombre: &str) -> String {
+    let (base, extension) = nombre.rsplit_once('.').map_or((nombre, String::new()), |(b, e)| (b, format!(".{e}")));
+    let mut elegido = nombre.to_owned();
+    let mut n = 1;
+    while carpeta.join(&elegido).exists() {
+        n += 1;
+        elegido = format!("{base}-{n}{extension}");
+    }
+    elegido
+}
+
 /// Escribe al lado y después cambia el nombre: si se corta la luz, la copia anterior sigue entera.
 pub fn escribir(destino: &Path, datos: &[u8]) -> Result<(), String> {
     let mut nuevo = destino.as_os_str().to_owned();
@@ -54,8 +66,21 @@ mod pruebas {
     }
 
     #[test]
+    fn busca_un_nombre_libre_al_lado() {
+        let carpeta = std::env::temp_dir().join(format!("motor-libre-{}", std::process::id()));
+        fs::create_dir_all(&carpeta).unwrap();
+        for esperado in ["copia.vwnotas", "copia-2.vwnotas", "copia-3.vwnotas"] {
+            assert_eq!(libre(&carpeta, "copia.vwnotas"), esperado);
+            fs::write(carpeta.join(esperado), b"ajena").unwrap();
+        }
+        fs::write(carpeta.join("suelto"), b"").unwrap();
+        assert_eq!(libre(&carpeta, "suelto"), "suelto-2");
+        fs::remove_dir_all(&carpeta).unwrap();
+    }
+
+    #[test]
     fn pisa_la_copia_vieja_y_no_deja_restos() {
-        let carpeta = std::env::temp_dir().join(format!("punta-{}", std::process::id()));
+        let carpeta = std::env::temp_dir().join(format!("motor-{}", std::process::id()));
         fs::create_dir_all(&carpeta).unwrap();
         let destino = carpeta.join("copia.vwnotas");
         escribir(&destino, b"uno").unwrap();
