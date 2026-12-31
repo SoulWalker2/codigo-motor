@@ -107,6 +107,8 @@ select, option { color: var(--tinta); background-color: var(--panel); }
 .sobre { position: absolute; z-index: 2; display: flex; gap: 8px; pointer-events: none; }
 .sobre > *, .sobre .izquierda > .btn { pointer-events: auto; }
 .sobre.arriba { top: 10px; left: 12px; right: 12px; flex-wrap: wrap; }
+/* Con un nombre largo se achica la lista, no se cae el «+» a otro renglón. */
+.sobre.arriba .elegir { flex: 1 1 200px; min-width: 0; max-width: 360px; }
 .sobre.abajo { right: 12px; bottom: 12px; left: 12px; align-items: flex-end; }
 .sobre .izquierda { margin-right: auto; display: grid; gap: 6px; justify-items: start; pointer-events: none; }
 .pista { font-size: 15px; color: var(--tinta2); line-height: 1.25; background: color-mix(in srgb, var(--papel) 80%, transparent); border-radius: 4px; }
@@ -485,7 +487,7 @@ summary.suave { color: var(--tinta2); font-weight: 500; }
   .sobre.arriba { top: 8px; left: 8px; right: auto; flex-direction: column; align-items: flex-start; }
   .sobre.abajo { inset: auto 8px 8px; flex-direction: column; }
   .sobre .izquierda { position: absolute; left: 0; bottom: 0; }
-  .sobre .elegir { max-width: 168px; }
+  .sobre.arriba .elegir { flex: none; max-width: 168px; }
   .ficha { padding-inline: 16px; }
   .ficha > header { margin-inline: -16px; padding: 8px 8px 8px 16px; }
   .marcador { grid-template-columns: minmax(0, 1fr) auto; }

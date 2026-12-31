@@ -16,7 +16,7 @@ async function tocar(page: Page, x: number, y: number) {
   await expect(page.locator('.ficha')).toBeVisible();
   await page.waitForTimeout(PAUSA);
 }
-async function agregarPdf(page: Page, carro = 'Gol G4 2007 1.6') {
+async function agregarPdf(page: Page, carro = 'Gol G4 2007 1.6', muestra = 'Inyección') {
   await page.getByRole('button', { name: /Abrir un diagrama/ }).click();
   await elegir(page, elPdf());
   await page.getByRole('button', { name: 'Hoja 2' }).click();
@@ -24,11 +24,11 @@ async function agregarPdf(page: Page, carro = 'Gol G4 2007 1.6') {
   await page.getByRole('button', { name: 'Seguir con 2 hojas' }).click();
   await page.getByLabel('De qué carro es').selectOption({ label: 'Otro carro' });
   await page.getByLabel(/Qué carro es/).fill(carro);
-  await page.getByLabel('Qué muestra').fill('Inyección');
+  await page.getByLabel('Qué muestra').fill(muestra);
   // Hay de sobra para darse cuenta solo de que es alemán.
   await expect(page.getByRole('button', { name: 'Alemán' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Guardar' }).click();
-  await expect(page.locator('.cab p')).toHaveText('Inyección, hoja 2');
+  await expect(page.locator('.cab p')).toHaveText(`${muestra}, hoja 2`);
 }
 
 test('un PDF: elige las hojas, toca un cable y lo sigue de una hoja a la otra', async ({ page }) => {
@@ -53,6 +53,18 @@ test('un PDF: elige las hojas, toca un cable y lo sigue de una hoja a la otra', 
   await tocar(page, X(1), 200);
   await expect(ficha.getByRole('heading', { level: 2 })).toHaveText('Línea de J220 a G28');
   await expect(ficha).toContainText('Cable negro con raya amarilla');
+});
+
+test('con un nombre largo, el botón de agregar sigue al lado de la lista', async ({ page }) => {
+  await agregarPdf(page, 'Gol G4 2007 1.6', 'Inyección electrónica Motronic y encendido, motor EA111');
+  const lista = page.getByLabel('Elegir lámina'), mas = page.getByRole('button', { name: 'Agregar un diagrama' });
+  const [a, b] = [(await lista.boundingBox())!, (await mas.boundingBox())!];
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(b.x + b.width).toBeLessThanOrEqual(378);
+  await page.setViewportSize({ width: 800, height: 360 });
+  const acostado = (await lista.boundingBox())!;
+  expect(acostado.height).toBeLessThanOrEqual(56);
+  expect(acostado.width).toBeLessThanOrEqual(168);
 });
 
 test('un código se toca, y desde el buscador se lo encuentra por su nombre', async ({ page }) => {
