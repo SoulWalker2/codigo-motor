@@ -24,8 +24,12 @@ export async function abrirAuto(page: Page, id = 'demo-inventado'): Promise<void
 
 export const pestana = (page: Page, nombre: string) => page.locator('.nav').getByRole('button', { name: nombre, exact: true }).click();
 
+/** Al cerrar una ficha, el dibujo vuelve a su lugar en el cuadro siguiente. Una persona no llega a tocar antes. La prueba, a veces, sí. */
+const quieto = (page: Page) => page.evaluate(() => new Promise<void>((listo) => { requestAnimationFrame(() => requestAnimationFrame(() => listo())); }));
+
 /** Toca una pieza del dibujo, como lo haría un dedo: en el medio. */
 export async function tocarPieza(page: Page, id: string): Promise<void> {
+  await quieto(page);
   const c = (await page.locator(`[data-pieza="${id}"]`).first().boundingBox())!;
   await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2);
   await expect(page.locator('.ficha')).toBeVisible();
@@ -33,6 +37,7 @@ export async function tocarPieza(page: Page, id: string): Promise<void> {
 }
 
 export async function tocarCable(page: Page, id: string): Promise<void> {
+  await quieto(page);
   const [x, y] = await medioDelCable(page, id);
   await page.mouse.click(x, y);
   await expect(page.locator('.ficha')).toBeVisible();
