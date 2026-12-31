@@ -86,8 +86,8 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 | Qué | Estado | Cómo se sabe o qué falta |
 |---|---|---|
 | Elegir el logo y el nombre escrito | ✔ | El 31/12/2026 la persona eligió L6, la luz de motor, y N1 |
-| Elegir cómo se ven las pantallas | ○ | Eligió pieza por pieza, y con eso se armaron tres finales: `diseno/atlas/LEEME.md`. Falta que diga cuál. Hasta entonces, la app y su ícono siguen como siempre |
-| Los tres finales se leen en todas las pantallas, en claro y en oscuro | ◐ | `diseno/atlas/recorrido.mjs`, con 23 pantallas, y `lecturas.mjs`, con todas las pruebas de los ejemplos. Falta mirarlos en un teléfono y al sol |
+| Elegir cómo se ven las pantallas | ✔ | El 31/12/2026: de día el final 2 y de noche el 3, con el tester del 1 también en oscuro. Está en la app: `docs/4-diseno.md` |
+| Se lee en todas las pantallas, de día y de noche | ◐ | `e2e/accesibilidad.spec.ts`, y `diseno/atlas/recorrido.mjs` con 23 pantallas. Falta mirarlo en un teléfono de verdad, **sobre todo al sol**: el circuito va siempre sobre un fondo oscuro |
 
 ## En qué teléfonos anda
 

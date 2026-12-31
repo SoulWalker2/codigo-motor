@@ -8,7 +8,7 @@ argument-hint: "[pantalla o archivo]"
 
 Qué revisar: $ARGUMENTS (si está vacío, todo lo que cambió).
 
-Quien usa la app tiene guantes, grasa, sol de frente y una mano libre. Lo que manda, en este orden: las reglas de los datos de `CLAUDE.md`, `docs/4-diseno.md`, `diseno/maqueta.html`, y recién después las guías de `referencias/`.
+Quien usa la app tiene guantes, grasa, sol de frente y una mano libre. Lo que manda, en este orden: las reglas de los datos de `CLAUDE.md`, `docs/4-diseno.md`, y recién después las guías de `referencias/`.
 
 ## 1. Mirar antes de opinar
 
@@ -23,8 +23,8 @@ Abre las capturas una por una: teléfono claro y oscuro, acostado y PC. Un probl
 ## 2. Lo que no puede fallar
 
 - **Se toca.** Todo lo que se toca mide 48 px o más y no está pegado a otra cosa. Nada depende solo de un gesto: siempre hay un botón.
-- **Se lee.** Texto de 16 px, secundario de 14 px, el valor esperado de 46 px. Contraste suficiente en los dos temas.
-- **El color es de los cables.** La interfaz es blanca, gris y negra. El rojo es peligro y nada más.
+- **Se lee.** Texto de 15,5 px en B612, secundario de 14 px, el valor esperado de 36 px de alto. Contraste suficiente de día y de noche.
+- **El color es de los cables.** El naranja es lo que está prendido: la sección abierta, lo elegido, una medida fuera de lo esperado. El rojo es peligro y nada más. Un cable elegido se enciende con su propio color.
 - **El estado va al lado del valor**, con ícono y palabras. Nunca escondido detrás de un toque, y nunca dicho solo con color.
 - **Una cosa principal por pantalla.** Un solo botón lleno.
 - **Dos toques** del circuito al valor.
@@ -48,7 +48,8 @@ Donde chocan con este proyecto, gana el proyecto:
 | Dicen | Aquí |
 |---|---|
 | Achicar el botón al apretarlo | No: con guantes el borde se escapa del dedo. Se marca por dentro |
-| Letra llamativa, degradados, texturas, asimetría | No: compite con los cables |
+| Más color, más brillo, más textura | Ya está en el límite. Degradados solo en la carcasa, las teclas y los metales; brillo solo en lo prendido |
+| Desenfocar para dar profundidad (`filter: blur`, `drop-shadow`) | Nunca sobre el dibujo del circuito: el teléfono trabaja diez veces más |
 | Mayúscula en cada palabra de un título, comillas “inglesas” | Español: mayúscula al empezar y comillas «así» |
 | Que la dirección guarde el estado de la pantalla | La app lleva su propia pila de pantallas en `src/estado/navegar.ts` |
 | Usar Base UI, Vaul, Motion, Tailwind o Figma | No están. La ficha se arrastra con `src/pantallas/comunes/arrastrar.ts` |

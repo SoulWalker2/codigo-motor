@@ -54,8 +54,8 @@ Pregunta antes de fijar o tocar cualquiera de estos:
 - `datos/`: esquema, reglas, validador y ejemplos. Es el contrato entre los datos y la app: las reglas de `datos/reglas.mjs` las usan los dos.
 - `scripts/`: armar paquetes, compilar, comparar la firma y publicar. `android/` y `src-tauri/` son los proyectos de cada sistema.
 - `herramientas/`: lo que se corre a mano. Revisar lo público, crear la clave, dibujar el ícono, sacar capturas, sacar los textos de un PDF y medir el seguimiento de líneas (`lineas/LEEME.md`).
-- `diseno/maqueta.html`: referencia de aspecto e interacción. Lee los mismos ejemplos.
-- `diseno/atlas/`: los logos y los estilos entre los que elige la persona. Nada de ahí va en la app hasta que elija.
+- `diseno/maqueta.html`: la primera maqueta. Sirve para ver cómo se usa la app, no cómo se ve.
+- `diseno/atlas/`: los logos y los estilos entre los que eligió la persona, y los guiones que miran la app en todas sus pantallas. El diseño elegido ya está en la app: las reglas, en `docs/4-diseno.md`.
 
 ## Comandos
 

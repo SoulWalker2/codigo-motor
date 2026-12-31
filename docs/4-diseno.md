@@ -1,10 +1,12 @@
 # Diseño
 
-`diseno/maqueta.html` manda en el aspecto. Este documento manda en las reglas y explica por qué.
+El aspecto lo eligió la persona el 31/12/2026, pieza por pieza. Lo que había para elegir está en `diseno/atlas/LEEME.md`, y el resultado, en `src/estilos/app.css`. Este documento dice las reglas y por qué. `diseno/maqueta.html` es anterior: sirve para ver cómo se usa la app, no cómo se ve.
+
+**De día es un aparato del taller**: color hueso, una pantalla verde y el circuito sobre un plano azul. **De noche es el tablero de un auto**: casi negro, con la pantalla del tester dada vuelta y el circuito sobre negro. Se cambia con el botón del círculo, arriba, y al empezar sigue al teléfono.
 
 ## Tres principios
 
-1. **El color es de los cables.** La interfaz es blanca, gris y negra. Si los botones tuvieran color, competirían con lo único que importa distinguir. La excepción es el rojo de peligro, que aparece solo cuando algo se puede romper.
+1. **El color es de los cables.** Si los botones tuvieran color, competirían con lo único que importa distinguir. Hay dos excepciones, y cada una quiere decir una sola cosa. **El naranja de la luz de motor es lo que está prendido**: la sección abierta, la pieza, el pin o la hoja que se eligió, una medida fuera de lo esperado y el aviso de un auto inventado. **El rojo es peligro**, y aparece solo cuando algo se puede romper.
 2. **Primero medir.** La ficha abre con qué puntas poner, dónde y cuánto debe dar. Qué es y cómo funciona viene después.
 3. **Diez segundos.** Con el auto abierto, el mecánico tiene que llegar del circuito al valor en dos toques.
 
@@ -13,8 +15,10 @@
 Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola mano libre.
 
 - Zona de toque mínima: 48 px. Botones principales: 52 px o más.
-- Texto mínimo: 16 px. Los secundarios, 14 px. El valor esperado, 46 px.
-- Tema claro y oscuro, con un botón a la vista y no escondido en Ajustes.
+- Texto: 15,5 px en B612, que es más ancha y se lee como una de 16 o 17. Los secundarios, 14 px, y nada más chico. El valor esperado, 36 px de alto.
+- Pantalla clara y oscura, con un botón a la vista y no escondido en Ajustes.
+- El circuito va siempre sobre un fondo oscuro, y con sol fuerte eso se ve menos que un fondo blanco. La persona lo sabe y lo eligió. Si en el taller molesta, lo primero que hay que probar es un plano claro para el día.
+- La cabeza, la barra y los bordes del teléfono son oscuros siempre. Así la hora, la batería y el botón de volver de Android se ven en cualquier pantalla (`style: DARK` en `capacitor.config.json`).
 - Navegación abajo, al alcance del pulgar. En pantallas de 900 px o más pasa a la izquierda y la ficha a la derecha.
 - Con el teléfono acostado, igual que en la PC, y los botones del dibujo van a los costados: el alto es para el circuito.
 - Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo.
@@ -41,7 +45,9 @@ Un cable mide 3 px en pantalla y un dedo unos 45. No se detecta el cable que est
 Al elegir un cable:
 
 - Se engrosa todo el recorrido y unos puntos avanzan por él. Se respeta «reducir movimiento».
-- Lo demás baja al 17 % de opacidad. No desaparece, para no perder la ubicación.
+- Se enciende **con su propio color**, nunca con naranja: parecería un cable naranja. El resplandor va por debajo de todos los cables, para no teñir a otro.
+- El resplandor son tres trazos anchos y casi transparentes. Un desenfoque de verdad se ve casi igual, pero hacía pintar diez veces más: 675 ms contra 67 cada 3 segundos.
+- Lo demás baja al 34 % de opacidad. No desaparece, para no perder la ubicación.
 
 ## Seguir una línea en la lámina
 
@@ -55,7 +61,7 @@ La lámina es una imagen: no sabe de cables. Al tocar una línea, la app la sigu
 ## Dedos y movimiento
 
 - La ficha se sube y se baja arrastrando, y siempre hay un botón que hace lo mismo.
-- Un botón apretado se marca por dentro, no se achica: con guantes el borde se escapa.
+- Un botón apretado se marca por dentro, no se achica: con guantes el borde se escapa. Las teclas redondas y las que van sobre el dibujo se hunden 2 o 3 px, sin cambiar de tamaño.
 - Nada se mueve solo, y con «reducir movimiento» tampoco lo que se mueve al tocar.
 
 ## Medir
@@ -65,6 +71,8 @@ El bloque de medición es el centro de la app:
 - Punta roja y punta negra, con su lugar.
 - «Debe dar» y «Te dio», uno al lado del otro.
 - Un número largo se achica. Nunca se parte en dos renglones ni se separa de su unidad: se podría leer mal.
+- La aguja dice de un vistazo si cayó bien: lo correcto es siempre el tercio del medio, sea la medida que sea. Si se sale de la escala, queda en la punta con una flecha (`escalaDe`, en `src/dominio/medir.ts`).
+- Si está fuera, se prende la luz de motor. Las palabras lo dicen igual: nadie depende del color.
 - Al guardar, dice si está dentro o fuera. Si está fuera, dice **qué hacer ahora** (`si_no_da`).
 - Continuidad y forma de onda se responden con dos botones, no con un número.
 - Si el valor esperado falta, igual se puede guardar la medida: con eso se completa el dato.
@@ -82,17 +90,37 @@ Se distinguen por ícono y texto, no por color: medido (círculo con tilde), con
 
 ## Medidas y tonos
 
-| Uso | Claro | Oscuro |
+| Uso | De día | De noche |
 |---|---|---|
-| Fondo | `#DCE2E6` | `#0B0F12` |
-| Papel del dibujo | `#FAFBFB` | `#141A1E` |
-| Panel | `#FFFFFF` | `#192025` |
-| Texto | `#10161A` | `#EEF3F5` |
-| Texto secundario | `#47545C` | `#A9B7BF` |
-| Línea | `#B4BFC6` | `#3A4750` |
-| Peligro | `#A81E12` sobre `#FBE7E4` | `#FF9C8E` sobre `#3B1814` |
+| Fondo | `#C9C7BF` | `#05070B` |
+| Papel de los campos y las pruebas | `#F3F2EC` | `#0A0F17` |
+| Panel | `#E8E6DE` | `#101722` |
+| Texto | `#1A1D20` | `#EFF4FB` |
+| Texto secundario | `#484B4D` | `#A6B5CB` |
+| Línea | `#A4A298` | `#38465B` |
+| Fondo del circuito | de `#15497A` a `#081D34` | de `#132037` a `#070B12` |
+| Pantalla del tester | `#17200F` sobre `#BDCBA6` | `#CDE4A9` sobre `#0D140C` |
+| Lo que está prendido | `#FFA319` | `#FFA319` |
+| Peligro | `#A31B10` sobre `#F3D6CF` | `#FF9A8C` sobre `#38130F` |
 
-Letra: Barlow para textos y Barlow Condensed para códigos, pines y valores. Es libre (SIL OFL) y va dentro de la app, porque no hay internet para bajarla.
+| Letra | Para qué |
+|---|---|
+| B612 | Lo que se lee. La encargó Airbus para las pantallas de sus aviones: no confunde el 1 con la l ni el 0 con la O |
+| B612 Mono | Los códigos de las piezas y el nombre del carro |
+| Barlow | Lo que se aprieta, y el nombre de la app |
+| Barlow Condensed | Donde el lugar es justo: los rótulos del circuito y de la computadora en 3D |
+| DSEG7 | Los números de la pantalla del tester |
+
+Todas son libres (SIL OFL) y van dentro de la app, porque no hay internet para bajarlas.
+
+## El logo
+
+Es la luz de motor del tablero, con la M recortada adentro. A la persona le gustaron las dos versiones y las dos se usan:
+
+- **Naranja sobre negro**: el ícono de la app, y la primera pantalla.
+- **En un solo color**: el ícono de Android cuando el teléfono tiñe los íconos con el color del fondo de pantalla (Android 13 o más), y la luz apagada de las medidas que están bien.
+
+Los dibuja `herramientas/iconos.mjs` en todos los tamaños. Sueltos y sin fondo están en `assets/logo-naranja.svg` y `assets/logo-un-color.svg`.
 
 ## Cómo hablan los textos
 
