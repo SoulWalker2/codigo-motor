@@ -2,7 +2,7 @@
 // Es el centro de la app.
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
-  BOTONES, INFINITO, NOMBRE_MAGNITUD, SI_NO, comparar, compararSiNo, esDeSiONo, escalasDe, esperadoCorto, leerNumero, puntasAlReves, rango, unidadDe, unidadNormal, verMedida,
+  BOTONES, INFINITO, NOMBRE_MAGNITUD, SI_NO, comparar, compararSiNo, enEscala, esDeSiONo, escalaDe, escalasDe, esperadoCorto, leerNumero, puntasAlReves, rango, unidadDe, unidadNormal, verMedida, type Escala,
 } from '../dominio/medir';
 import { referenciaSana } from '../dominio/sanos';
 import { fechaCorta, horaCorta, num } from '../dominio/textos';
@@ -26,6 +26,42 @@ function DebeDar({ d }: { d: Dato }) {
 }
 
 const TeDio = ({ m }: { m: Medicion }) => (m.unidad === SI_NO || m.valor >= INFINITO ? <div className="g texto">{verMedida(m)}</div> : <Cifra valor={m.valor} unidad={m.unidad} />);
+
+const polar = (cx: number, cy: number, r: number, grados: number) => { const a = grados * Math.PI / 180; return `${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}`; };
+const arco = (cx: number, cy: number, r: number, a: number, b: number) => `M${polar(cx, cy, r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${polar(cx, cy, r, b)}`;
+
+/** Como un tester de aguja: lo correcto va marcado grueso en el medio y la aguja cae donde dio. Si se sale de la escala queda en la punta, con una flecha. Los números ya están escritos: el lector de pantalla no lo necesita. */
+function Arco({ escala: e, d, valor }: { escala: Escala; d: Dato; valor: number | null }) {
+  const X = 160, Y = 414, R = 372, A = 21, g = (t: number) => (t * 2 - 1) * A, [desde, hasta] = e.zona;
+  const zona: [number, number] = hasta - desde < 0.02 ? [desde - 0.01, hasta + 0.01] : [desde, hasta], quieta = valor === null, lado = valor === null ? 0 : valor < e.desde ? -1 : valor > e.hasta ? 1 : 0;
+  return (
+    <svg className={`arco ${quieta ? 'quieta' : ''}`} viewBox="0 0 320 84" aria-hidden="true">
+      <path className="riel" d={arco(X, Y, R, -A, A)} />
+      {Array.from({ length: 31 }, (_, i) => <path key={i} className={i % 5 ? 'raya' : 'raya larga'} d={`M${polar(X, Y, R, g(i / 30))}L${polar(X, Y, R - (i % 5 ? 7 : 12), g(i / 30))}`} />)}
+      <path className="correcto" d={arco(X, Y, R + 6, g(Math.max(0, zona[0])), g(Math.min(1, zona[1])))} />
+      {d.min != null && desde > 0 && <text x={polar(X, Y, R + 17, g(desde)).split(' ')[0]} y={polar(X, Y, R + 17, g(desde)).split(' ')[1]} textAnchor="middle">{num(d.min)}</text>}
+      {d.max != null && hasta < 1 && <text x={polar(X, Y, R + 17, g(hasta)).split(' ')[0]} y={polar(X, Y, R + 17, g(hasta)).split(' ')[1]} textAnchor="middle">{num(d.max)}</text>}
+      <path className="aguja" d={`M${X} ${Y - R - 3}V${Y - R + 40}`} style={{ transform: `rotate(${g(quieta ? 0 : enEscala(e, valor))}deg)`, transformOrigin: `${X}px ${Y}px` }} />
+      {lado !== 0 && <path className="afuera" d={`M${X + lado * 156} 58l${-lado * 13} -9v18z`} />}
+    </svg>
+  );
+}
+
+const TRAMOS = 27, APERTURA = 130;
+/** Un reloj del tablero. En «Debe dar» se prende lo correcto. En «Te dio» se llena hasta donde marcó, con lo correcto señalado por fuera. */
+function Reloj({ escala: e, valor }: { escala: Escala; valor?: number | null }) {
+  const g = (t: number) => (t * 2 - 1) * APERTURA, [desde, hasta] = e.zona, debe = valor === undefined, t = valor == null ? -1 : enEscala(e, valor);
+  const ancho = 1 / TRAMOS, llega = Math.min(TRAMOS - 1, Math.floor(t * TRAMOS));
+  return (
+    <svg className={`reloj ${debe ? 'debe' : 'dio'}`} viewBox="0 0 160 160" aria-hidden="true">
+      {Array.from({ length: TRAMOS }, (_, i) => {
+        const medio = (i + 0.5) * ancho, prendido = debe ? medio >= desde && medio <= hasta : t >= 0 && i <= llega;
+        return <path key={i} className={`tramo ${prendido ? 'si' : ''} ${!debe && t >= 0 && i === llega ? 'punta' : ''}`} d={arco(80, 80, 69, g(i * ancho) + 1, g((i + 1) * ancho) - 1)} />;
+      })}
+      <path className="correcto" d={arco(80, 80, 78, g(desde), g(hasta))} />
+    </svg>
+  );
+}
 
 function Veredicto({ prueba: p, medida: m }: { prueba: Prueba; medida: Medicion }) {
   if (m.resultado === 'dentro') {
@@ -119,7 +155,7 @@ function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
 export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: Prueba; sobre: Sobre; abierta: boolean; alternar: () => void }) {
   const auto = useAuto()!, notas = useVigentes();
   const medidas = notas.filter((e): e is Evento & { medicion: Medicion } => e.tipo === 'medicion' && Boolean(e.medicion) && e.sobre?.prueba === p.id && e.sobre.auto === auto.datos.auto.id && e.sobre.componente === sobre.componente).reverse();
-  const ultima = medidas[0];
+  const ultima = medidas[0], escala = escalaDe(p), dio = ultima && ultima.medicion.unidad !== SI_NO ? ultima.medicion.valor : null;
   return (
     <div className={`prueba ${abierta ? 'abierta' : ''}`} data-prueba={p.id}>
       <button onClick={alternar} aria-expanded={abierta}><span>{p.titulo}</span><span>{esperadoCorto(p.esperado)}</span></button>
@@ -130,9 +166,10 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
           <div className="puntas"><Punta color="roja" en={p.roja} piezas={auto.piezas} /><Punta color="negra" en={p.negra} piezas={auto.piezas} /></div>
           {p.riesgo && <Aviso nivel="peligro">{p.riesgo}</Aviso>}
           <div className="lectura">
-            <div><span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
-            <div><span className="gris">Te dio</span>{ultima ? <TeDio m={ultima.medicion} /> : <div className="g">–</div>}
+            <div>{escala && <Reloj escala={escala} />}<span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
+            <div>{escala && <Reloj escala={escala} valor={dio} />}<span className="gris">Te dio</span>{ultima ? <TeDio m={ultima.medicion} /> : <div className="g">–</div>}
               {ultima && <div className="gris">{fechaCorta(ultima.fecha)}, {horaCorta(ultima.fecha)}</div>}</div>
+            {escala && <Arco escala={escala} d={p.esperado} valor={dio} />}
           </div>
           <Estado de={p.esperado} />
           <AutosSanos prueba={p} />

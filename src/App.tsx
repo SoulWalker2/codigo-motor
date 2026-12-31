@@ -58,7 +58,7 @@ export function App() {
   return (
     <div className="app" inert={Boolean(ocupado)}>
       <header className="cab" inert={Boolean(capa)}>
-        <div><h1>{a && pestana !== 'carros' && pestana !== 'notas' ? nombreAuto(a) : 'Código Motor'}</h1><p>{pestana === 'carros' ? 'Carros del taller' : pestana === 'notas' ? 'Lo que anotaste' : bajada}</p></div>
+        <div><h1 className={a && pestana !== 'carros' && pestana !== 'notas' ? undefined : 'marca'}>{a && pestana !== 'carros' && pestana !== 'notas' ? nombreAuto(a) : 'Código Motor'}</h1><p>{pestana === 'carros' ? 'Carros del taller' : pestana === 'notas' ? 'Lo que anotaste' : bajada}</p></div>
         <button className="redondo" onClick={() => nav.ir({ capa: { tipo: 'buscador' } })} aria-label="Buscar"><Icono de="buscar" grueso={2.4} /></button>
         <button className="redondo" onClick={() => cambiarTema()} aria-label={`Pasar a pantalla ${tema === 'oscuro' ? 'clara' : 'oscura'}`}><Icono de="tema" /></button>
       </header>

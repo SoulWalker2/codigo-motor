@@ -60,6 +60,25 @@ export function compararSiNo(p: Prueba, si: boolean): Resultado {
   return si !== debeNo ? 'dentro' : 'fuera';
 }
 
+/** La escala de un reloj, de una punta a la otra, y entre qué partes (de 0 a 1) está lo correcto. */
+export interface Escala { desde: number; hasta: number; zona: [number, number] }
+
+const SIN_NEGATIVOS: Magnitud[] = ['resistencia', 'frecuencia', 'presion'];
+
+/** Lo correcto ocupa el tercio del medio: así se ve de un golpe si la aguja cayó adentro, sean 5 V o 900 Ω. Con un solo límite, la mitad. */
+export function escalaDe({ esperado: d, magnitud }: Pick<Prueba, 'esperado' | 'magnitud'>): Escala | null {
+  if (d.estado === 'no_encontrado' || d.estado === 'contradictorio') return null;
+  const max = d.max ?? null, min = max !== null && (d.min ?? 0) <= 0 && SIN_NEGATIVOS.includes(magnitud) ? null : d.min ?? null;
+  const a = min ?? max, b = max ?? min;
+  if (a === null || b === null) return null;
+  const aire = (min === null || max === null ? Math.abs(a) : b - a) || Math.abs(a) * 0.1 || 1;
+  const e = { desde: redondo(a - aire), hasta: redondo(b + aire) };
+  return { ...e, zona: [min === null ? 0 : enEscala(e, min), max === null ? 1 : enEscala(e, max)] };
+}
+
+/** Dónde cae la aguja, de 0 a 1. Lo que se sale de la escala queda en la punta. */
+export const enEscala = (e: Pick<Escala, 'desde' | 'hasta'>, valor: number): number => Math.max(0, Math.min(1, (valor - e.desde) / (e.hasta - e.desde)));
+
 /** Marcó bien pero en negativo: casi siempre son las puntas cambiadas. */
 export const puntasAlReves = (esperado: Dato, valor: number): boolean =>
   valor < 0 && comparar(esperado, valor) === 'fuera' && comparar(esperado, -valor) === 'dentro';

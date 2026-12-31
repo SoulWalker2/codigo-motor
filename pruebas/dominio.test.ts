@@ -3,12 +3,12 @@ import { buscar, listaDePiezas, type Hallazgo } from '../src/dominio/buscar';
 import { abrevColor, cambianEntre, colorDe, nombreColor, traducir } from '../src/dominio/colores';
 import { buscarEtiqueta, distancia, parecenNumeros, proponerDesdeFoto, verNumero } from '../src/dominio/etiqueta';
 import { cableCercano, cajaDe, medioDeRuta, queToco, zonaCercana } from '../src/dominio/geometria';
-import { INFINITO, comparar, compararSiNo, esDeSiONo, escalasDe, leerNumero, puntasAlReves, rango, unidadDe, verMedida } from '../src/dominio/medir';
+import { INFINITO, comparar, compararSiNo, enEscala, esDeSiONo, escalaDe, escalasDe, leerNumero, puntasAlReves, rango, unidadDe, verMedida } from '../src/dominio/medir';
 import { enDuda, revisados } from '../src/dominio/revision';
 import { corregirVin, ensambladoPorVin, revisarVin } from '../src/dominio/vin';
 import { avisoFijo, huecos, paraArmarPerfil } from '../src/dominio/falta';
 import { enLista, enMinuscula, fechaCorta, fechaLocal, num, sinAcentos } from '../src/dominio/textos';
-import type { Contenido, Dato, Evento } from '../src/dominio/tipos';
+import type { Contenido, Dato, Magnitud, Evento } from '../src/dominio/tipos';
 import { ejemplo } from './ayudas';
 
 const demo = ejemplo('demo-inventado');
@@ -79,6 +79,24 @@ describe('medir', () => {
   it('un límite solo también sirve', () => {
     const d: Dato = { estado: 'con_fuente', valor: 1, unidad: 'Ω', max: 2 };
     expect([comparar(d, 1.5), comparar(d, 3), rango(d)]).toEqual(['dentro', 'fuera', '2 o menos']);
+  });
+  it('la aguja cae en la zona correcta solo cuando la medida está dentro', () => {
+    const casos: { magnitud: Magnitud; esperado: Dato }[] = [
+      { magnitud: 'tension_dc', esperado: { estado: 'con_fuente', valor: 5, min: 4.8, max: 5.2 } }, { magnitud: 'resistencia', esperado: { estado: 'con_fuente', valor: 80, min: 60, max: 100 } },
+      { magnitud: 'resistencia', esperado: { estado: 'con_fuente', valor: 0.3, min: 0, max: 1 } }, { magnitud: 'tension_dc', esperado: { estado: 'con_fuente', valor: 0, min: 0, max: 0.2 } },
+      { magnitud: 'tension_dc', esperado: { estado: 'con_fuente', min: 12 } }, { magnitud: 'tension_dc', esperado: { estado: 'con_fuente', max: 0.5 } }, { magnitud: 'tension_dc', esperado: { estado: 'con_fuente', min: 5, max: 5 } },
+    ];
+    for (const c of casos) {
+      const e = escalaDe(c)!, [desde, hasta] = e.zona, { min, max } = c.esperado;
+      expect(hasta).toBeGreaterThanOrEqual(desde);
+      for (const v of [-20, -0.1, 0, 0.1, 0.2, 0.3, 0.5, 0.9, 1, 1.5, 3.1, 4.7, 4.8, 4.97, 5, 5.2, 5.3, 12, 59, 60, 80, 100, 101, INFINITO, min, max].filter((x) => x != null && (x >= 0 || c.magnitud !== 'resistencia')) as number[]) {
+        const t = enEscala(e, v);
+        expect([JSON.stringify(c.esperado), v, t >= desde && t <= hasta]).toEqual([JSON.stringify(c.esperado), v, comparar(c.esperado, v) === 'dentro']);
+      }
+    }
+    expect(escalaDe({ magnitud: 'tension_dc', esperado: { estado: 'con_fuente', valor: 5, min: 4.8, max: 5.2 } })).toMatchObject({ desde: 4.4, hasta: 5.6 });
+    // Sin límites, sin dato o con fuentes que no coinciden no hay reloj que dibujar.
+    for (const esperado of [{ estado: 'con_fuente', valor: 5 }, { estado: 'no_encontrado', min: 1, max: 2 }, { estado: 'contradictorio', min: 1, max: 2 }] as Dato[]) expect(escalaDe({ magnitud: 'tension_dc', esperado })).toBeNull();
   });
   it('infinito está fuera de una bobina de 60 a 100 Ω y se muestra como OL', () => {
     const k1 = pruebaDe(demo, 'k1', 'k1-bobina');

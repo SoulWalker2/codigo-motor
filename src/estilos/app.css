@@ -223,6 +223,8 @@ td:first-child { font: 600 20px/1.2 var(--num); width: 40px; }
 .lectura .g.texto { font-size: 23px; line-height: 1.1; }
 .lectura .g small { font-size: .55em; line-height: 0; }
 .lectura .gris { font-size: 14.5px; }
+/* Los relojes de los estilos finales. Con el de siempre no se ven. */
+.arco, .reloj { display: none; }
 .sanos { margin-top: 10px; padding: 8px 12px; border-left: 4px solid var(--tinta); background: var(--suave); }
 .medida { display: grid; gap: 8px; margin-top: 12px; }
 .prueba .dentro > .fila { margin-top: 12px; }

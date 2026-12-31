@@ -30,7 +30,7 @@ export const DibujoCircuito = memo(function DibujoCircuito({ circuito, piezas, e
         if (!puntos) return null;
         const c = colorDe(k, ensamblado), d = camino(puntos);
         return (
-          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`}>
+          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`} style={c.base ? { color: infoColor(c.base).hex } : undefined}>
             <path className="borde" d={d} />
             <path className="base" d={d} style={c.base ? { stroke: infoColor(c.base).hex } : undefined} />
             {c.raya && <path className="raya" d={d} style={{ stroke: infoColor(c.raya).hex }} />}
