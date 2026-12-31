@@ -51,7 +51,7 @@ src/
   pantallas/    carros, circuito, ficha, computadora, notas, y las que se abren por encima
 datos/          el formato, las reglas (reglas.mjs), el validador y los ejemplos
 scripts/        armar paquetes, compilar, firmar, publicar
-herramientas/   lo que se corre a mano: revisar lo público, crear la clave, capturas, textos de un PDF, medir líneas
+herramientas/   lo que se corre a mano: revisar lo público, crear la clave, ícono, capturas, textos de un PDF, medir líneas
 android/        el proyecto de Android (Capacitor)
 src-tauri/      el proyecto de Windows (Tauri): tres comandos y nada más
 pruebas/ e2e/   reglas y guardado; la app entera en un teléfono y una PC simulados
