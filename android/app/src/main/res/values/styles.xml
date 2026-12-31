@@ -6,7 +6,7 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <!-- Lo que se ve detrás de las barras del sistema en los teléfonos más viejos. -->
-        <item name="android:windowBackground">@color/panel</item>
+        <item name="android:windowBackground">@color/carcasa</item>
     </style>
 
     <!-- Android muestra el ícono mientras abre. No hay pantalla de bienvenida propia. -->

@@ -14,7 +14,7 @@ import { Aviso, Estado, Partes, Punta, plural } from './comunes/datos';
 /** Un número con su unidad, siempre en un solo renglón: si es largo, se achica. Partido en dos se puede leer mal. */
 function Cifra({ valor, unidad }: { valor: number; unidad: string }) {
   const n = num(valor), largo = n.length - (n.includes(',') ? 0.55 : 0) + unidad.length * 0.62 + 0.25;
-  return <div className="g" style={{ '--largo': largo } as CSSProperties}>{n}<small>{'\u00a0'}{unidad}</small></div>;
+  return <div className="g" style={{ '--largo': largo } as CSSProperties}><span className="cifras" data-apagadas={n.replace(/\d/g, '8')}>{n}</span><small>{'\u00a0'}{unidad}</small></div>;
 }
 
 function DebeDar({ d }: { d: Dato }) {
@@ -43,22 +43,6 @@ function Arco({ escala: e, d, valor }: { escala: Escala; d: Dato; valor: number 
       {d.max != null && hasta < 1 && <text x={polar(X, Y, R + 17, g(hasta)).split(' ')[0]} y={polar(X, Y, R + 17, g(hasta)).split(' ')[1]} textAnchor="middle">{num(d.max)}</text>}
       <path className="aguja" d={`M${X} ${Y - R - 3}V${Y - R + 40}`} style={{ transform: `rotate(${g(quieta ? 0 : enEscala(e, valor))}deg)`, transformOrigin: `${X}px ${Y}px` }} />
       {lado !== 0 && <path className="afuera" d={`M${X + lado * 156} 58l${-lado * 13} -9v18z`} />}
-    </svg>
-  );
-}
-
-const TRAMOS = 27, APERTURA = 130;
-/** Un reloj del tablero. En «Debe dar» se prende lo correcto. En «Te dio» se llena hasta donde marcó, con lo correcto señalado por fuera. */
-function Reloj({ escala: e, valor }: { escala: Escala; valor?: number | null }) {
-  const g = (t: number) => (t * 2 - 1) * APERTURA, [desde, hasta] = e.zona, debe = valor === undefined, t = valor == null ? -1 : enEscala(e, valor);
-  const ancho = 1 / TRAMOS, llega = Math.min(TRAMOS - 1, Math.floor(t * TRAMOS));
-  return (
-    <svg className={`reloj ${debe ? 'debe' : 'dio'}`} viewBox="0 0 160 160" aria-hidden="true">
-      {Array.from({ length: TRAMOS }, (_, i) => {
-        const medio = (i + 0.5) * ancho, prendido = debe ? medio >= desde && medio <= hasta : t >= 0 && i <= llega;
-        return <path key={i} className={`tramo ${prendido ? 'si' : ''} ${!debe && t >= 0 && i === llega ? 'punta' : ''}`} d={arco(80, 80, 69, g(i * ancho) + 1, g((i + 1) * ancho) - 1)} />;
-      })}
-      <path className="correcto" d={arco(80, 80, 78, g(desde), g(hasta))} />
     </svg>
   );
 }
@@ -166,8 +150,8 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
           <div className="puntas"><Punta color="roja" en={p.roja} piezas={auto.piezas} /><Punta color="negra" en={p.negra} piezas={auto.piezas} /></div>
           {p.riesgo && <Aviso nivel="peligro">{p.riesgo}</Aviso>}
           <div className="lectura">
-            <div>{escala && <Reloj escala={escala} />}<span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
-            <div>{escala && <Reloj escala={escala} valor={dio} />}<span className="gris">Te dio</span>{ultima ? <TeDio m={ultima.medicion} /> : <div className="g">–</div>}
+            <div><span className="gris">Debe dar</span><DebeDar d={p.esperado} /></div>
+            <div><span className="gris">Te dio</span>{ultima ? <TeDio m={ultima.medicion} /> : <div className="g">–</div>}
               {ultima && <div className="gris">{fechaCorta(ultima.fecha)}, {horaCorta(ultima.fecha)}</div>}</div>
             {escala && <Arco escala={escala} d={p.esperado} valor={dio} />}
           </div>

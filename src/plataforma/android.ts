@@ -1,5 +1,5 @@
 // El teléfono: APK hecho con Capacitor.
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Directory, Filesystem } from '@capacitor/filesystem';
@@ -70,7 +70,6 @@ export function crearAndroid(): Plataforma {
         });
       });
     },
-    async vestirBarras(oscuro) { await SystemBars.setStyle({ style: oscuro ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {}); },
     async escanear(alLeer, alFallar) {
       const { camera } = await BarcodeScanner.requestPermissions();
       if (camera !== 'granted' && camera !== 'limited') throw new Error('Falta el permiso de la cámara. Actívalo en los ajustes del teléfono, en Aplicaciones.');

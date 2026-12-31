@@ -15,9 +15,9 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>Código Motor</title>
-<meta name="claude:search" content="App para un taller mecánico: se toca un cable o una pieza de un circuito eléctrico de auto y se ve qué es, a dónde va y cuánto debe medir con el tester. Dibujo del circuito con cables de colores que se sigue de punta a punta, fichas de piezas, computadora del motor con sus pines, búsqueda de cortes y notas. Trae un auto inventado para practicar. Interfaz blanca, gris y negra.">
+<meta name="claude:search" content="App para un taller mecánico: se toca un cable o una pieza de un circuito eléctrico de auto y se ve qué es, a dónde va y cuánto debe medir con el tester. Dibujo del circuito con cables de colores que se sigue de punta a punta, fichas de piezas, computadora del motor con sus pines, búsqueda de cortes y notas. Trae un auto inventado para practicar. De día se ve como un tester, de color hueso, y de noche como el tablero de un auto.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#2E3439">
 <link rel="icon" href="data:image/svg+xml;base64,${icono}">
 <style>
 ${archivo('.css').replaceAll('</style', '<\\/style')}

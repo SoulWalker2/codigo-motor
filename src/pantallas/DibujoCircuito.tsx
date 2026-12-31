@@ -15,6 +15,8 @@ export interface Encendido {
 }
 
 const camino = (puntos: Coord[]) => `M${puntos.map((p) => p.join(' ')).join('L')}`;
+/** Las tres capas del resplandor. El ancho y la fuerza de cada una están en app.css. */
+const CAPAS = [1, 2, 3];
 
 export const DibujoCircuito = memo(function DibujoCircuito({ circuito, piezas, ensamblado, encendido, marcas }: {
   circuito: Circuito; piezas: Map<string, Pieza>; ensamblado: string | null; encendido: Encendido | null;
@@ -23,14 +25,21 @@ export const DibujoCircuito = memo(function DibujoCircuito({ circuito, piezas, e
 }) {
   const { dibujo } = circuito, rutas = new Map(dibujo.rutas.map((r) => [r.cable, r.puntos]));
   const vivo = (id: string) => encendido?.cables.has(id) ?? false;
+  const elegida = encendido?.elegida && dibujo.piezas.find((p) => p.componente === encendido.elegida), suya = elegida && piezas.get(elegida.componente);
   return (
     <svg className={`dibujo ${encendido ? 'haysel' : ''}`} width={dibujo.ancho} height={dibujo.alto} viewBox={`0 0 ${dibujo.ancho} ${dibujo.alto}`} aria-hidden="true">
+      {/* Lo elegido resplandece por debajo de todos los cables: por encima de otro le cambiaría el color. */}
+      {encendido && circuito.cables.map((k) => {
+        const puntos = vivo(k.id) && rutas.get(k.id), { base } = colorDe(k, ensamblado);
+        return puntos && <g key={k.id} className="brillo" style={base ? { color: infoColor(base).hex } : undefined}>{CAPAS.map((n) => <path key={n} d={camino(puntos)} />)}</g>;
+      })}
+      {elegida && suya && <g className="brillo ambar">{CAPAS.map((n) => <Contorno key={n} p={elegida} pieza={suya} />)}</g>}
       {circuito.cables.map((k) => {
         const puntos = rutas.get(k.id);
         if (!puntos) return null;
         const c = colorDe(k, ensamblado), d = camino(puntos);
         return (
-          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`} style={c.base ? { color: infoColor(c.base).hex } : undefined}>
+          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`}>
             <path className="borde" d={d} />
             <path className="base" d={d} style={c.base ? { stroke: infoColor(c.base).hex } : undefined} />
             {c.raya && <path className="raya" d={d} style={{ stroke: infoColor(c.raya).hex }} />}
@@ -62,26 +71,35 @@ export const DibujoCircuito = memo(function DibujoCircuito({ circuito, piezas, e
   );
 });
 
+const esRedonda = (p: PiezaDibujada, pieza: Pieza) => (pieza.tipo === 'motor' || pieza.tipo === 'luz') && Math.abs(p.ancho - p.alto) < 2;
+
+/** La forma de afuera de una pieza: un círculo, un rectángulo, una barra o un punto. */
+function Contorno({ p, pieza, clase }: { p: PiezaDibujada; pieza: Pieza; clase?: string }) {
+  if (pieza.tipo === 'empalme') return <circle className={clase} cx={p.x + p.ancho / 2} cy={p.y + p.alto / 2} r="9" />;
+  if (esRedonda(p, pieza)) return <circle className={clase} cx={p.x + p.ancho / 2} cy={p.y + p.alto / 2} r={p.ancho / 2} />;
+  return <rect className={clase} x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={pieza.tipo === 'sensor' ? 16 : 4} />;
+}
+
 function Simbolo({ p, pieza }: { p: PiezaDibujada; pieza: Pieza }) {
   const cx = p.x + p.ancho / 2, cy = p.y + p.alto / 2, pin = (n: string) => p.pines.find((q) => q.n === n);
 
   if (pieza.tipo === 'alimentacion' || pieza.tipo === 'masa') {
     const largo = 24 + pieza.codigo.length * 11;
     return <>
-      <rect className="barra" x={p.x} y={p.y} width={p.ancho} height={p.alto} rx="4" />
+      <Contorno p={p} pieza={pieza} clase="barra" />
       <text className="enbarra" x={p.x + 12} y={cy + 9} fontSize="26">{pieza.codigo}</text>
       {p.ancho > largo + pieza.nombre.length * 7.4 && <text className="enbarra" x={p.x + largo} y={cy + 7} fontSize="19">{pieza.nombre.toLowerCase()}</text>}
     </>;
   }
-  if (pieza.tipo === 'empalme') return <circle className="barra" cx={cx} cy={cy} r="9" />;
+  if (pieza.tipo === 'empalme') return <Contorno p={p} pieza={pieza} clase="barra" />;
 
-  const redonda = (pieza.tipo === 'motor' || pieza.tipo === 'luz') && Math.abs(p.ancho - p.alto) < 2;
+  const redonda = esRedonda(p, pieza);
   const r = p.ancho / 2, d45 = r * Math.SQRT1_2;
   const [c30, c87, c86, c85] = ['30', '87', '86', '85'].map(pin);
   const abajo = p.y + p.alto;
   const letra = Math.min(34, (p.ancho - 10) / Math.max(1, pieza.codigo.length * 0.5));
   return <>
-    {redonda ? <circle className="caja" cx={cx} cy={cy} r={r} /> : <rect className="caja" x={p.x} y={p.y} width={p.ancho} height={p.alto} rx={pieza.tipo === 'sensor' ? 16 : 4} />}
+    <Contorno p={p} pieza={pieza} clase="caja" />
     {pieza.tipo === 'luz' && redonda && <path className="trazo tenue" d={`M${cx - d45} ${cy - d45}L${cx + d45} ${cy + d45}M${cx + d45} ${cy - d45}L${cx - d45} ${cy + d45}`} />}
     {pieza.tipo === 'fusible' && <path className="trazo" d={`M${cx} ${p.y}V${p.y + 14}M${cx} ${abajo}V${abajo - 14}`} />}
     {/* El relé, con su contacto abierto y su bobina, si los pines están donde se espera. */}

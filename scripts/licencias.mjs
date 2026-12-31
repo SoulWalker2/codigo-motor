@@ -9,7 +9,7 @@ const leer = (ruta) => readFileSync(join(RAIZ, ruta), 'utf8');
 /** Lo que baja npm para usar la app, sin lo que solo hace falta para armarla. */
 function deNpm() {
   return Object.entries(JSON.parse(leer('package-lock.json')).packages).filter(([ruta, p]) => ruta.startsWith('node_modules/') && !p.dev && !p.devOptional && !p.optional && existsSync(join(RAIZ, ruta))).map(([ruta, p]) => {
-    const texto = readdirSync(join(RAIZ, ruta)).find((f) => /^(licen[cs]e|copying)(\.|$|-)/i.test(f));
+    const texto = readdirSync(join(RAIZ, ruta)).find((f) => /^(\w+-)?(licen[cs]e|copying)(\.|$|-)/i.test(f));
     return { nombre: ruta.slice('node_modules/'.length), version: p.version, licencia: p.license, texto: texto ? leer(join(ruta, texto)).trim() : '' };
   });
 }

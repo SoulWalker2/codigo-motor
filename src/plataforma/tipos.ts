@@ -31,8 +31,6 @@ export interface Plataforma {
   alVolver: null | ((hacer: () => boolean) => void);
   /** Un archivo que llega de afuera: «Abrir con» y «Compartir» en el teléfono; arrastrado a la ventana en la PC. */
   alRecibir(hacer: (traer: () => Promise<File>) => void): void;
-  /** Los íconos de la barra de arriba del teléfono tienen que verse sobre el fondo de la app. */
-  vestirBarras(oscuro: boolean): Promise<void>;
   /** Lee códigos de barras y QR con la cámara, sin internet. */
   escanear: null | ((alLeer: (texto: string) => void, alFallar: (mensaje: string) => void) => Promise<Escaneo>);
   /** Lee el texto y los códigos de una foto de la etiqueta, sin internet. */

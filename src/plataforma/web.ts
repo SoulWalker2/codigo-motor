@@ -56,7 +56,6 @@ export function crearWeb(): Plataforma {
       // Con la web instalada en una PC, el archivo también puede llegar con doble clic.
       (window as { launchQueue?: { setConsumer(f: (p: { files?: { getFile(): Promise<File> }[] }) => void): void } }).launchQueue?.setConsumer(({ files }) => { const f = files?.[0]; if (f) hacer(() => f.getFile()); });
     },
-    async vestirBarras(oscuro) { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro ? '#192025' : '#FFFFFF'); },
     escanear: null,
     leerEtiqueta: null,
     leerTextos: null,

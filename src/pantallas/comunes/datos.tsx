@@ -56,7 +56,8 @@ export function Punta({ color, en, piezas }: { color: 'roja' | 'negra'; en: Punt
   return (
     <div className="punta">
       <svg viewBox="0 0 58 16" aria-hidden="true">
-        <path d="M0 8h22" stroke={tono} strokeWidth="5" />
+        <path d="M0 8h22" stroke="var(--borde-cable)" strokeWidth="6.5" />
+        <path d="M0 8h22" stroke={tono} strokeWidth="4.5" />
         <path d="M20 3h20l6 5-6 5H20z" fill={tono} stroke="var(--borde-cable)" />
         <path d="M46 8h12" stroke="var(--tinta2)" strokeWidth="2.5" />
       </svg>

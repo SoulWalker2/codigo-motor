@@ -6,7 +6,7 @@ const disco = new Map<string, Uint8Array>(), ajenos = new Set<string>();
 const sinBase64 = (s: string) => new Uint8Array(Buffer.from(s, 'base64'));
 const falla = (m: string) => Promise.reject(new Error(m));
 
-vi.mock('@capacitor/core', () => ({ SystemBars: { setStyle: vi.fn(async () => {}) }, SystemBarsStyle: { Dark: 'DARK', Light: 'LIGHT' } }));
+vi.mock('@capacitor/core', () => ({ Capacitor: { convertFileSrc: (uri: string) => uri } }));
 vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn(async () => {}), minimizeApp: vi.fn(async () => {}) } }));
 vi.mock('@capacitor/browser', () => ({ Browser: { open: vi.fn(async () => {}) } }));
 vi.mock('@capacitor-community/keep-awake', () => ({ KeepAwake: { keepAwake: vi.fn(async () => {}), allowSleep: vi.fn(async () => {}) } }));
