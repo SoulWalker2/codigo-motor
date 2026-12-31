@@ -9,6 +9,7 @@ import { fechaCorta, horaCorta, num } from '../dominio/textos';
 import type { Dato, Evento, Medicion, Prueba, Sobre } from '../dominio/tipos';
 import { useAuto, useVigentes } from '../estado/selectores';
 import { anotar, contarError, nav, ponerCarro, useCarro } from '../estado/tienda';
+import { Ayuda } from './comunes/Ayuda';
 import { Aviso, Estado, Partes, Punta, plural } from './comunes/datos';
 
 /** Un número con su unidad, siempre en un solo renglón: si es largo, se achica. Partido en dos se puede leer mal. */
@@ -163,7 +164,7 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
       {abierta && (
         <div className="dentro">
           <p className="gris">{p.condicion}</p>
-          <p className="tester">{NOMBRE_MAGNITUD[p.magnitud]}</p>
+          <p className="tester">{NOMBRE_MAGNITUD[p.magnitud]}<Ayuda tema={p.magnitud} /></p>
           <div className="puntas"><Punta color="roja" en={p.roja} piezas={auto.piezas} /><Punta color="negra" en={p.negra} piezas={auto.piezas} /></div>
           {p.riesgo && <Aviso nivel="peligro">{p.riesgo}</Aviso>}
           <div className="lectura">

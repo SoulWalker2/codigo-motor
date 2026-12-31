@@ -4,6 +4,7 @@ import { infoColor, nombreColor } from '../../dominio/colores';
 import { fechaCorta, verPin } from '../../dominio/textos';
 import type { Color, Fuente, Pieza, Punto, Respaldo } from '../../dominio/tipos';
 import { useTienda } from '../../estado/tienda';
+import { Ayuda } from './Ayuda';
 import { Icono } from './Icono';
 
 const LUGAR = { bateria_positivo: 'positivo de la batería', bateria_negativo: 'negativo de la batería', masa_chasis: 'masa, en el chasis' };
@@ -27,6 +28,7 @@ export function Estado({ de }: { de: Respaldo }) {
     <p className="estado">
       <Icono de={de.estado} grueso={2.4} />
       <span>{textoEstado(de, fuentes)}{de.nota ? `. ${de.nota}` : ''}</span>
+      <Ayuda tema={de.estado} />
     </p>
   );
 }

@@ -1,0 +1,42 @@
+{
+ "//": "Explicaciones cortas, en palabras simples y de tú, para los términos difíciles de la app. Las muestra el botón «?». No son datos de un carro: son lo que quiere decir cada palabra. Si algo es de criterio técnico general y no de Volkswagen, está dicho en el texto.",
+ "terminos": {
+  "medido": { "titulo": "Medido", "texto": "Alguien lo midió con el tester en un carro de verdad y quedó anotado con su nombre y la fecha. Es el dato en el que más puedes confiar." },
+  "con_fuente": { "titulo": "Con fuente", "texto": "Una persona lo comparó con el diagrama o el manual y lo dio por bueno. Todavía no lo midió en un carro, pero ya no es solo lo que leyó la máquina." },
+  "sin_verificar": { "titulo": "Sin verificar", "texto": "Lo leyó una inteligencia artificial de un diagrama o una lista. Puede estar bien, pero nadie lo confirmó todavía. Úsalo como pista, no como verdad.", "mas": ["Para pasarlo a «con fuente», compáralo con el diagrama. Para «medido», mídelo en el carro."] },
+  "contradictorio": { "titulo": "No coinciden", "texto": "Dos fuentes dicen cosas distintas sobre este dato. La app te muestra las dos para que decidas cuál vale en tu carro." },
+  "no_encontrado": { "titulo": "Falta", "texto": "No se encontró el dato. La app prefiere decir «falta» antes que inventar un número que podría estar mal." },
+
+  "tension_dc": { "titulo": "Tensión continua (V⎓)", "texto": "El voltaje de la batería y de casi todo el carro: siempre empuja para el mismo lado. Se mide con el tester en la posición V con la rayita recta (⎓). La punta negra a masa y la roja donde quieres medir." },
+  "tension_ac": { "titulo": "Tensión alterna (V~)", "texto": "Un voltaje que cambia de lado todo el tiempo, como el de algunos sensores de rueda o de giro. Se mide con el tester en V con la onda (~)." },
+  "resistencia": { "titulo": "Resistencia (Ω)", "texto": "Cuánto le cuesta pasar a la corriente por algo. Se mide en ohmios (Ω), siempre con el carro apagado y la pieza desconectada, porque si tiene corriente la lectura sale mal y puedes dañar el tester." },
+  "continuidad": { "titulo": "Continuidad (pitido)", "texto": "Prueba si dos puntos están unidos por un cable sano. El tester pita si pasa. Siempre con el carro apagado y el conector suelto." },
+  "corriente": { "titulo": "Corriente (A)", "texto": "Cuánta electricidad está pasando, en amperios (A). Para medirla el tester va en serie, metido en el paso de la corriente, no en paralelo como el voltaje." },
+  "frecuencia": { "titulo": "Frecuencia (Hz)", "texto": "Cuántas veces por segundo se repite una señal, en hercios (Hz). Muchos sensores avisan su medida cambiando la frecuencia, no el voltaje." },
+  "forma_de_onda": { "titulo": "Osciloscopio", "texto": "Un aparato que dibuja cómo cambia la señal en el tiempo. Sirve para ver sensores rápidos, como el de giro o el de fase, que con el tester común no se ven bien." },
+  "presion": { "titulo": "Manómetro", "texto": "Mide presión (de combustible, de aceite, del turbo). No es eléctrico: se conecta a la tubería." },
+
+  "bateria": { "titulo": "Positivo de batería (borne 30)", "texto": "Un cable que siempre tiene 12 V, con el carro encendido o apagado. En los diagramas de Volkswagen se llama borne 30." },
+  "contacto": { "titulo": "Positivo con contacto (borne 15)", "texto": "Un cable que tiene 12 V solo cuando pones el contacto (la llave en marcha). En los diagramas se llama borne 15." },
+  "referencia_5v": { "titulo": "Referencia de 5 V", "texto": "La computadora le manda 5 V fijos a muchos sensores para que trabajen. Es una línea delicada: NUNCA le metas 12 V, porque puede quemar la computadora." },
+  "masa": { "titulo": "Masa (tierra)", "texto": "El negativo, el retorno de la corriente. Suele ir atornillada al motor o al chasis. En el tester es la punta negra. En los diagramas se llama borne 31." },
+  "senal": { "titulo": "Señal", "texto": "El cable por donde el sensor le cuenta a la computadora lo que mide (temperatura, posición, giro). Suele moverse entre 0 y 5 V, o cambiar de frecuencia." },
+  "control": { "titulo": "Control (mando)", "texto": "Un cable por donde la computadora manda a hacer algo: abrir un inyector, mover una válvula, prender un relé. Casi siempre lo hace dando masa a ratos." },
+  "bobina": { "titulo": "Bobina", "texto": "El cable que dispara la chispa de encendido. Maneja picos de voltaje altos: con cuidado al medir." },
+  "contacto_rele": { "titulo": "Contacto de relé", "texto": "La parte del relé que, cuando el relé se activa, une dos cables y deja pasar la corriente grande (la bomba, el electroventilador)." },
+  "comunicacion": { "titulo": "Red CAN (comunicación)", "texto": "Dos cables trenzados por donde las computadoras del carro se hablan entre sí. No midas 5 V ni 12 V fijos ahí: lleva una señal que sube y baja miles de veces por segundo." },
+  "blindaje": { "titulo": "Blindaje", "texto": "Una malla que envuelve un cable de señal para que no le entre ruido. Va conectada a masa de un solo lado." },
+  "paso": { "titulo": "Pin de paso", "texto": "Un pin que solo deja seguir el cable hacia otro lado (un empalme o un conector intermedio). No es ni sensor ni mando." },
+
+  "sonda_lambda": { "titulo": "Sonda lambda", "texto": "El sensor de oxígeno del escape. Le dice a la computadora si la mezcla está rica o pobre para ajustar la gasolina. Tiene un calefactor que consume bastante." },
+  "canister": { "titulo": "Cánister", "texto": "Un recipiente con carbón que guarda los vapores de gasolina del tanque. Una válvula los manda al motor para quemarlos cuando conviene." },
+  "pms": { "titulo": "PMS (punto muerto superior)", "texto": "El punto más alto que alcanza el pistón. La computadora lo usa como referencia para saber cuándo inyectar y dar chispa." },
+  "ckp": { "titulo": "Sensor de cigüeñal (CKP)", "texto": "Lee el giro del cigüeñal y desde dónde arranca cada vuelta. Sin él, el motor no prende. Suele ser de efecto Hall o inductivo." },
+  "cmp": { "titulo": "Sensor de fase / árbol de levas (CMP)", "texto": "Le dice a la computadora en qué tiempo va cada cilindro, para inyectar en el momento justo." },
+  "arbol_de_levas": { "titulo": "Árbol de levas", "texto": "El eje que abre y cierra las válvulas del motor. Hay sensores que leen su posición (fase)." },
+  "rele": { "titulo": "Relé", "texto": "Un interruptor que se maneja solo con un poco de corriente y deja pasar mucha. Así la computadora prende cosas grandes (bomba, ventilador) sin quemarse." },
+  "flex": { "titulo": "Flex / Total Flex", "texto": "El motor funciona con gasolina, con alcohol o con cualquier mezcla de los dos. La computadora se da cuenta sola de la proporción." },
+  "hall": { "titulo": "Sensor de efecto Hall", "texto": "Un sensor que necesita alimentación (suele 5 V o 12 V) y devuelve una señal que salta entre alto y bajo. OJO: a un Hall no se le mide resistencia entre sus pines; se mide con el tester en voltaje o con osciloscopio." },
+  "ntc": { "titulo": "Sensor NTC (temperatura)", "texto": "Un sensor de temperatura cuya resistencia baja cuando se calienta. Se puede comprobar midiendo ohmios en frío y en caliente." }
+ }
+}

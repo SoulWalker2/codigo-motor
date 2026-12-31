@@ -18,6 +18,7 @@ import { NuevaLamina } from './pantallas/NuevaLamina';
 import { Revision } from './pantallas/Revision';
 import { Icono, type NombreIcono } from './pantallas/comunes/Icono';
 import { Pregunta } from './pantallas/comunes/Pregunta';
+import { PantallaAyuda } from './pantallas/comunes/Ayuda';
 
 const PESTANAS: [Pestana, string, NombreIcono][] = [['carros', 'Carros', 'carros'], ['circuito', 'Circuito', 'circuito'], ['computadora', 'Computadora', 'computadora'], ['notas', 'Notas', 'notas']];
 const PANTALLA: Record<Pestana, () => ReactNode> = { carros: () => <Carros />, circuito: () => <Circuito />, computadora: () => <Computadora />, notas: () => <Notas /> };
@@ -26,6 +27,7 @@ function QueCapa({ capa }: { capa: DatosCapa }): ReactNode {
   const auto = useAuto();
   switch (capa.tipo) {
     case 'buscador': return <Buscador inicial={capa.texto} />;
+    case 'ayuda': return <PantallaAyuda tema={capa.tema} />;
     case 'ajustes': return <Ajustes />;
     case 'exportar': return <Exportar />;
     case 'pedido': return <FormPedido />;

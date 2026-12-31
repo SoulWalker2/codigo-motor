@@ -111,3 +111,8 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 
 - `npm audit` marca cuatro avisos moderados en `workbox-build`, que solo trabaja al compilar la web y no va adentro de la app. La corrección que propone vuelve a una versión vieja de `vite-plugin-pwa`: no conviene. Revisar cuando salga una nueva.
 - El instalador de Windows no lleva firma pagada: Windows va a avisar que no lo conoce. Qué hacer está en [5-construir-e-instalar.md](5-construir-e-instalar.md).
+
+## Datos de autos y ayudas (31/12/2026)
+
+- **Botones «?»**: listos y probados. Explican magnitudes, estados y funciones de pin. Falta sumarlos en más pantallas si hace falta.
+- **Diagramas de Simplo**: se abrió la base entera (ver repo privado `codigo-motor-datos`, `ESTADO-EXTRACCION.md`). 8829 páginas VW catalogadas; proceso láminas+OCR+pines armado; un auto de ejemplo validado (`vw-gol-gvi-10-2012`). Falta correr el proceso para todos los autos y marcar las zonas tocables.

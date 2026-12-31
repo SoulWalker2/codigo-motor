@@ -133,3 +133,7 @@ Los dibuja `herramientas/iconos.mjs` en todos los tamaños. Sueltos y sin fondo 
 ## Lo que no va
 
 Pantalla de bienvenida, tutorial, animaciones de entrada, menús de tres puntos con cosas importantes, el logo de Volkswagen y fotos decorativas.
+
+## Los botones «?»
+
+Al lado de una palabra difícil (una magnitud del tester, el estado de un dato, la función de un pin) hay un «?» chico. Se toca y abre una ventana con la explicación en palabras simples, de tú. Los textos están en `datos/glosario.json`; el botón es `src/pantallas/comunes/Ayuda.tsx`. El «?» se ve gris y se prende en ámbar al tocarlo, como todo lo que se toca. Agregar un «?» en otra pantalla es poner `<Ayuda tema="..." />` con un término que exista en el glosario.

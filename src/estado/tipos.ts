@@ -21,6 +21,7 @@ export type ClaseNota = Exclude<TipoEvento, 'medicion' | 'anulacion' | 'pedido_a
 /** Una pantalla completa por encima de las cuatro principales. */
 export type Capa =
   | { tipo: 'buscador'; texto?: string }
+  | { tipo: 'ayuda'; tema: string }
   | { tipo: 'ajustes' }
   | { tipo: 'exportar' }
   | { tipo: 'pedido' }
