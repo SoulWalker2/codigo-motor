@@ -21,7 +21,7 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 - La cabeza, la barra y los bordes del teléfono son oscuros siempre. Así la hora, la batería y el botón de volver de Android se ven en cualquier pantalla (`style: DARK` en `capacitor.config.json`).
 - Navegación abajo, al alcance del pulgar. En pantallas de 900 px o más pasa a la izquierda y la ficha a la derecha.
 - Con el teléfono acostado, igual que en la PC, y los botones del dibujo van a los costados: el alto es para el circuito.
-- Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo.
+- Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo, debajo de la pantalla del tester y antes del campo. Si entran los dos, se ven los dos.
 - La pantalla no se apaga mientras hay una ficha abierta.
 - El teclado del teléfono ya sabe dictar: campos grandes y nada más.
 
@@ -79,7 +79,7 @@ El bloque de medición es el centro de la app:
 
 ## Cables y colores
 
-- Se dibujan con su color, borde oscuro para que el blanco y el amarillo se vean, y la raya como línea central.
+- Se dibujan con su color, y la raya como línea central. El borde depende del color (`bordeDe`, en `src/dominio/colores.ts`): claro y ancho en el negro, que si no se perdería en el fondo; claro y fino en el rojo, el marrón, el verde, el azul y el violeta; del color del fondo en los demás. Con un borde claro ancho, en una PC el rojo parecía rosa, y el rosa también es un color de cable.
 - Siempre llevan también la abreviatura en español (`VE/AM`), y en la ficha el nombre completo («verde con raya amarilla»). Nadie depende solo del color para distinguirlos.
 - Color desconocido: línea a rayas y un «?».
 - Las abreviaturas aparecen al acercarse. Con todo el circuito a la vista solo se leen los códigos de las piezas.

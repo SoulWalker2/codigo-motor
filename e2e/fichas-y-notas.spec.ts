@@ -131,13 +131,19 @@ test('al guardar, el resultado queda a la vista aunque el campo haya estado al b
   await abrirAuto(page);
   await tocarPieza(page, 's1');
   for (const valor of ['3,1', '4,97']) {
-    // El campo asoma apenas por abajo: es el peor caso, porque el resultado sale debajo.
+    // El campo asoma apenas por abajo: es el peor caso, porque el resultado aparece justo encima y empuja.
     await page.locator('[data-prueba="s1-alimentacion"] .campo').evaluate((e) => e.scrollIntoView({ block: 'end' }));
     await medir(page, 's1-alimentacion', valor);
     await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
     await page.waitForTimeout(700); // ya terminó de acomodarse la ficha
     await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
   }
+  // En un teléfono de tamaño común entran los dos: lo que marcó y si está bien.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await medir(page, 's1-alimentacion', '4,97');
+  await page.waitForTimeout(700);
+  await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator('[data-prueba="s1-alimentacion"] .lectura')).toBeInViewport({ ratio: 0.99 });
 });
 
 test('medir en kΩ, marcar infinito y contestar con botones', async ({ page }) => {

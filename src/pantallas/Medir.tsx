@@ -85,6 +85,15 @@ function CarroSano() {
   );
 }
 
+/** Después de guardar: la pantalla del tester y el resultado, si entran juntos. Si no entran, el resultado entero. */
+function mostrarResultado(prueba: Element | null | undefined): void {
+  const resultado = prueba?.querySelector('.veredicto'), tester = prueba?.querySelector('.lectura'), hoja = prueba?.closest('.ficha, .cuerpo');
+  if (!resultado || !tester || !hoja) return;
+  const arriba = hoja.getBoundingClientRect().top + (hoja.querySelector(':scope > header')?.clientHeight ?? 0) + 12, desde = tester.getBoundingClientRect().top, hasta = resultado.getBoundingClientRect().bottom, abajo = hoja.getBoundingClientRect().bottom - 12;
+  if (hasta - desde > abajo - arriba) resultado.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  else if (desde < arriba || hasta > abajo) hoja.scrollBy({ top: desde - arriba, behavior: 'smooth' });
+}
+
 /** Con el teclado abierto queda poco lugar: la ficha usa toda la pantalla mientras se escribe. */
 let salida: ReturnType<typeof setTimeout>;
 const mostrarCampo = () => document.activeElement?.scrollIntoView({ block: 'center' });
@@ -102,7 +111,7 @@ function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
       await anotar({ tipo: 'medicion', texto: nota, sobre: { ...sobre, prueba: p.id }, medicion: { magnitud: p.magnitud, valor, unidad: u, condicion: p.condicion, ...(resultado ? { resultado } : {}) } });
       setTexto('');
       // Cuando la ficha vuelve a su tamaño, el resultado tiene que quedar a la vista.
-      setTimeout(() => aqui.current?.parentElement?.querySelector('.veredicto')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 320);
+      setTimeout(() => mostrarResultado(aqui.current?.closest('.prueba')), 320);
     } catch (e) { await contarError(e, 'No se pudo guardar la medida.'); }
   };
 
@@ -157,8 +166,8 @@ export function BloquePrueba({ prueba: p, sobre, abierta, alternar }: { prueba: 
           </div>
           <Estado de={p.esperado} />
           <AutosSanos prueba={p} />
-          <Formulario prueba={p} sobre={sobre} />
           {ultima && <Veredicto prueba={p} medida={ultima.medicion} />}
+          <Formulario prueba={p} sobre={sobre} />
           <CarroSano />
           {medidas.length > 1 && (
             <details className="antes"><summary>{plural(medidas.length - 1, 'medida anterior', 'medidas anteriores')}</summary>

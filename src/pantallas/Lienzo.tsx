@@ -65,8 +65,10 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     // Mientras se mueve va por la placa de video; al parar se vuelve a dibujar nítido.
     el.classList.add('moviendo');
     clearTimeout(quieto.current);
-    // Lo que se dibuja encima de una lámina tiene que verse igual de grueso de cerca y de lejos. `--z` se cambia recién al parar.
-    quieto.current = setTimeout(() => { el.classList.remove('moviendo'); if (conEscala) el.style.setProperty('--z', String(1 / cam.current.z)); }, 160);
+    // Lo que se dibuja encima de una lámina tiene que verse igual de grueso de cerca y de lejos. `--z` se cambia recién al parar, menos la primera vez.
+    const escalar = () => { if (conEscala) el.style.setProperty('--z', String(1 / cam.current.z)); };
+    if (!el.style.getPropertyValue('--z')) escalar();
+    quieto.current = setTimeout(() => { el.classList.remove('moviendo'); escalar(); }, 160);
   }, [lejos, conEscala]);
 
   const poner = useCallback((c: Camara) => {
