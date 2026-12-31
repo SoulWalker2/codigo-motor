@@ -270,6 +270,19 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
   return t;
 }, conFoto);
 
+await paso('Está en la lista de aplicaciones, con su ícono y su nombre', async () => {
+  const [ancho, alto] = /(\d+)x(\d+)/.exec(sh('wm', 'size')).slice(1).map(Number), medio = String(Math.round(ancho / 2));
+  sh('input', 'keyevent', '3');
+  await hasta('aparece en la lista', async () => {
+    await esperar(1500 * LENTO);
+    sh('uiautomator', 'dump', '/sdcard/ventana.xml');
+    if (/C(ó|&#243;)digo Motor \(prueba\)/.test(sh('cat', '/sdcard/ventana.xml'))) return true;
+    sh('input', 'swipe', medio, String(Math.round(alto * 0.75)), medio, String(Math.round(alto * 0.25)), '250');
+    return false;
+  }, 60 * LENTO);
+  await esperar(1000 * LENTO); foto('12-icono');
+}, conFoto);
+
 const caidas = adb('logcat', '-d', '-b', 'crash').toString();
 const registro = adb('logcat', '-d').toString();
 writeFileSync(join(CAPTURAS, 'telefono-registro.txt'), registro);
