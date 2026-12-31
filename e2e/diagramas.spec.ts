@@ -100,6 +100,26 @@ test('queda guardado, sale en el archivo con su imagen y al quitar la nota se va
   await expect(page.getByText('Este carro todavía no tiene diagramas')).toBeVisible();
 });
 
+test('en otro aparato, el archivo de las notas trae el carro con sus diagramas, y se siguen tocando', async ({ page, browser }) => {
+  await agregarPdf(page);
+  const { archivo } = await exportar(page);
+
+  const otro = await (await browser.newContext()).newPage();
+  await abrir(otro);
+  await pestana(otro, 'Notas');
+  await otro.locator('[data-prueba="abrir-archivo"]').setInputFiles({ name: 'notas-taller.vwnotas', mimeType: '', buffer: archivo });
+  await expect(otro.locator('.avisos')).toContainText('Se agregaron 3 notas');
+  await pestana(otro, 'Carros');
+  await otro.locator('.tarjeta.pegada').getByRole('button', { name: 'Abrir', exact: true }).click();
+  await expect(otro.locator('.cab h1')).toHaveText('Gol G4 2007 1.6');
+  await otro.getByLabel('Elegir lámina').selectOption({ label: 'Inyección, hoja 2' });
+  await tocar(otro, X(4), 200);
+  await expect(otro.locator('.ficha').getByRole('heading', { level: 2 })).toHaveText('Línea que sale de J220');
+  await otro.locator('.ficha').getByRole('button', { name: 'Sigue en la pista 19: Inyección, hoja 3' }).click();
+  await expect(otro.locator('.cab p')).toHaveText('Inyección, hoja 3');
+  await otro.context().close();
+});
+
 test('en un manual largo se busca la hoja por lo que dice', async ({ page }) => {
   await page.getByRole('button', { name: /Abrir un diagrama/ }).click();
   await elegir(page, elPdf());

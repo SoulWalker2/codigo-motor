@@ -32,6 +32,7 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 | Lo exportado pasa `node datos/validar.mjs` | ✔ | Cada prueba que exporta lo revisa |
 | Importar dos veces no duplica | ✔ | `pruebas/notas.test.ts` y `e2e/fichas-y-notas.spec.ts` |
 | Desinstalar, instalar, recuperar, y vuelve todo con fotos | ◐ | En la web, con fotos. En Android 14 y 16, `e2e/aparatos/telefono.mjs`, desde la copia que quedó en Documentos |
+| Ninguna instalación pisa la copia de otra | ◐ | `e2e/aparatos/`, en Android 14 y 16 y en Windows, con una copia ajena puesta antes |
 | El mecánico revisó los textos de advertencia | ○ | Los escribió Claude a partir de `docs/3-datos.md`. Nadie del oficio los leyó |
 
 ## Fase 2: el circuito que se toca
@@ -52,6 +53,7 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 |---|---|---|
 | Sigue el cable tocado y nunca lo une con otro | ◐ | 98,7 % de 5.451 toques en 51 dibujos inventados, y ninguna unión falsa: `herramientas/lineas/LEEME.md`. **Falta con diagramas de verdad** |
 | Abre un PDF, elige hojas y pasa de una a otra | ◐ | `e2e/diagramas.spec.ts`, y en Android 14, 16 y Windows con `e2e/aparatos/`. El PDF es inventado |
+| Sus diagramas pasan a otro aparato con el archivo de las notas | ✔ | `e2e/diagramas.spec.ts` |
 | Endereza la foto de un papel | ◐ | `e2e/diagramas.spec.ts`, con una foto simulada. Falta una de verdad, con sombra y arrugas |
 | Lee los textos de una foto | ◐ | En Android 14 y 16. En la PC y en la web no: ahí solo se buscan los textos de un PDF |
 | Abre lo que llega de otra app | ◐ | `e2e/aparatos/telefono.mjs`, con «Abrir con» y «Compartir». Falta con WhatsApp de verdad |
