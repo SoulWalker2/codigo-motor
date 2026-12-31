@@ -46,7 +46,7 @@ jobs:
       - run: scripts/arrancar-simulador.sh ${{ matrix.android }}
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          node e2e/aparatos/telefono.mjs salida/punta-a-punta-$(node -p "require('./package.json').version")-simulador.apk salida/punta-a-punta-0.0.99-simulador.apk
+          node e2e/aparatos/telefono.mjs salida/codigo-motor-$(node -p "require('./package.json').version")-simulador.apk salida/codigo-motor-0.0.99-simulador.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with: { name: 'telefono-${{ matrix.android }}', path: salida/aparatos, retention-days: 14 }
@@ -68,7 +68,7 @@ jobs:
       - name: Reglas de los archivos
         shell: bash
         run: rustc --test --edition 2021 src-tauri/src/archivos.rs -o salida/reglas.exe && salida/reglas.exe
-      - run: node e2e/aparatos/pc.mjs salida/punta-a-punta-$(node -p "require('./package.json').version")-prueba-instalador.exe salida/punta-a-punta-0.0.99-prueba-instalador.exe
+      - run: node e2e/aparatos/pc.mjs salida/codigo-motor-$(node -p "require('./package.json').version")-prueba-instalador.exe salida/codigo-motor-0.0.99-prueba-instalador.exe
         shell: bash
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 import { servir } from '../scripts/servir.mjs';
 import { abrirAuto, medir, paquete, pestana, tocarPieza } from './ayudas';
 
-const RUTA = '/punta-a-punta/';
+const RUTA = '/codigo-motor/';
 const RAIZ = join(import.meta.dirname, '..');
 
 function compilar(version: string): string {

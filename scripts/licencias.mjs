@@ -21,7 +21,7 @@ export function licencias() {
   const npm = deNpm(), crates = deRust();
   // Muchas licencias son iguales palabra por palabra: cada texto va una sola vez, con todos los que lo usan.
   const textos = Map.groupBy(npm.filter((p) => p.texto), (p) => p.texto);
-  return `Punta a Punta usa programas y letras libres. Gracias a quienes los hicieron.
+  return `Código Motor usa programas y letras libres. Gracias a quienes los hicieron.
 Aquí están sus nombres y sus licencias, en el idioma en que las escribieron.
 
 ${npm.map((p) => `${p.nombre} ${p.version} (${p.licencia})`).join('\n')}

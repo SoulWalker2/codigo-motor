@@ -10,7 +10,7 @@ Abre `diseno/maqueta.html` en el teléfono o en la PC. Es una maqueta que ya se 
 
 ## Qué tienes que hacer
 
-1. En la PC, crea una carpeta nueva y vacía, por ejemplo `C:\Proyectos\punta-a-punta`, y pon adentro el .zip, sin descomprimir.
+1. En la PC, crea una carpeta nueva y vacía, por ejemplo `C:\Proyectos\codigo-motor`, y pon adentro el .zip, sin descomprimir.
 2. Abre la app de escritorio de Claude con la cuenta que va a construir la app. Entra en **Code**, elige **Local** y esa carpeta.
 3. Pega el contenido de `PROMPT.md`.
 
@@ -38,7 +38,7 @@ El mismo prompt sirve en [claude.ai/code](https://claude.ai/code), con el .zip a
 
 ## Cuando tengan los diagramas
 
-1. En la PC, ponlos en `datos-privados/entrada/`. Desde la web o el teléfono, súbelos a la carpeta `entrada/` del repositorio `punta-a-punta-datos`, que es privado: la página de GitHub acepta hasta 25 MB por archivo. Nunca al repositorio público.
+1. En la PC, ponlos en `datos-privados/entrada/`. Desde la web o el teléfono, súbelos a la carpeta `entrada/` del repositorio `codigo-motor-datos`, que es privado: la página de GitHub acepta hasta 25 MB por archivo. Nunca al repositorio público.
 2. En Claude Code escribe `/cargar-diagrama` y di de qué auto es, de qué año y dónde se armó.
 3. Sale un archivo `.vwpack`. Mándalo por WhatsApp y ábrelo desde la app con «Importar».
 

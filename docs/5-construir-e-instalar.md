@@ -8,8 +8,8 @@ Qué se probó de todo esto y qué no está en [8-estado.md](8-estado.md).
 
 | Repositorio | Visibilidad | Qué lleva |
 |---|---|---|
-| `punta-a-punta` | Público | Código, ejemplos, web instalable, versiones para bajar |
-| `punta-a-punta-datos` | **Privado** | Diagramas, paquetes reales, notas y audios. En la PC es la carpeta `datos-privados/` |
+| `codigo-motor` | Público | Código, ejemplos, web instalable, versiones para bajar |
+| `codigo-motor-datos` | **Privado** | Diagramas, paquetes reales, notas y audios. En la PC es la carpeta `datos-privados/` |
 
 El código va público por dos razones: GitHub no cobra las compilaciones en repositorios públicos, y la app puede preguntar si hay versión nueva sin llevar una clave adentro. Los diagramas nunca van ahí.
 
@@ -25,7 +25,7 @@ La persona abre una terminal en la carpeta del proyecto y escribe:
 node herramientas/crear-clave.mjs
 ```
 
-Pide una contraseña dos veces, crea la clave en la carpeta `claves-punta-a-punta` de su usuario, fuera del proyecto, y la carga en GitHub como cuatro secretos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. La contraseña no se muestra ni queda en ningún archivo, y Claude no la ve: solo va a los secretos de GitHub, que la guarda cifrada. Usa Java si está; si no, el OpenSSL que viene con Git.
+Pide una contraseña dos veces, crea la clave en la carpeta `claves-codigo-motor` de su usuario, fuera del proyecto, y la carga en GitHub como cuatro secretos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` y `ANDROID_KEY_PASSWORD`. La contraseña no se muestra ni queda en ningún archivo, y Claude no la ve: solo va a los secretos de GitHub, que la guarda cifrada. Usa Java si está; si no, el OpenSSL que viene con Git.
 
 Si ya hay una clave, no la cambia: pide su contraseña y vuelve a cargar los secretos. Si la clave no es la que firmó las versiones anteriores, se niega.
 
@@ -45,7 +45,7 @@ Para publicar: sube el número en `package.json`, cuenta en `novedades.json` qu�
 
 **Mientras no exista `huella-firma.txt` se publica sin APK**, y la descarga lo dice. Desde que existe, sin un APK firmado con esa clave no se publica nada.
 
-**Versión de prueba.** `npm run android` y `npm run windows` arman copias que se instalan al lado de la definitiva, con otro nombre («Punta (prueba)»), otro identificador y sus propios datos. Sirven para probar sin fijar nada. El APK de prueba se firma con una clave que se inventa cada máquina: uno hecho en otra PC no se instala encima, hay que desinstalar el anterior.
+**Versión de prueba.** `npm run android` y `npm run windows` arman copias que se instalan al lado de la definitiva, con otro nombre («Código Motor (prueba)»), otro identificador y sus propios datos. Sirven para probar sin fijar nada. El APK de prueba se firma con una clave que se inventa cada máquina: uno hecho en otra PC no se instala encima, hay que desinstalar el anterior.
 
 **En cada cambio:** pruebas, validador de datos y web de prueba.
 

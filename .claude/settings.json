@@ -7,6 +7,7 @@
       "Read(**/*.pfx)",
       "Read(**/.env)",
       "Read(**/.env.*)",
+      "Read(~/claves-codigo-motor/**)",
       "Read(~/claves-punta-a-punta/**)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",

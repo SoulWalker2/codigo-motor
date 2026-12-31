@@ -1,4 +1,4 @@
-# Punta a Punta
+# Código Motor
 
 App para un taller mecánico: tocas un cable o una pieza y ves qué es, a dónde va y cuánto debe medir. Funciona sin internet en el teléfono (Android), en la PC (Windows) y en el navegador.
 

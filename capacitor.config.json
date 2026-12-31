@@ -1,6 +1,6 @@
 {
-  "appId": "app.puntaapunta.taller",
-  "appName": "Punta a Punta",
+  "appId": "app.codigomotor.taller",
+  "appName": "Código Motor",
   "webDir": "dist",
   "server": {
     "hostname": "localhost",

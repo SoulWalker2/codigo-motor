@@ -13,19 +13,19 @@ import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUn
 
 const [instalador, siguiente] = process.argv.slice(2);
 if (!instalador || process.platform !== 'win32') { console.error('Uso, en Windows: node e2e/aparatos/pc.mjs <instalador.exe> [<versión siguiente>.exe]'); process.exit(2); }
-const PUERTO = 9333, CARPETA = join(process.env.LOCALAPPDATA, 'Punta (prueba)'), PROGRAMA = join(CARPETA, 'punta-a-punta.exe');
+const PUERTO = 9333, CARPETA = join(process.env.LOCALAPPDATA, 'Código Motor (prueba)'), PROGRAMA = join(CARPETA, 'codigo-motor.exe');
 
 const ps = (guion) => spawnSync('powershell', ['-NoProfile', '-Command', guion], { encoding: 'utf8' }).stdout.trim();
 const DOCUMENTOS = ps("[Environment]::GetFolderPath('MyDocuments')"), COPIA = join(DOCUMENTOS, 'respaldo-taller.vwnotas');
 const instalar = (exe) => { const r = spawnSync(exe, ['/S']); exigir(r.status === 0, `El instalador terminó con ${r.status}`); };
 const pantalla = (nombre) => ps(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.SystemInformation]::VirtualScreen; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size); $i.Save('${join(CAPTURAS, `pc-${nombre}.png`)}')`);
-const corriendo = () => ps("(Get-Process punta-a-punta -ErrorAction SilentlyContinue).Count") > 0;
+const corriendo = () => ps("(Get-Process codigo-motor -ErrorAction SilentlyContinue).Count") > 0;
 
 // Para manejar la ventana desde afuera hay que pedirle a WebView2 que abra un puerto. Con una variable alcanza, salvo que se corra
 // como administrador, que es el caso de GitHub: ahí la ignora y hay que dejarlo escrito en el registro.
 const PEDIDO = `--remote-debugging-port=${PUERTO}`, REGISTRO = ['HKLM', 'HKCU'].map((r) => `${r}\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments`);
-for (const r of REGISTRO) spawnSync('reg', ['add', r, '/v', 'punta-a-punta.exe', '/t', 'REG_SZ', '/d', PEDIDO, '/f']);
-process.on('exit', () => { for (const r of REGISTRO) spawnSync('reg', ['delete', r, '/v', 'punta-a-punta.exe', '/f']); });
+for (const r of REGISTRO) spawnSync('reg', ['add', r, '/v', 'codigo-motor.exe', '/t', 'REG_SZ', '/d', PEDIDO, '/f']);
+process.on('exit', () => { for (const r of REGISTRO) spawnSync('reg', ['delete', r, '/v', 'codigo-motor.exe', '/f']); });
 
 let page, navegador;
 async function abrir() {
@@ -36,7 +36,7 @@ async function abrir() {
 }
 /** Como la X de la ventana: se le pide que cierre, no se la mata. */
 async function cerrar() {
-  ps('Get-Process punta-a-punta | ForEach-Object { [void]$_.CloseMainWindow() }');
+  ps('Get-Process codigo-motor | ForEach-Object { [void]$_.CloseMainWindow() }');
   await hasta('el programa termina', () => !corriendo(), 20);
   await navegador.close().catch(() => {});
   await esperar(1500);

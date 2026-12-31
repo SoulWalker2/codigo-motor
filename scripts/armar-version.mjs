@@ -3,7 +3,7 @@
 //
 //   node scripts/armar-version.mjs <carpeta con el apk y el exe> <dirección de la descarga> <página> <salida>
 //
-// La dirección es la de la versión en GitHub, por ejemplo https://github.com/CUENTA/punta-a-punta/releases/download/v0.0.2
+// La dirección es la de la versión en GitHub, por ejemplo https://github.com/CUENTA/codigo-motor/releases/download/v0.0.2
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';

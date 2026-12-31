@@ -14,7 +14,7 @@ import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUn
 
 const [apk, apkNuevo] = process.argv.slice(2);
 if (!apk) { console.error('Uso: node e2e/aparatos/telefono.mjs <app.apk> [<versión siguiente>.apk]'); process.exit(2); }
-const APP = 'app.puntaapunta.taller.prueba', ACTIVIDAD = `${APP}/app.puntaapunta.taller.MainActivity`;
+const APP = 'app.codigomotor.taller.prueba', ACTIVIDAD = `${APP}/app.codigomotor.taller.MainActivity`;
 const LENTO = Number(process.env.LENTO ?? 1); // sin aceleración, el simulador va muchas veces más despacio
 
 function adb(...args) {

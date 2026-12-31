@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Punta a Punta",
+  "productName": "Código Motor",
   "version": "../package.json",
-  "identifier": "app.puntaapunta.taller",
+  "identifier": "app.codigomotor.taller",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Punta a Punta",
+        "title": "Código Motor",
         "width": 1200,
         "height": 800,
         "minWidth": 380,

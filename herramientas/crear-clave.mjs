@@ -4,7 +4,7 @@
 //   node herramientas/crear-clave.mjs
 //
 // La corre la PERSONA en una terminal, porque pide una contraseña que Claude no
-// tiene que ver. Guarda la clave en la carpeta «claves-punta-a-punta» de tu
+// tiene que ver. Guarda la clave en la carpeta «claves-codigo-motor» de tu
 // usuario, fuera del proyecto. Si ya hay una, no la cambia: la vuelve a cargar.
 
 import { spawnSync } from 'node:child_process';
@@ -15,10 +15,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const CARPETA = join(homedir(), 'claves-punta-a-punta');
-const CLAVE = join(CARPETA, 'punta-a-punta.p12');
+const CARPETA = join(homedir(), 'claves-codigo-motor');
+const CLAVE = join(CARPETA, 'codigo-motor.p12');
 const HUELLA = join(RAIZ, 'huella-firma.txt');
-const ALIAS = 'punta';
+const ALIAS = 'motor';
 
 function salir(texto) { console.error(`\n✘ ${texto}`); process.exit(1); }
 
@@ -67,12 +67,12 @@ function crearClave(keytool, openssl, secreto) {
   let r;
   if (keytool) {
     r = corre(keytool, ['-genkeypair', '-keystore', nueva, '-storetype', 'PKCS12', '-alias', ALIAS, '-keyalg', 'RSA', '-keysize', '4096',
-      '-validity', '10000', '-dname', 'CN=Punta a Punta', '-storepass:env', 'PP_CLAVE', '-keypass:env', 'PP_CLAVE'], { secreto });
+      '-validity', '10000', '-dname', 'CN=Codigo Motor', '-storepass:env', 'PP_CLAVE', '-keypass:env', 'PP_CLAVE'], { secreto });
   } else {
     const tmp = mkdtempSync(join(CARPETA, 'tmp-'));
     try {
       const k = join(tmp, 'k.pem'), c = join(tmp, 'c.pem');
-      r = corre(openssl, ['req', '-x509', '-newkey', 'rsa:4096', '-sha256', '-days', '10000', '-subj', '/CN=Punta a Punta',
+      r = corre(openssl, ['req', '-x509', '-newkey', 'rsa:4096', '-sha256', '-days', '10000', '-subj', '/CN=Codigo Motor',
         '-keyout', k, '-out', c, '-passout', 'env:PP_CLAVE'], { secreto });
       if (r.status === 0) r = corre(openssl, ['pkcs12', '-export', '-inkey', k, '-in', c, '-name', ALIAS, '-out', nueva,
         '-passin', 'env:PP_CLAVE', '-passout', 'env:PP_CLAVE'], { secreto });

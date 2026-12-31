@@ -86,9 +86,9 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 - **Se usó entera en teléfonos simulados con Android 14 y 16**, en modo avión: `e2e/aparatos/telefono.mjs`, en GitHub, porque la nube no puede acelerar el simulador. Toca con el dedo, guarda, cierra, actualiza encima, lee una etiqueta y un código de barras, y recupera la copia. En uno con Android 11 y un navegador interno viejo, explica qué actualizar.
 - **Todavía no se abrió en un teléfono de verdad.**
 
-## Lo que todavía no se puede cambiar y hay que decidir antes
+## Lo que después no se puede cambiar
 
-- **El nombre y el `appId`.** Hoy es `app.puntaapunta.taller`. Se pueden cambiar hasta que el mecánico instale la primera versión firmada. Después, no.
+- **El nombre y el `appId`.** La persona eligió «Código Motor» el 30/12/2026, y el identificador es `app.codigomotor.taller`. Se pueden cambiar hasta que el mecánico instale la primera versión firmada. Después, no.
 - **La clave de firma.** La crea una persona, en una PC, con `node herramientas/crear-clave.mjs`. Sin ella se publica la web y el .exe, pero no el APK.
 
 ## Lo que escribió Claude y tiene que revisar alguien del oficio

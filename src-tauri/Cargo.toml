@@ -1,11 +1,11 @@
 [package]
-name = "punta-a-punta"
+name = "codigo-motor"
 version = "0.0.0" # la que vale está en package.json
 edition = "2021"
 publish = false
 
 [lib]
-name = "punta_a_punta_lib"
+name = "codigo_motor_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

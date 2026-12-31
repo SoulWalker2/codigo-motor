@@ -1,4 +1,4 @@
-package app.puntaapunta.taller;
+package app.codigomotor.taller;
 
 import android.content.Intent;
 import android.database.Cursor;

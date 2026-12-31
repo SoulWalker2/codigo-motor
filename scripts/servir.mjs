@@ -3,7 +3,7 @@
 //
 //   node scripts/servir.mjs [carpeta] [puerto] [ruta]
 //
-// Con ruta («/punta-a-punta/») imita a GitHub Pages, donde la app no está en la raíz.
+// Con ruta («/codigo-motor/») imita a GitHub Pages, donde la app no está en la raíz.
 
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';

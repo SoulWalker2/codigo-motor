@@ -14,7 +14,7 @@ const html = `<!DOCTYPE html>
 <html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
-<title>Punta a Punta</title>
+<title>Código Motor</title>
 <meta name="claude:search" content="App para un taller mecánico: se toca un cable o una pieza de un circuito eléctrico de auto y se ve qué es, a dónde va y cuánto debe medir con el tester. Dibujo del circuito con cables de colores que se sigue de punta a punta, fichas de piezas, computadora del motor con sus pines, búsqueda de cortes y notas. Trae un auto inventado para practicar. Interfaz blanca, gris y negra.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#FFFFFF">

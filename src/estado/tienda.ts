@@ -102,7 +102,7 @@ async function ocupado<T>(texto: string, hacer: () => Promise<T>): Promise<T> {
 
 // ---------------------------------------------------------------- Ajustes
 
-const CLAVE_TEMA = 'punta-tema';
+const CLAVE_TEMA = 'codigo-motor-tema';
 function temaInicial(): Tema {
   try { const t = localStorage.getItem(CLAVE_TEMA); if (t === 'claro' || t === 'oscuro') return t; } catch { /* sin permiso */ }
   return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';

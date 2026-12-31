@@ -27,7 +27,7 @@ npm run build
 npx cap sync android
 if [ "$tipo" = definitivo ]; then
   (cd android && ./gradlew assembleRelease --no-daemon --console=plain)
-  apk="$salida/punta-a-punta-$version.apk"
+  apk="$salida/codigo-motor-$version.apk"
   cp android/app/build/outputs/apk/release/app-release.apk "$apk"
   node scripts/comparar-huella.mjs "$apk"
 else
@@ -38,7 +38,7 @@ else
     node -e 'const fs = require("fs"), r = "android/app/src/main/assets/capacitor.config.json", c = JSON.parse(fs.readFileSync(r)); c.android.webContentsDebuggingEnabled = true; fs.writeFileSync(r, JSON.stringify(c))'
   fi
   (cd android && ./gradlew assemblePrueba "${opciones[@]}" --no-daemon --console=plain)
-  apk="$salida/punta-a-punta-$version-$tipo.apk"
+  apk="$salida/codigo-motor-$version-$tipo.apk"
   cp android/app/build/outputs/apk/prueba/app-prueba.apk "$apk"
 fi
 echo "✔ $apk"

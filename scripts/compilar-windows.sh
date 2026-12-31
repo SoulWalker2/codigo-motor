@@ -16,5 +16,5 @@ destino=src-tauri/target
 [ "$(uname -s)" = Linux ] && { opciones+=(--target x86_64-pc-windows-gnu); destino=src-tauri/target/x86_64-pc-windows-gnu; }
 rm -rf "$destino/release/bundle/nsis"
 npx tauri build --bundles nsis "${opciones[@]}"
-cp "$destino"/release/bundle/nsis/*-setup.exe "$salida/punta-a-punta-$version$sufijo-instalador.exe"
-echo "✔ $salida/punta-a-punta-$version$sufijo-instalador.exe"
+cp "$destino"/release/bundle/nsis/*-setup.exe "$salida/codigo-motor-$version$sufijo-instalador.exe"
+echo "✔ $salida/codigo-motor-$version$sufijo-instalador.exe"

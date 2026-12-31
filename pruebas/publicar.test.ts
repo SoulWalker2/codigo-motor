@@ -9,7 +9,7 @@ import { revisarVersion } from '../scripts/hay-version.mjs';
 import { leerVersion } from '../src/datos/version';
 
 const A = 'a'.repeat(64), B = 'b'.repeat(64);
-const salida = (...h: string[]) => h.map((x, i) => `Signer #${i + 1} certificate DN: CN=Punta a Punta\nSigner #${i + 1} certificate SHA-256 digest: ${x}\nSigner #${i + 1} certificate SHA-1 digest: ${x.slice(0, 40)}`).join('\n');
+const salida = (...h: string[]) => h.map((x, i) => `Signer #${i + 1} certificate DN: CN=Codigo Motor\nSigner #${i + 1} certificate SHA-256 digest: ${x}\nSigner #${i + 1} certificate SHA-1 digest: ${x.slice(0, 40)}`).join('\n');
 
 describe('la firma del APK', () => {
   it('deja pasar solo la clave de siempre', () => {
@@ -61,9 +61,9 @@ describe('cuándo se publica', () => {
 });
 
 describe('el aviso de versión nueva', () => {
-  const publicada = armarVersion({ version: '0.0.2', novedades: ['Algo'], fecha: '2026-12-30', descarga: 'https://github.com/x/y/releases/download/v0.0.2', pagina: 'https://github.com/x/y/releases/tag/v0.0.2', archivos: [{ nombre: 'punta-a-punta-0.0.2.apk', datos: new Uint8Array(10) }] });
+  const publicada = armarVersion({ version: '0.0.2', novedades: ['Algo'], fecha: '2026-12-30', descarga: 'https://github.com/x/y/releases/download/v0.0.2', pagina: 'https://github.com/x/y/releases/tag/v0.0.2', archivos: [{ nombre: 'codigo-motor-0.0.2.apk', datos: new Uint8Array(10) }] });
   it('cada aparato recibe su archivo, y el que no tiene no recibe nada', () => {
-    expect(publicada.apk).toEqual({ url: 'https://github.com/x/y/releases/download/v0.0.2/punta-a-punta-0.0.2.apk', tamano: 10, sha256: '01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca' });
+    expect(publicada.apk).toEqual({ url: 'https://github.com/x/y/releases/download/v0.0.2/codigo-motor-0.0.2.apk', tamano: 10, sha256: '01d448afd928065458cf670b60f5a594d735af0172c8d67f22a81680132681ca' });
     expect(leerVersion(publicada, '0.0.1', 'android')).toEqual({ version: '0.0.2', novedades: ['Algo'], enlace: publicada.apk!.url, tamano: 10 });
     expect(leerVersion(publicada, '0.0.1', 'windows')).toBeNull();
   });

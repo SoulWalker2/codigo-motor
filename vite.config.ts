@@ -37,7 +37,7 @@ export default defineConfig(({ mode }) => {
         includeAssets: ['icono.svg', 'icono-192.png'],
         workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,pfb,ttf,txt}'], navigateFallback: 'index.html', maximumFileSizeToCacheInBytes: 6_000_000 },
         manifest: {
-          id: './', name: 'Punta a Punta', short_name: 'Punta a Punta', lang: 'es', start_url: './', scope: './', display: 'standalone',
+          id: './', name: 'Código Motor', short_name: 'Código Motor', lang: 'es', start_url: './', scope: './', display: 'standalone',
           description: 'Toca un cable o una pieza y mira qué es, a dónde va y cuánto debe medir.', background_color: '#DCE2E6', theme_color: '#FFFFFF',
           icons: [{ src: 'icono-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icono-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icono-recortable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
         },
