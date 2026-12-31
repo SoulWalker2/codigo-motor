@@ -1,6 +1,6 @@
 // El circuito, dibujado desde los datos del paquete.
 import { memo } from 'react';
-import { abrevColor, colorDe, infoColor } from '../dominio/colores';
+import { abrevColor, bordeDe, colorDe, infoColor } from '../dominio/colores';
 import { medioDeRuta } from '../dominio/geometria';
 import { verPin } from '../dominio/textos';
 import type { Circuito, Coord, Pieza, PiezaDibujada } from '../dominio/tipos';
@@ -39,7 +39,7 @@ export const DibujoCircuito = memo(function DibujoCircuito({ circuito, piezas, e
         if (!puntos) return null;
         const c = colorDe(k, ensamblado), d = camino(puntos);
         return (
-          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`}>
+          <g key={k.id} data-cable={k.id} data-color={abrevColor(c)} className={`cb borde-${bordeDe(c.base)} ${vivo(k.id) ? 'vivo' : ''} ${c.base ? '' : 'sincolor'} ${encendido?.sentido?.get(k.id) === -1 ? 'al-reves' : ''}`}>
             <path className="borde" d={d} />
             <path className="base" d={d} style={c.base ? { stroke: infoColor(c.base).hex } : undefined} />
             {c.raya && <path className="raya" d={d} style={{ stroke: infoColor(c.raya).hex }} />}

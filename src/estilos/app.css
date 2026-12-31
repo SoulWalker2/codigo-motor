@@ -187,7 +187,10 @@ svg.dibujo { overflow: visible; }
 .brillo > :nth-child(2) { stroke-width: 42; stroke-opacity: .18; }
 .brillo > :nth-child(3) { stroke-width: 28; stroke-opacity: .34; }
 .cb path { fill: none; stroke-linejoin: round; }
+/* Qué borde le toca a cada color: bordeDe, en src/dominio/colores.ts. */
 .cb .borde { stroke: var(--borde-cable); stroke-width: 9; }
+.borde-fino .borde { stroke-width: 7.6; }
+.borde-oscuro .borde { stroke: var(--papel); }
 .cb .base { stroke-width: 6; }
 .cb .raya { stroke-width: 2.4; }
 .cb.sincolor .base { stroke: var(--papel); stroke-dasharray: 10 7; }

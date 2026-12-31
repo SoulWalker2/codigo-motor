@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buscar, listaDePiezas, type Hallazgo } from '../src/dominio/buscar';
-import { abrevColor, cambianEntre, colorDe, nombreColor, traducir } from '../src/dominio/colores';
+import { COLORES, abrevColor, bordeDe, cambianEntre, colorDe, nombreColor, traducir } from '../src/dominio/colores';
 import { buscarEtiqueta, distancia, parecenNumeros, proponerDesdeFoto, verNumero } from '../src/dominio/etiqueta';
 import { cableCercano, cajaDe, medioDeRuta, queToco, zonaCercana } from '../src/dominio/geometria';
 import { INFINITO, comparar, compararSiNo, enEscala, esDeSiONo, escalaDe, escalasDe, leerNumero, puntasAlReves, rango, unidadDe, verMedida } from '../src/dominio/medir';
@@ -42,6 +42,14 @@ describe('buscador', () => {
 });
 
 describe('colores', () => {
+  it('el borde claro va ancho solo en el negro, y los colores claros no lo llevan', () => {
+    expect(Object.fromEntries(COLORES.map((c) => [c.es, bordeDe(c.iec)]))).toEqual({
+      negro: 'ancho', marrón: 'fino', rojo: 'fino', verde: 'fino', azul: 'fino', violeta: 'fino',
+      naranja: 'oscuro', amarillo: 'oscuro', gris: 'oscuro', blanco: 'oscuro', rosa: 'oscuro', turquesa: 'oscuro',
+    });
+    expect(bordeDe(null)).toBe('ancho'); // sin color cargado: a rayas, y tiene que verse
+  });
+
   it('se dicen en español y la raya concuerda', () => {
     expect(nombreColor({ base: 'GN', raya: 'YE' })).toBe('verde con raya amarilla');
     expect(nombreColor({ base: 'BN', raya: 'BK' })).toBe('marrón con raya negra');
