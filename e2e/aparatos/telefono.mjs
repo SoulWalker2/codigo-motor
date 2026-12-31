@@ -116,6 +116,12 @@ await paso('Con el dedo: abre el auto, toca S1 y guarda lo que marcó', async ()
   await dedo(prueba.getByRole('button', { name: 'Guardar' }));
   await page.locator('.veredicto').waitFor();
   exigir((await page.locator('.veredicto').innerText()).includes('dentro'), 'No dijo que está dentro');
+  // El teclado de verdad tarda en irse. Cuando termina, se ven enteros el tester y el resultado.
+  await hasta('el tester y el resultado quedan a la vista', () => page.evaluate(() => {
+    const caja = (q) => document.querySelector(q).getBoundingClientRect(), desde = caja('.ficha > header').bottom - 2, tope = caja('.ficha').bottom + 2;
+    return caja('[data-prueba="s1-alimentacion"] .lectura').top >= desde && caja('.veredicto').bottom <= tope && caja('.veredicto').top >= desde;
+  }), 15 * LENTO);
+  await esperar(400 * LENTO);
   foto('4-medida');
 }, { imprescindible: true, ...conFoto });
 

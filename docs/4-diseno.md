@@ -21,7 +21,7 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 - La cabeza, la barra y los bordes del teléfono son oscuros siempre. Así la hora, la batería y el botón de volver de Android se ven en cualquier pantalla (`style: DARK` en `capacitor.config.json`).
 - Navegación abajo, al alcance del pulgar. En pantallas de 900 px o más pasa a la izquierda y la ficha a la derecha.
 - Con el teléfono acostado, igual que en la PC, y los botones del dibujo van a los costados: el alto es para el circuito.
-- Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo, debajo de la pantalla del tester y antes del campo. Si entran los dos, se ven los dos.
+- Después de guardar una medida, el resultado queda a la vista sin tener que buscarlo, debajo de la pantalla del tester y antes del campo. Si entran los dos, se ven los dos; si no, el resultado entero y la aguja. La ficha se acomoda recién cuando el teclado terminó de irse (`mostrarResultado`, en `src/pantallas/Medir.tsx`).
 - La pantalla no se apaga mientras hay una ficha abierta.
 - El teclado del teléfono ya sabe dictar: campos grandes y nada más.
 

@@ -85,13 +85,22 @@ function CarroSano() {
   );
 }
 
-/** Después de guardar: la pantalla del tester y el resultado, si entran juntos. Si no entran, el resultado entero. */
+/** Después de guardar: la pantalla del tester y el resultado, si entran juntos. Si no entran, el resultado entero y lo que se pueda del tester. */
 function mostrarResultado(prueba: Element | null | undefined): void {
-  const resultado = prueba?.querySelector('.veredicto'), tester = prueba?.querySelector('.lectura'), hoja = prueba?.closest('.ficha, .cuerpo');
-  if (!resultado || !tester || !hoja) return;
-  const arriba = hoja.getBoundingClientRect().top + (hoja.querySelector(':scope > header')?.clientHeight ?? 0) + 12, desde = tester.getBoundingClientRect().top, hasta = resultado.getBoundingClientRect().bottom, abajo = hoja.getBoundingClientRect().bottom - 12;
-  if (hasta - desde > abajo - arriba) resultado.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  else if (desde < arriba || hasta > abajo) hoja.scrollBy({ top: desde - arriba, behavior: 'smooth' });
+  const hoja = prueba?.closest('.ficha, .cuerpo');
+  if (!prueba || !hoja) return;
+  const acomodar = () => {
+    const resultado = prueba.querySelector('.veredicto')?.getBoundingClientRect(), tester = prueba.querySelector('.lectura')?.getBoundingClientRect(), marco = hoja.getBoundingClientRect();
+    if (!resultado || !tester) return;
+    const arriba = (hoja.querySelector(':scope > header')?.getBoundingClientRect().bottom ?? marco.top) + 6, abajo = marco.bottom - 6;
+    if (resultado.bottom - tester.top > abajo - arriba) hoja.scrollBy({ top: Math.min(resultado.bottom - abajo, resultado.top - arriba), behavior: 'smooth' });
+    else if (tester.top < arriba || resultado.bottom > abajo) hoja.scrollBy({ top: tester.top - arriba, behavior: 'smooth' });
+  };
+  // El teclado se va y la ficha vuelve a su tamaño de a poco, y cada teléfono tarda distinto: se acomoda cuando deja de cambiar.
+  let turno: ReturnType<typeof setTimeout>;
+  const mira = new ResizeObserver(() => { clearTimeout(turno); turno = setTimeout(acomodar, 160); });
+  mira.observe(hoja);
+  setTimeout(() => mira.disconnect(), 1600);
 }
 
 /** Con el teclado abierto queda poco lugar: la ficha usa toda la pantalla mientras se escribe. */
@@ -110,8 +119,7 @@ function Formulario({ prueba: p, sobre }: { prueba: Prueba; sobre: Sobre }) {
     try {
       await anotar({ tipo: 'medicion', texto: nota, sobre: { ...sobre, prueba: p.id }, medicion: { magnitud: p.magnitud, valor, unidad: u, condicion: p.condicion, ...(resultado ? { resultado } : {}) } });
       setTexto('');
-      // Cuando la ficha vuelve a su tamaño, el resultado tiene que quedar a la vista.
-      setTimeout(() => mostrarResultado(aqui.current?.closest('.prueba')), 320);
+      mostrarResultado(aqui.current?.closest('.prueba'));
     } catch (e) { await contarError(e, 'No se pudo guardar la medida.'); }
   };
 

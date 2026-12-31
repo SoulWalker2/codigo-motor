@@ -138,10 +138,12 @@ test('al guardar, el resultado queda a la vista aunque el campo haya estado al b
     await page.waitForTimeout(700); // ya terminó de acomodarse la ficha
     await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
   }
-  // En un teléfono de tamaño común entran los dos: lo que marcó y si está bien.
-  await page.setViewportSize({ width: 390, height: 844 });
+  // En un teléfono de tamaño común entran los dos: lo que marcó y si está bien. El teclado tarda en irse, y recién ahí hay lugar.
+  await page.setViewportSize({ width: 390, height: 520 });
   await medir(page, 's1-alimentacion', '4,97');
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(900);
   await expect(page.locator('.veredicto')).toBeInViewport({ ratio: 0.99 });
   await expect(page.locator('[data-prueba="s1-alimentacion"] .lectura')).toBeInViewport({ ratio: 0.99 });
 });
