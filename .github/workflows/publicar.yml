@@ -25,6 +25,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: v
         run: node scripts/hay-version.mjs >> "$GITHUB_OUTPUT"
+      # La dirección de la página sale del nombre del repositorio y queda escrita en la app. GitHub no la redirige si después
+      # se cambia el nombre: lo instalado dejaría de ver las versiones nuevas.
+      - name: ¿El repositorio se llama como la app?
+        if: steps.v.outputs.nueva == 'true'
+        run: |
+          repo=${GITHUB_REPOSITORY#*/}; app=$(node -p "require('./package.json').name")
+          [ "$repo" = "$app" ] || {
+            echo "::error::El repositorio se llama «$repo» y la app «$app». Cámbialo en GitHub, Settings, General, Repository name. Después corre esto de nuevo desde Actions, Publicar, «Run workflow»."
+            exit 1
+          }
       # Antes de publicar nada: sin la página, la app no se entera de que hay una versión nueva.
       - name: ¿Está activada la página web?
         if: steps.v.outputs.nueva == 'true'

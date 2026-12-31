@@ -41,7 +41,7 @@ Después hay que hacer **dos copias**: la carpeta en un pendrive y la contraseñ
 
 Para publicar: sube el número en `package.json`, cuenta en `novedades.json` qué trae (en español simple, es lo que lee el mecánico) y pasa el cambio a `main`.
 
-**Antes de la primera** hay que activar la página en GitHub: *Settings, Pages, Source: GitHub Actions*. Si falta, la compilación lo dice y no publica nada.
+**Antes de la primera**, el repositorio tiene que llamarse como la app, `codigo-motor`, y hay que activar la página en GitHub: *Settings, Pages, Source: GitHub Actions*. Si falta una de las dos cosas, la compilación lo dice y no publica nada. El nombre va primero porque de él sale la dirección donde la app busca versiones nuevas, y [GitHub no redirige esa dirección](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository) si el nombre cambia después.
 
 **Mientras no exista `huella-firma.txt` se publica sin APK**, y la descarga lo dice. Desde que existe, sin un APK firmado con esa clave no se publica nada.
 
