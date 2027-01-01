@@ -90,7 +90,7 @@ export async function leerTrazos(franja: (y: number, alto: number) => Uint8Clamp
     const largas = rectas.filter((r) => r.h === h && largo(r) > lado / 12).sort((p, q) => p.m - q.m), m = largas[largas.length >> 1]?.m ?? 0;
     for (const r of rectas) if (r.h === h && largo(r) < lado / 30) { r.c += (r.m - m) * largo(r) / 2; r.m = m; }
   }
-  const juntas = unirDobles(rectas, Math.max(3, grueso)), letra = letraDe(lado), pasa = (r: Recta, k: Caja) => { const c = cruza(r, k, 0); return c !== null && r.a < c[0] - letra / 2 && r.b > c[1] + letra / 2; };
+  const juntas = unirCortadas(unirDobles(rectas, Math.max(3, grueso) + 0.5)), letra = letraDe(lado), pasa = (r: Recta, k: Caja) => { const c = cruza(r, k, 0); return c !== null && r.a < c[0] - letra / 2 && r.b > c[1] + letra / 2; };
   const hay = tintaEn(tinta, ancho, alto), masas = juntas.flatMap((r) => (['a', 'b'] as const).flatMap((q) => { const m = masaDe(hay, letra, r, q); return m === null ? [] : [{ r, m, q }]; }));
   const llenas = buscarLlenas(claro, cols, papelCerca(papel, columnas), elDe(0.9), ancho, letra, rotulos).filter((k) =>
     // Ni una letra grande de un título.
@@ -214,6 +214,29 @@ function unirDobles(rectas: Recta[], junto: number): Recta[] {
     }
   }
   return orden.filter((r) => !fuera.has(r));
+}
+
+/** Un cable que pasa por debajo de otro más ancho, de borde oscuro y centro claro, se ve cortado justo ahí. Son dos pedazos del mismo. */
+function unirCortadas(rectas: Recta[]): Recta[] {
+  const fuera = new Set<Recta>(), parecidas = (p: Recta, q: Recta) => Math.abs(p.g - q.g) <= Math.max(1.5, Math.max(p.g, q.g) * 0.3);
+  for (const h of [true, false]) {
+    const inicios = rectas.filter((r) => r.h === h).sort((p, q) => p.c - q.c), anchas = rectas.filter((r) => r.h !== h && r.g > 4);
+    if (!anchas.length) continue;
+    const desde = (v: number): number => { let i = 0, j = inicios.length; while (i < j) { const m = (i + j) >> 1; if (inicios[m]!.c < v) i = m + 1; else j = m; } return i; };
+    for (const p of [...inicios].sort((m, n) => m.a - n.a)) while (!fuera.has(p)) {
+      const v = centro(p, p.b), roce = Math.max(1.5, p.g * 0.2);
+      let q: Recta | undefined;
+      for (let i = desde(v - roce - 1); i < inicios.length && inicios[i]!.c <= v + roce + 1 && !q; i++) {
+        const o = inicios[i]!, hueco = o.a - p.b;
+        if (o !== p && !fuera.has(o) && hueco > 0 && hueco < 20 && parecidas(p, o) && Math.abs(o.c - centro(p, o.a)) <= roce && anchas.some((k) => v > k.a && v < k.b && Math.abs(centro(k, v) - (p.b + o.a) / 2) <= (k.g - hueco) / 2 + 1)) q = o;
+      }
+      if (!q) break;
+      const fin = centro(q, q.b);
+      p.m = (fin - p.c) / (q.b - p.a); p.b = q.b;
+      fuera.add(q);
+    }
+  }
+  return fuera.size ? rectas.filter((r) => !fuera.has(r)) : rectas;
 }
 
 const tintaEn = (tinta: Uint8Array, ancho: number, alto: number) => (px: number, py: number): boolean => { const i = Math.round(px - 0.5), j = Math.round(py - 0.5); return i >= 0 && j >= 0 && i < ancho && j < alto && tinta[j * ancho + i] === 1; };
@@ -448,12 +471,17 @@ export function seguirLinea(t: Trazos, marcadas: ZonaPx[], x: number, y: number,
     const corta = largo(pata) < minimo * 2 || deLetras(pata);
     if (bordes.has(pata) || bordes.has(lomo) || largo(lomo) < minimo * 2 || (corta && !textoAdelante(pata, cual === 'a' ? 'b' : 'a', rotulos)?.corta) || Math.abs(pata.g - lomo.g) > Math.max(1.5, Math.max(pata.g, lomo.g) * 0.4)) return false;
     const s = cual === 'a' ? -1 : 1, v = centro(pata, pata[cual]), u = centro(lomo, v), medio = (o: Recta) => Math.abs(centro(o, u) - v) < Math.max(3, grueso);
-    for (let q = pata[cual] - s; (u - q) * s > 0; q += s) if (!hay(...(pata.h ? [q, v] : [v, q]) as Coord)) return false;
-    // Si del otro lado la línea sigue, aunque sea a rayitas, es un cruce. Una que ya dobló o se unió a otra cosa no viene de acá.
-    // Si hay un texto, es el número de un pin: esto es el borde de una pieza.
-    const suelta = (o: Recta, q: number) => !perpendiculares(o).some((e) => e.o !== lomo && Math.abs(e.u - q) <= alcance(e.o.g));
-    if (rectas.some((o) => o !== pata && o.h === pata.h && medio(o) && Math.abs((s > 0 ? o.a : o.b) - u) < letra * 1.5 && suelta(o, s > 0 ? o.a : o.b))) return false;
     const lugar = (d: number, w: number) => hay(...(pata.h ? [u + s * d, v + w] : [v + w, u + s * d]) as Coord);
+    // Si del otro lado asoma un tramo del mismo ancho, no termina acá: pasa de largo y se corta un poco después, como la malla de un cable
+    // blindado. Un punto de unión asoma apenas, o es más ancho que la línea.
+    const asoma = (pata[cual] - u) * s - lomo.g / 2, costado = pata.g / 2 + 1.5;
+    if (asoma > Math.max(4, grueso * 1.5) && !(lugar((lomo.g + asoma) / 2, costado) && lugar((lomo.g + asoma) / 2, -costado))) return false;
+    for (let q = pata[cual] - s; (u - q) * s > 0; q += s) if (!hay(...(pata.h ? [q, v] : [v, q]) as Coord)) return false;
+    // Si del otro lado la línea sigue, aunque sea a rayitas, es un cruce. Una que ya dobló o se unió a otra cosa no viene de acá: su punta
+    // está justo en esa otra, y no a unos píxeles, como cuando hay cables gruesos uno al lado del otro.
+    // Si hay un texto, es el número de un pin: esto es el borde de una pieza.
+    const suelta = (o: Recta, q: number) => !perpendiculares(o).some((e) => { const d = Math.abs(e.u - q); return e.o !== lomo && (d <= e.o.g / 2 + 2 || (d <= alcance(e.o.g) && conPunto(e.p, o, e.o))); });
+    if (rectas.some((o) => o !== pata && o.h === pata.h && medio(o) && Math.abs((s > 0 ? o.a : o.b) - u) < letra * 1.5 && suelta(o, s > 0 ? o.a : o.b))) return false;
     let fin = lomo.g / 2 + 1;
     while (fin < letra * 0.7 && lugar(fin, 0)) fin++;
     for (let d = fin; d < fin + letra * 0.6; d++) if (lugar(d, 0)) { if (lugar(d + 1, pata.g / 2 + 3) && lugar(d + 1, -pata.g / 2 - 3)) break; return false; }
@@ -748,6 +776,17 @@ export function lineasEntre(t: Trazos, marcadas: ZonaPx[], una: string, otra: st
     }
   }
   return [...salida.values()];
+}
+
+/** Dónde termina una línea contra el borde de una pieza: un punto de cada una, apenas afuera. Ahí suele haber un pin, aunque no se haya leído. */
+export function dondeLlegan(t: Trazos, k: Caja): Coord[] {
+  const paso = t.grueso * 2 + 4, cerca = paso + letraDe(t.lado);
+  return t.rectas.flatMap((r) => {
+    if (largo(r) < t.minimo || t.bordes.has(r)) return [];
+    const [u0, u1, v0, v1] = r.h ? [k.x, k.x + k.ancho, k.y, k.y + k.alto] : [k.y, k.y + k.alto, k.x, k.x + k.ancho];
+    // La línea puede empezar un poco adentro: el punto se toma desde el borde, para que quede siempre del lado de afuera.
+    return ([[r.b, u0, Math.min(r.b, u0) - paso], [r.a, u1, Math.max(r.a, u1) + paso]] as const).flatMap(([fin, borde, u]) => { const v = centro(r, fin); return Math.abs(fin - borde) < cerca && v > v0 && v < v1 && u > r.a && u < r.b ? [en(r, u)] : []; });
+  });
 }
 
 /** Las marcas se hacen a dedo y pueden pisar un cable de al lado. Si adentro está dibujado el borde de la pieza, vale ese borde. */

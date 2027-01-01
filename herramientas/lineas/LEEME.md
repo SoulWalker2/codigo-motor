@@ -36,6 +36,11 @@ Medido otra vez el 1/1/2027, después de enseñarle a reconocer piezas pintadas,
 | De línea, sin marcar | 1.502 | 93,5 % | 99,0 % | 0 | 0 |
 | Con piezas pintadas, marcadas | 1.513 | 36,4 % | 99,3 % | 3 | 0 |
 | Con piezas pintadas, sin marcar | 1.513 | 22,6 % | 99,3 % | 249 | 0 |
+| En color, con cables gruesos de dos colores, marcadas | 1.178 | 45,8 % | 98,9 % | 30 | 0 |
+
+El «mal» que queda no une nada: el dedo simulado cayó más cerca de otro cable que del tramito que se quería tocar, y la app siguió ese otro, entero y bien.
+
+La última fila son nueve dibujos de `generar.py` con el estilo `color`; seis se generaron después de terminar el cambio, para no medir con los mismos que se usaron para hacerlo (en esos seis: de 62,6 a 98,8 %). La tabla de arriba decía 92,8 % porque aquellos dibujos tenían cables más finos: con los gruesos casi siempre se detenía en el primer cruce.
 
 Son dibujos hechos aquí, y los diagramas de verdad mandan. Con hojas de un manual, que no se publican, hoy pone nombre a todas las puntas de más o menos nueve de cada diez cables. Ahí no hay una respuesta correcta guardada: se miraron a ojo unas decenas de casos, y lo que apareció mal se corrigió.
 
@@ -43,5 +48,6 @@ Son dibujos hechos aquí, y los diagramas de verdad mandan. Con hojas de un manu
 
 - **El papel se mide por partes y las piezas pintadas se buscan aparte**, en la hoja a la mitad de tamaño. Sin eso, un cable que llega a un bloque de color sigue de largo por su costado.
 - **Los textos ya leídos ayudan.** Si se sabe dónde está escrito un color, el cable sigue del otro lado, y tocar el color es tocar el cable.
-- **Una línea que termina justo en el medio de otra está unida aunque le falte el punto.** Con tres condiciones: que del otro lado no siga a rayitas, que no haya un número de pin adelante y que la línea que termina venga de algún lado. La última es por los cables blindados: el anillo que los rodea también acaba contra los cables, pero no los une.
+- **Una línea que termina justo en el medio de otra está unida aunque le falte el punto.** Con cuatro condiciones: que del otro lado no siga a rayitas, que no asome con su mismo ancho, que no haya un número de pin adelante y que la línea que termina venga de algún lado. La segunda y la última son por los cables blindados: el anillo que los rodea acaba contra los cables y la malla los cruza y termina un poco después, pero no los unen.
+- **Un cable que pasa por debajo de otro más ancho se lee cortado en dos**, porque el centro claro del que cruza parece papel. Los dos pedazos se juntan al leer la hoja, si el hueco cae entero adentro del que cruza. Sin eso el cable se detenía ahí o, peor, tomaba el pedazo de al lado por una esquina.
 - **Las medidas salen del ancho de la hoja.** Una hoja altísima son varias pegadas, y sus letras no son más grandes.
