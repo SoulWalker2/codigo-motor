@@ -115,28 +115,31 @@ test('«Ver todo» va y vuelve entre la hoja entera y el tamaño de antes', asyn
   expect((await camara(page)).z).toBeCloseTo(entera.z, 3);
 });
 
-/** Un dedo de verdad, con su velocidad: el mouse no desliza. */
+/** Un dedo de verdad, con su velocidad: el mouse no desliza. La hora de cada movimiento va escrita, así da igual lo ocupada que esté la máquina. */
 async function deslizar(page: Page, [x, y]: [number, number], dx: number, { ms = 90, espera = 0 } = {}) {
-  const cdp = await page.context().newCDPSession(page), dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', cx: number) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx, y }] });
-  await dedo('touchStart', x);
-  for (let i = 1; i <= 6; i++) { await page.waitForTimeout(ms / 6); await dedo('touchMove', x + dx * i / 6); }
-  if (espera) await page.waitForTimeout(espera);
-  await dedo('touchEnd', x + dx);
+  const cdp = await page.context().newCDPSession(page), empieza = Date.now();
+  const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', cx: number, t: number) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: (empieza + t) / 1000, touchPoints: type === 'touchEnd' ? [] : [{ x: cx, y }] });
+  await dedo('touchStart', x, 0);
+  for (let i = 1; i <= 6; i++) await dedo('touchMove', x + dx * i / 6, ms * i / 6);
+  await dedo('touchEnd', x + dx, ms + espera);
   await cdp.detach();
+}
+/** Espera a que el dibujo deje de moverse solo. */
+async function yaQuieto(page: Page) {
+  let antes = await camara(page);
+  await expect.poll(async () => { const c = await camara(page), igual = c.x === antes.x && c.y === antes.y; antes = c; return igual; }, { intervals: [200] }).toBe(true);
+  return antes;
 }
 test('al soltar en movimiento el dibujo sigue un poco; si el dedo se quedó quieto, no', async ({ page }) => {
   await abrirHoja(page);
   for (let i = 0; i < 3; i++) await page.getByLabel('Acercar').click();
   await page.waitForTimeout(PAUSA);
   const { x } = await camara(page);
-  await deslizar(page, [200, 400], 90, { espera: 250 }); await page.waitForTimeout(700);
-  const despacio = (await camara(page)).x - x;
+  await deslizar(page, [200, 400], 90, { espera: 250 });
+  const despacio = (await yaQuieto(page)).x - x;
   expect(despacio).toBeGreaterThan(60); expect(despacio).toBeLessThan(95);
-  await deslizar(page, [290, 400], -90); await page.waitForTimeout(1200);
-  const quieto = await camara(page), rapido = x + despacio - quieto.x;
-  expect(rapido).toBeGreaterThan(110);
-  await page.waitForTimeout(200);
-  expect(await camara(page)).toEqual(quieto);
+  await deslizar(page, [290, 400], -90);
+  expect(x + despacio - (await yaQuieto(page)).x).toBeGreaterThan(110);
   // Ese deslizamiento no eligió nada.
   await expect(ficha(page)).toHaveCount(0);
 });
@@ -146,6 +149,7 @@ test('a quien pidió menos movimiento, el dibujo se le detiene con el dedo', asy
   for (let i = 0; i < 3; i++) await page.getByLabel('Acercar').click();
   await page.waitForTimeout(PAUSA);
   const { x } = await camara(page);
-  await deslizar(page, [290, 400], -90); await page.waitForTimeout(900);
-  expect(x - (await camara(page)).x).toBeLessThan(95);
+  await deslizar(page, [290, 400], -90);
+  const corrido = x - (await yaQuieto(page)).x;
+  expect(corrido).toBeGreaterThan(60); expect(corrido).toBeLessThan(95);
 });
