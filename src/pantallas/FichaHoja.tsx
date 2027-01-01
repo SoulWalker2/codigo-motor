@@ -1,16 +1,16 @@
 // Un cable o una pieza de una hoja en portugués, con las piezas pintadas y el nombre escrito adentro: de dónde a dónde va, en español.
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { nombreColor } from '../dominio/colores';
-import { enTablas } from '../dominio/enLaminas';
 import type { Caja } from '../dominio/geometria';
 import { tituloCorto } from '../dominio/laminas';
 import type { Final } from '../dominio/lineas';
-import { leerManual } from '../dominio/manual';
+import { amperesDe, leerManual } from '../dominio/manual';
 import { borneEscrito } from '../dominio/nomenclatura';
-import { pinDeComputadora, puedeSerLaComputadora } from '../dominio/pinesComputadora';
+import { enDuda, nombreDelPin, pinDeComputadora, puedeSerLaComputadora } from '../dominio/pinesComputadora';
 import { enEspanol } from '../dominio/portugues';
-import { dichoEnPunta, enSerie, nombreDeLaCaja, puntaDe } from '../dominio/puntas';
-import { enLista, enMinuscula } from '../dominio/textos';
+import { dichoEnPunta, enSerie, nombreDeLaCaja, pinSinLeer, puntaDe } from '../dominio/puntas';
+import { loQueProtege } from '../dominio/tablas';
+import { enLista, enMinuscula, mayuscula } from '../dominio/textos';
 import { coloresDesde, esDeCable, textosDe, textosDeLaLinea, type TextoPx } from '../dominio/textosLamina';
 import type { Lamina } from '../dominio/tipos';
 import { cablesDeLaCaja, delOtroLado, piezaEn, useBuscado, type CableDePin, type LineaVista } from '../estado/lineas';
@@ -26,13 +26,15 @@ import { Anotar, Cabeza } from './comunes/partesFicha';
 const esFusible = (t: TextoPx): boolean => /^(Fusible|Relé)/.test(leerManual(t.t)?.que ?? '');
 const laMisma = (a: Caja | undefined, b: Caja): boolean => Boolean(a && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) < 12);
 
+const SIN_LEER = 'El número de este pin no se leyó: míralo en la hoja', NO_SE_LEYO = <span className="cod" aria-hidden="true">?</span>;
 /** Lo que hay en una punta, en español: la pieza y su pin, el fusible y lo que protege, el positivo, la masa. */
 function enPalabras(f: Final, lamina: Lamina, auto: AutoAbierto) {
   const p = puntaDe(f, lamina, leerManual), es = p.nombre && enEspanol(p.nombre.t), dicho = dichoEnPunta(p, leerManual), fusible = !p.nombre && p.codigo && esFusible(p.codigo) ? leerManual(p.codigo.t)!.codigo : null;
-  const protege = fusible ? enTablas(fusible, auto.datos.laminas)[0] : undefined, pin = p.codigo && !fusible && puedeSerLaComputadora(p.nombre?.t) ? pinDeComputadora(p.codigo.t, auto.datos.componentes) : null;
+  const protege = fusible ? loQueProtege(fusible, amperesDe(p.codigo!.t), lamina, auto.datos.laminas).map((f) => enEspanol(f.dice) ?? f.dice) : [], pin = p.codigo && !fusible && puedeSerLaComputadora(p.nombre?.t) ? pinDeComputadora(p.codigo.t, auto.datos.componentes) : null;
   const titulo = p.nombre ? es ?? p.nombre.t : dicho ?? (f.que === 'caja' ? 'Una pieza sin nombre en la hoja' : f.que === 'zona' ? auto.piezas.get(f.zona ?? '')?.nombre ?? 'Una pieza marcada' : LLEGA[f.que][0]);
   const serie = fusible ? enSerie(p.codigo!, p.codigo!.x + p.codigo!.ancho / 2 > f.x, lamina, leerManual).map((t) => borneEscrito(t.t)?.que ?? leerManual(t.t)!.que) : [];
-  return { ...p, es, titulo, serie, fusible, protege: protege && (enEspanol(protege.dice) ?? protege.dice), pin, bajo: p.nombre && dicho ? dicho : f.que === 'caja' || f.que === 'zona' || p.nombre || dicho ? null : LLEGA[f.que][1] };
+  const sinLeer = pinSinLeer(f, p, lamina, leerManual);
+  return { ...p, es, titulo, serie, fusible, protege, pin, sinLeer, bajo: sinLeer ? SIN_LEER : p.nombre && dicho ? dicho : f.que === 'caja' || f.que === 'zona' || p.nombre || dicho ? null : LLEGA[f.que][1] };
 }
 
 /** El resto del cable, pasando un fusible. */
@@ -55,13 +57,13 @@ export function CableDeLaHoja({ lamina, v, url }: { lamina: Lamina; v: LineaVist
     {colores.length > 1 && <p>La hoja le escribe {colores.length} colores. Cada punta lleva el que tiene más cerca: puede cambiar en un conector.</p>}
     <h3>{puntas.length > 1 ? 'De punta a punta' : 'A dónde llega'}</h3>
     {puntas.slice(0, todas ? undefined : PUNTAS).map(({ f, d, suyo }, i) => {
-      const adentro = <>{d.codigo && <span className="cod">{d.codigo.t}</span>}<span>
+      const adentro = <>{d.codigo ? <span className="cod">{d.codigo.t}</span> : d.sinLeer && NO_SE_LEYO}<span>
         <b>{d.titulo}</b>
         {d.bajo && <span className="bloque">{d.bajo}</span>}
-        {suyo && <span className="bloque con-chip"><Chip color={suyo} />{nombreColor(suyo)}</span>}
-        {d.protege && <span className="bloque">Protege: {d.protege}</span>}
+        {suyo && <span className="bloque"><Chip color={suyo} />{nombreColor(suyo)}</span>}
+        {d.protege.length === 1 ? <span className="bloque">Protege: {d.protege[0]}</span> : !!d.protege.length && <span className="bloque">Según la caja de fusibles, protege: {d.protege.slice(0, 2).join('; o ')}{d.protege.length > 2 && '; u otra cosa'}</span>}
         {!!d.serie.length && <span className="bloque">Del otro lado: {enLista(d.serie.map(enMinuscula))}</span>}
-        {d.pin && <span className="bloque">{d.nombre ? 'En la computadora' : 'Si es la computadora'}, el {d.pin.pin.n} es: {d.pin.pin.nombre}</span>}
+        {d.pin && <span className="bloque">{d.nombre ? 'En la computadora' : 'Si es la computadora'}, el {d.pin.pin.n} es: {nombreDelPin(d.pin.pin)}. {enDuda(d.pin.pin) ? 'Está en duda' : 'Sin verificar'}.</span>}
         {d.es && <span className="gris bloque">Dice «{d.nombre!.t}»</span>}
         {!!d.otros.length && <span className="gris bloque">Al lado dice {enLista(d.otros.map((o) => `«${o.t}»`))}</span>}
       </span></>, texto = d.nombre?.partes[0] ?? d.codigo;
@@ -70,6 +72,7 @@ export function CableDeLaHoja({ lamina, v, url }: { lamina: Lamina; v: LineaVist
           {f.caja && url ? <button className="hallazgo" onClick={() => nav.elegir({ tipo: 'linea', lamina: lamina.id, ...piezaEn(url, zonas, f.caja!) })}>{adentro}</button>
             : texto ? <button className="hallazgo" onClick={() => irATexto(lamina, texto.n)}>{adentro}</button> : <p className="hallazgo">{adentro}</p>}
           {d.fusible && f.caja && url && <PasarElFusible f={f} lamina={lamina} url={url} />}
+          {d.pin && <button className="btn chico" onClick={() => nav.elegir({ tipo: 'pin', ecu: d.pin!.pieza.id, conector: '', n: d.pin!.pin.n })}>Ver el pin {d.pin.pin.n}</button>}
         </div>
       );
     })}
@@ -95,9 +98,10 @@ export function PiezaDeLaHoja({ lamina, caja, url }: { lamina: Lamina; caja: Caj
   // Un recuadro con un solo texto adentro es eso: un fusible, un relé o un borne.
   const suyos = textos.filter((t) => t.x > caja.x - 4 && t.y > caja.y - 4 && t.x + t.ancho < caja.x + caja.ancho + 4 && t.y + t.alto < caja.y + caja.alto + 4), solo = suyos.length === 1 ? suyos[0]! : null, borne = solo && borneEscrito(solo.t), fusible = solo && esFusible(solo) ? leerManual(solo.t) : null;
   const serie = solo && (fusible || borne) ? [false, true].flatMap((der) => enSerie(solo, der, lamina, leerManual)) : [], colorDe = ({ pin, v }: CableDePin) => { const f = v.finales.filter((x) => laMisma(x.caja, caja)).sort((a, b) => (pin ? Math.hypot(a.x - pin.x, a.y - pin.y) - Math.hypot(b.x - pin.x, b.y - pin.y) : 0))[0]; return colorDeLaLinea(v, lamina, f && [f.x, f.y]); };
+  const conNumero = Boolean(cables?.some((c) => c.pin));
   return <>
     <Cabeza izq={fusible || borne ? <span className="cod">{solo!.t}</span> : undefined} titulo={fusible?.que ?? borne?.que ?? (nombre ? es ?? nombre.t : 'Una pieza sin nombre en la hoja')}><p className="gris">{es && <>En la hoja dice «{nombre!.t}».<br /></>}{tituloCorto(lamina, auto.datos.laminas)}</p></Cabeza>
-    {fusible && <QueProtege codigo={fusible.codigo} fusible={fusible.que.startsWith('Fusible')} />}
+    {fusible && <QueProtege lamina={lamina} codigo={fusible.codigo} texto={solo!.t} fusible={fusible.que.startsWith('Fusible')} />}
     {!!serie.length && <p>Está en serie con {enLista(serie.map((t) => { const b = borneEscrito(t.t); return b ? `el ${t.t} (${enMinuscula(b.que)})` : `el ${enMinuscula(leerManual(t.t)!.que)}`; }))}.</p>}
     {cables === undefined ? <p role="status">Siguiendo sus cables…</p> : cables?.length ? <>
       <h3>Sus cables</h3>
@@ -105,8 +109,8 @@ export function PiezaDeLaHoja({ lamina, caja, url }: { lamina: Lamina; caja: Caj
         const color = colorDe(c), va = aDonde(c.v, caja, lamina, auto), dePin = c.pin && !fusible && puedeSerLaComputadora(nombre?.t) ? pinDeComputadora(c.pin.t, auto.datos.componentes) : null;
         return (
           <button key={i} className="hallazgo" onClick={() => irALinea(lamina, c.v)}>
-            {c.pin ? <span className="cod">{c.pin.t}</span> : <Fragment />}
-            <span>{color ? <b className="con-chip"><Chip color={color} />{nombreColor(color)}</b> : <b>Cable sin color escrito</b>}{va && <span className="bloque">{va}</span>}{dePin && <span className="gris bloque">Si es la computadora: {dePin.pin.nombre}</span>}</span>
+            {c.pin ? <span className="cod">{c.pin.t}</span> : conNumero && NO_SE_LEYO}
+            <span>{color ? <b><Chip color={color} />{mayuscula(nombreColor(color))}</b> : <b>Cable sin color escrito</b>}{va && <span className="bloque">{va}</span>}{!c.pin && conNumero && <span className="gris bloque">{SIN_LEER}.</span>}{dePin && <span className="gris bloque">Si es la computadora: {nombreDelPin(dePin.pin)}. {enDuda(dePin.pin) ? 'Está en duda' : 'Sin verificar'}.</span>}</span>
           </button>
         );
       })}

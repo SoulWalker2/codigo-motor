@@ -3,8 +3,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { caminosHasta } from '../dominio/mitades';
 import { cablesDelPin, otraPunta, type Paso } from '../dominio/recorrido';
+import { tituloCorto } from '../dominio/laminas';
+import { avisosDelPin, computadoraConPines, enQueLaminas, fuenteDeLosPines, FUNCION, nombreDelPin } from '../dominio/pinesComputadora';
 import { fallasRepetidas } from '../dominio/sanos';
+import { pinEnTablas } from '../dominio/tablas';
 import { enMinuscula, num, verPin } from '../dominio/textos';
+import { textosDe } from '../dominio/textosLamina';
 import type { Cable, Circuito, Dato, Ecu, Pieza, SentidoPin } from '../dominio/tipos';
 import { cablesDeLaPieza } from '../estado/pieza';
 import { redEntera, seguir, useAuto, useVigentes } from '../estado/selectores';
@@ -18,7 +22,7 @@ import { Imagen } from './comunes/Imagen';
 import { CodigosDeLaPieza } from './Codigo';
 import { noLeLlega } from './Corte';
 import { FichaLinea } from './FichaLinea';
-import { FichaTexto } from './FichaTexto';
+import { CableDelPin, FichaTexto, FilaDeTabla, IrAlCable } from './FichaTexto';
 import { Medir } from './Medir';
 import { NotasDe } from './NotasDe';
 
@@ -35,7 +39,7 @@ function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
   switch (e.tipo) {
     case 'pieza': { const p = auto.piezas.get(e.id); return p && <FichaPieza pieza={p} />; }
     case 'cable': { const c = auto.cables.get(e.id); return c && <FichaCable {...c} />; }
-    case 'pin': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPin ecu={ecu} conector={e.conector} n={e.n} />; }
+    case 'pin': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu), pieza = auto.piezas.get(e.ecu); return ecu ? <FichaPin ecu={ecu} conector={e.conector} n={e.n} /> : pieza && <FichaPinSuelto pieza={pieza} n={e.n} />; }
     case 'linea': { const lamina = auto.datos.laminas.find((l) => l.id === e.lamina); return lamina && <FichaLinea lamina={lamina} x={e.x} y={e.y} />; }
     case 'texto': { const lamina = auto.datos.laminas.find((l) => l.id === e.lamina); return lamina?.textos?.[e.n] && <FichaTexto lamina={lamina} n={e.n} />; }
     case 'placa': { const ecu = auto.datos.ecus.find((x) => x.id === e.ecu); return ecu && <FichaPlaca ecu={ecu} lado={e.lado} id={e.id} />; }
@@ -47,7 +51,7 @@ function contenido(auto: AutoAbierto, e: Elegido): ReactNode {
 function FichaPieza({ pieza: p }: { pieza: Pieza }) {
   const auto = useAuto()!, notas = useVigentes();
   const repetidas = fallasRepetidas(notas, { auto: auto.datos.auto.id, componente: p.id });
-  const ecu = auto.datos.ecus.find((e) => e.componente === p.id);
+  const ecu = auto.datos.ecus.find((e) => e.componente === p.id), conPines = !ecu && computadoraConPines([p]);
   const barra = p.tipo === 'alimentacion' || p.tipo === 'masa';
   // Solo donde el camino está cargado entero: si no, no habría cómo decir dónde medir.
   const buscables = useMemo(() => p.pines.filter((q) => caminosHasta(redEntera(auto), { componente: p.id, pin: q.n }).length), [auto, p]);
@@ -56,6 +60,7 @@ function FichaPieza({ pieza: p }: { pieza: Pieza }) {
       {p.amperaje && <p className="gris">{typeof p.amperaje.valor === 'number' ? `${num(p.amperaje.valor)} amperios` : 'Falta de cuántos amperios es'}</p>}
     </Cabeza>
     {!!p.otros_nombres?.length && <p className="gris otros">También: {p.otros_nombres.join(', ')}</p>}
+    {conPines && <button className="btn lleno ancho" onClick={() => nav.irAPestana('computadora')}><Icono de="computadora" />Ver sus {p.pines.length} pines</button>}
     {p.advertencias?.map((a) => <Aviso key={a.texto} nivel={a.nivel}>{a.texto}</Aviso>)}
     {p.amperaje && <Estado de={p.amperaje} />}
     {!!p.pruebas?.length && <Medir pruebas={p.pruebas} sobre={{ componente: p.id }} />}
@@ -70,7 +75,7 @@ function FichaPieza({ pieza: p }: { pieza: Pieza }) {
     </>}
     {(p.que_es || p.como_funciona) && <><h3>Qué es</h3><p>{p.que_es} {p.como_funciona}</p></>}
     {p.ubicacion && <><p className="con-aire"><b>Dónde está:</b> {p.ubicacion.texto}</p>{p.ubicacion.imagen && <Imagen className="foto-ancha" ruta={p.ubicacion.imagen} alt={`Dónde está ${p.nombre}`} />}</>}
-    {barra ? <CablesDeLaBarra pieza={p} /> : <PinesYCables pieza={p} />}
+    {barra ? <CablesDeLaBarra pieza={p} /> : !conPines && <PinesYCables pieza={p} />}
     {!!repetidas.length && <>
       <h3>Lo que te pasó en este modelo</h3>
       <ul className="lista">{repetidas.map((f) => <li key={f.causa}><b>{f.causa}</b>, {plural(f.veces, 'vez', 'veces')}.{!!(f.sintomas.length + f.codigos.length) && <span className="gris"> {[...f.sintomas, ...f.codigos].join('; ')}</span>}</li>)}</ul>
@@ -177,6 +182,25 @@ function FichaPin({ ecu, conector, n }: { ecu: Ecu; conector: string; n: string 
     {va && <button className="btn ancho con-aire" onClick={() => nav.irAPestana('circuito', { ...(cable ? { circuito: cable.circuito.id } : {}), modo: 'circuito', elegido: { tipo: 'pieza', id: va.id } })}>Ver {va.codigo} y qué medir</button>}
     <NotasDe sobre={{ auto: auto.datos.auto.id, ecu: ecu.id, pin: n }} />
     <Anotar sobre={{ ecu: ecu.id, componente: ecu.componente, pin: n }} cable />
+  </>;
+}
+
+/** Un pin de una computadora que trae solo la lista: qué es, de qué hay que cuidarse y su cable en las láminas. */
+function FichaPinSuelto({ pieza, n }: { pieza: Pieza; n: string }) {
+  const auto = useAuto()!, { laminas } = auto.datos, q = pieza.pines.find((p) => p.n === n), fuente = fuenteDeLosPines(pieza), en = enQueLaminas(n, pieza, laminas);
+  if (!q) return null;
+  const tabla = pinEnTablas(n, laminas)[0];
+  return <>
+    <Cabeza izq={<span className="cod">{n}</span>} titulo={nombreDelPin(q)}>{FUNCION[q.funcion] && <p className="gris">{FUNCION[q.funcion]}</p>}</Cabeza>
+    <Estado de={{ estado: 'sin_verificar', ...(fuente ? { fuentes: [fuente] } : {}) }} />
+    {q.funcion === 'referencia_5v' && <Aviso nivel="peligro">Línea de 5 V. No le metas 12 V: puede quemar la computadora.</Aviso>}
+    {avisosDelPin(pieza, n).map((a) => <Aviso key={a.texto} nivel={a.nivel}>{a.texto}</Aviso>)}
+    <h3>En las láminas</h3>
+    {en.map(({ lamina, hay }, i) => (i ? <IrAlCable key={lamina.id} en={lamina} texto={textosDe(lamina)[hay[0]!]!}>{tituloCorto(lamina, laminas)}</IrAlCable> : <CableDelPin key={lamina.id} lamina={lamina} n={hay[0]!} />))}
+    {!en.length && <p>{tabla ? 'Su cable no está en los dibujos de este carro.' : 'En las láminas de este carro no se lee ese número. Búscalo por el nombre de la pieza.'}</p>}
+    {tabla && <><p>La tabla de pines de la lámina dice:</p><FilaDeTabla f={tabla} /></>}
+    <NotasDe sobre={{ auto: auto.datos.auto.id, componente: pieza.id, pin: n }} />
+    <Anotar sobre={{ componente: pieza.id, pin: n }} cable />
   </>;
 }
 

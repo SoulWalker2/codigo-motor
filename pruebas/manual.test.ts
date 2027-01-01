@@ -1,13 +1,14 @@
 // Las hojas de otros manuales, en portugués. Todo lo de acá es inventado: imita cómo se escriben, no copia ninguna.
 import { describe, expect, it } from 'vitest';
 import sinonimos from '../datos/sinonimos.json';
-import { buscarEnLaminas, enTablas, estaEnTabla } from '../src/dominio/enLaminas';
-import { agrupar, filtrar, tituloCorto } from '../src/dominio/laminas';
+import { buscarEnLaminas } from '../src/dominio/enLaminas';
+import { agrupar, conParte, enOrden, filtrar, tituloCorto } from '../src/dominio/laminas';
 import { letreroDe, letrerosDe } from '../src/dominio/letreros';
 import { colorEnPortugues, esDeOtroManual, leerManual, lectorDe } from '../src/dominio/manual';
 import { borneEscrito, leerDesignacion } from '../src/dominio/nomenclatura';
 import { pinDeComputadora, puedeSerLaComputadora } from '../src/dominio/pinesComputadora';
 import { dichoEnPunta, enSerie, nombraA, nombreDeLaCaja, pinesDeLaCaja, pinSinLeer, puntaDe } from '../src/dominio/puntas';
+import { enTablas, estaEnTabla, loQueProtege, pinEnTablas } from '../src/dominio/tablas';
 import { sinAcentos } from '../src/dominio/textos';
 import { coloresDesde, escritoEn, pasaPorAtras, textosDe } from '../src/dominio/textosLamina';
 import type { Coord, Lamina, Pieza } from '../src/dominio/tipos';
@@ -136,6 +137,36 @@ describe('las tablas de fusibles', () => {
     const d = hoja([en('F01 10A', 100, 100), en('Rádio', 300, 100), en('F02 10A', 500, 400), en('Buzina', 650, 400), ...SENAS]);
     expect(enTablas('F1', [d])).toEqual([]);
   });
+
+  /** Una tabla de seis fusibles: el número, el amperaje y el nombre, cada cosa en su columna. */
+  const caja = (titulo: string, filas: [string, string][]) => hoja([...filas.flatMap(([a, n], i) => [en(`F0${i + 1}`, 100, 100 + i * 30), en(a, 200, 100 + i * 30), en(n, 300, 100 + i * 30)]), ...SENAS], { titulo });
+  const otras: [string, string][] = [['10A', 'Farol Baixo'], ['15A', 'Rádio'], ['20A', 'Buzina'], ['5A', 'Espelho'], ['10A', 'Não ocupado']];
+  const interior = caja('Fusibles del interior (Carro A)', [['30A', 'Bomba de Combustível'], ...otras]), motor = caja('Fusibles del motor (Carro A)', [['10A', 'Limpador'], ...otras]), abs = caja('ABS: relés y fusibles (Carro A)', [['25A', 'Unidade do ABS'], ...otras]), todas = [interior, motor, abs];
+  const protege = (amperes: number | null, titulo = 'Alumbrado (Carro A)', codigo = 'F1') => loQueProtege(codigo, amperes, hoja([], { titulo }), todas).map((f) => f.dice);
+  it('el mismo número en varias cajas: manda el amperaje escrito', () => {
+    expect(enTablas('F1', todas).map((f) => f.amperes)).toEqual([30, 10, 25]);
+    expect(protege(10)).toEqual(['Limpador']);
+    expect(protege(30)).toEqual(['Bomba de Combustível']);
+    // Ninguna tabla tiene uno de ese amperaje: no es de ninguna de estas cajas.
+    expect(protege(40)).toEqual([]);
+  });
+  it('sin amperaje, manda la tabla del mismo sistema; si no hay, se dicen todas', () => {
+    expect(protege(null, 'ABS: esquema eléctrico (Carro A)')).toEqual(['Unidade do ABS']);
+    expect(protege(null)).toEqual(['Bomba de Combustível', 'Limpador']);
+    expect(protege(null, 'Airbag: esquema eléctrico (Carro A)')).toHaveLength(3);
+    // Primero la que tiene que ver con la hoja.
+    expect(protege(null, 'Bomba de combustible (Carro A)')[0]).toBe('Bomba de Combustível');
+  });
+  it('lo que dice lo mismo sale una vez, y lo que no está ocupado no sale', () => {
+    expect(protege(null, 'Alumbrado (Carro A)', 'F2')).toEqual(['Farol Baixo']);
+    expect(protege(null, 'Alumbrado (Carro A)', 'F6')).toEqual([]);
+  });
+  it('una tabla de pines de la computadora, y no los pines del dibujo con su color al lado', () => {
+    const pines = Array.from({ length: 9 }, (_, i) => i + 1), l = hoja([...pines.flatMap((n) => [en(`A0${n}`, 100, 50 + n * 30), en(`Sensor ${'abcdefghi'[n - 1]} do motor pino ${n}`, 200, 50 + n * 30)]), ...SENAS]), dibujo = hoja([...pines.flatMap((n) => [en(`A-0${n}`, 100, 50 + n * 30), en('Azul/Preto', 200, 50 + n * 30)]), ...SENAS]);
+    expect(pinEnTablas('A03', [dibujo, l]).map((f) => f.dice)).toEqual(['Sensor c do motor pino 3']);
+    expect(estaEnTabla(l, texto(l, 'A03'))).toBe(true);
+    expect(estaEnTabla(dibujo, texto(dibujo, 'A-03'))).toBe(false);
+  });
 });
 
 describe('buscar en las láminas', () => {
@@ -163,7 +194,18 @@ describe('la lista de láminas', () => {
     const g = agrupar(todas);
     expect(g.map((x) => x.nombre)).toEqual(['Inyección', '']);
     expect(g[0]!.hojas[0]!.titulo).toBe('Esquema eléctrico');
-    expect(g[1]!.hojas.map((h) => `${h.titulo} ${h.partes.length}`)).toEqual(['Radio 1', 'Retrovisores 2', 'Bocina 1', 'Bocina 1']);
+    expect(g[1]!.hojas.map((h) => `${h.titulo} ${h.partes.length}`)).toEqual(['Bocina 1', 'Bocina 1', 'Radio 1', 'Retrovisores 2']);
+    // De qué carros son se dice una vez, y las que son de otros se notan.
+    expect([g[1]!.carros, g[1]!.hojas[0]!.carros]).toEqual(['Uno, 2010', 'Uno, 2004']);
+    expect(enOrden(todas).map((l) => l.titulo.slice(0, 10))).toEqual(['Inyección:', 'Bocina (Un', 'Bocina (Un', 'Radio (Uno', 'Retrovisor', 'Retrovisor']);
+  });
+  it('la parte va aparte del título', () => {
+    expect(['Faros, 1 de 2', 'Faros', 'Faros, 3 de 10 (Uno, 2004)', 'Faros, izquierda (Uno)'].map(conParte)).toEqual([{ titulo: 'Faros', parte: '1 de 2' }, { titulo: 'Faros', parte: null }, { titulo: 'Faros (Uno, 2004)', parte: '3 de 10' }, { titulo: 'Faros, izquierda (Uno)', parte: null }]);
+  });
+  it('las que agregó él van primero, y una hoja en blanco no va', () => {
+    const g = agrupar([con('Airbag: esquema (Uno)'), con('Eléctrica: hoja en blanco, así viene (Uno)'), con('Motor: torques (Uno)'), { ...con('Inyección: la mía'), propia: true }]);
+    expect(g.map((x) => `${x.nombre}, ${x.hojas[0]!.titulo}`)).toEqual(['Las que agregaste tú, Inyección: la mía', 'Motor, Torques', 'Airbag, Esquema']);
   });
   it('se filtra por palabras sueltas, sin acentos', () => { expect(filtrar(agrupar(todas), 'electrico iny')[0]!.hojas).toHaveLength(1); expect(filtrar(agrupar(todas), 'bocina 2004')[0]!.hojas).toHaveLength(1); expect(filtrar(agrupar(todas), 'xx')).toEqual([]); });
+  it('y también con otro nombre: «claxon» es la bocina, «espejos» los retrovisores', () => expect(['claxon', 'espejos', 'Bocinas'].map((q) => filtrar(agrupar(todas), q).flatMap((g) => g.hojas.map((h) => h.titulo)))).toEqual([['Bocina', 'Bocina'], ['Retrovisores'], ['Bocina', 'Bocina']]));
 });

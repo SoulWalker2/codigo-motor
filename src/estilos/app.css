@@ -137,14 +137,23 @@ select, option { color: var(--tinta); background-color: var(--panel); }
 
 /* ---- Dibujo ---- */
 .sobre { position: absolute; z-index: 2; display: flex; gap: 8px; pointer-events: none; }
-.sobre > *, .sobre .izquierda > .btn { pointer-events: auto; }
+.sobre > :not(.pista), .sobre .izquierda > .btn { pointer-events: auto; }
 .sobre.arriba { top: 10px; left: 12px; right: 12px; flex-wrap: wrap; }
 /* Con un nombre largo se achica la lista, no se cae el «+» a otro renglón. */
 .sobre.arriba .elegir { flex: 1 1 200px; min-width: 0; max-width: 360px; }
-.sobre.abajo { right: 12px; bottom: 12px; left: 12px; align-items: flex-end; }
-.sobre .izquierda { margin-right: auto; display: grid; gap: 6px; justify-items: start; pointer-events: none; }
-.pista { font-size: 15px; color: var(--tinta2); line-height: 1.25; }
-.lienzo-vista:has(.lienzo) .pista { color: #DCE9F5; }
+/* Entre muchas láminas: la de ahora en el medio, la de antes y la que sigue a los costados. */
+.entre-laminas { flex: 1 1 100%; max-width: 520px; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; }
+.sobre.arriba .entre-laminas .elegir { max-width: none; display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 14px; text-align: left; line-height: 1.2; }
+.entre-laminas .elegir > span { flex: 1; min-width: 0; }
+.entre-laminas .elegir b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.entre-laminas .elegir .bloque { font-size: 14px; font-weight: 400; }
+.entre-laminas .elegir .icono { width: 20px; height: 20px; }
+.entre-laminas .elegir:active { background: #E3E2DB; }
+.entre-laminas .redondo:disabled { opacity: .5; }
+.sobre.abajo { right: 12px; bottom: 12px; left: 12px; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); align-items: end; }
+.sobre .izquierda { display: grid; gap: 6px; justify-items: start; pointer-events: none; }
+/* En su propio renglón, así no empuja a los botones, y con su propio fondo: atrás puede haber un plano azul o una hoja blanca. */
+.pista { grid-column: 1 / -1; justify-self: start; pointer-events: none; font-size: 15px; line-height: 1.25; white-space: nowrap; padding: 4px 11px 5px; border-radius: 8px; background: rgb(10 14 21 / .86); color: #fff; }
 /* Encima del dibujo las teclas son claras, de día y de noche. */
 .sobre .btn, .sobre .redondo, .sobre .elegir { background: #FCFCFA; color: #14181B; border-color: #14181B; box-shadow: 0 2px 0 #7C878C, 0 3px 7px rgb(0 0 0 / .4); }
 .sobre .elegir { border: 0; }
@@ -208,6 +217,7 @@ svg.dibujo { overflow: visible; }
 /* Al comparar hace falta ver también lo de alrededor: los números de pin y los textos. */
 .revision .lamina.apagada { opacity: .5; }
 .buscando { position: absolute; z-index: 3; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--carcasa); color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 700; white-space: nowrap; }
+.buscando.falta { bottom: auto; top: 40%; width: min(340px, 100% - 32px); white-space: normal; font-weight: 400; text-align: center; }
 /* La línea elegida en la lámina. --z es cuánto mide un píxel de pantalla: así se ve igual de gruesa de cerca y de lejos. */
 svg.linea { overflow: visible; pointer-events: none; }
 .linea path, .linea circle { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
@@ -224,6 +234,8 @@ svg.linea { overflow: visible; pointer-events: none; }
 .dicho.este { fill: rgb(16 22 26 / .14); stroke-width: calc(5px * var(--z, 1)); }
 .zonas.claras .zona { stroke: #fff; stroke-dasharray: none; paint-order: stroke; }
 .oscuro .zona.nueva { stroke: #fff; fill: rgb(255 255 255 / .25); }
+/* La pieza elegida con sus cables encendidos: se ve como está impresa, igual que ellos. */
+.zona.nueva.prendida { fill: none; }
 
 /* ---- Ficha ---- */
 .ficha { position: absolute; inset: auto 0 0 0; z-index: 5; max-height: 64%; overflow: auto; background: var(--panel); border-top: 7px solid var(--carcasa2); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 20px rgb(0 0 0 / .28); padding: 0 16px 24px; overscroll-behavior: contain; animation: subir .2s var(--curva); }
@@ -326,6 +338,8 @@ td:first-child { font: 700 18px/1.3 var(--num); width: 40px; }
 .tarjeta h2 + .gris { margin-top: -6px; }
 .tarjeta .botonera { margin-top: 10px; }
 .tarjeta.pegada { margin-top: 6px; gap: 4px; }
+/* Un solo renglón que se abre: ya tiene su propio alto. */
+.tarjeta:has(> details:only-child) { padding-block: 5px; }
 .tarjeta.novedad { border: 2.5px solid var(--tinta); }
 .confianza { font-weight: 700; }
 .confianza.inventado { padding: 6px 10px; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--suave) 0 10px, var(--panel) 10px 20px); }
@@ -368,6 +382,26 @@ summary.suave { color: var(--tinta2); font-weight: 400; }
 .codigo .estado { margin-top: 0; }
 .codigos .estado { margin: 0 0 8px; }
 .hallazgos > details { border-top: 1px solid var(--linea); }
+.pin-suelto, .de-pines .campo { scroll-margin-top: 12px; }
+.pin-suelto .icono { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; }
+.pin-suelto[aria-current="true"] .cod { background: var(--ambar); color: var(--sobre-ambar); }
+.hallazgos .pin-suelto:first-child { border-top: 0; }
+/* La lista de láminas. Lo que se está viendo queda prendido. */
+.de-laminas { display: grid; }
+.cuerpo > .de-laminas { margin-top: 10px; }
+.de-laminas h3 { margin: 10px 0 2px; }
+.de-laminas > p { font-size: 14px; margin-bottom: 8px; }
+.de-lamina { border-top: 1px solid var(--linea); }
+.de-lamina > button { width: 100%; min-height: 52px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16.5px; line-height: 1.3; }
+.de-lamina > button > span { flex: 1; min-width: 0; }
+.de-lamina > button .gris { font-size: 14px; }
+.de-lamina > button .icono { width: 20px; height: 20px; color: var(--tinta2); }
+.de-lamina > button:active { background: var(--suave); }
+.de-lamina > button[aria-current="true"] { font-weight: 700; box-shadow: -10px 0 var(--panel), -14px 0 var(--ambar); }
+.trozos { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 0 12px; }
+.trozos button { width: 48px; height: 48px; text-align: center; border: 1.5px solid var(--linea); border-radius: 8px; background: var(--tecla); font: 600 18px/1 var(--boton); font-variant-numeric: tabular-nums; }
+.trozos button:active { background: var(--suave); }
+.trozos button[aria-current="true"] { background: var(--ambar); border-color: var(--ambar); color: var(--sobre-ambar); }
 /* Los códigos del escáner tienen todos cinco caracteres: así quedan en columna. */
 .hallazgo .cod.ancho { min-width: 72px; }
 
@@ -490,6 +524,8 @@ summary.suave { color: var(--tinta2); font-weight: 400; }
 /* ---- Avisos ---- */
 .soltando .app::after { content: "Suelta aquí el archivo"; position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; font-size: 24px; font-weight: 700; background: color-mix(in srgb, var(--fondo) 88%, transparent); outline: 4px dashed var(--tinta); outline-offset: -16px; pointer-events: none; }
 .avisos { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(80px + var(--abajo)); display: grid; justify-items: center; pointer-events: none; }
+/* Encima del dibujo va más arriba: abajo están los botones. Con una ficha abierta, los botones no están. */
+.app:has(.lienzo-vista):not(:has(.ficha, .capa)) .avisos { bottom: calc(148px + var(--abajo)); }
 .avisos p { background: var(--tinta); color: var(--panel); padding: 12px 16px; border-radius: 8px; max-width: 520px; font-weight: 700; box-shadow: 0 4px 18px rgb(0 0 0 / .3); }
 .ocupado { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: color-mix(in srgb, var(--fondo) 80%, transparent); font-size: 20px; font-weight: 700; }
 .pregunta { margin: auto; width: min(440px, calc(100vw - 32px)); max-height: 86dvh; overflow: auto; border: 0; border-radius: 12px; padding: 20px; background: var(--panel); color: var(--tinta); }
@@ -575,9 +611,13 @@ summary.suave { color: var(--tinta2); font-weight: 400; }
   .nav button { min-height: 0; }
   .con-ficha .sobre, .sobre .pista { display: none; }
   .sobre.arriba { top: 8px; left: 8px; right: auto; flex-direction: column; align-items: flex-start; }
-  .sobre.abajo { inset: auto 8px 8px; flex-direction: column; }
+  .sobre.abajo { inset: auto 8px 8px; display: flex; flex-direction: column; align-items: flex-end; }
   .sobre .izquierda { position: absolute; left: 0; bottom: 0; }
   .sobre.arriba .elegir { flex: none; max-width: 168px; }
+  .entre-laminas { flex: none; width: 176px; grid-template: "cual cual" auto "antes sigue" auto / 52px 52px; }
+  .sobre.arriba .entre-laminas .elegir { grid-area: cual; padding: 5px 6px 5px 11px; gap: 2px; font-size: 14px; }
+  .entre-laminas .elegir b { -webkit-line-clamp: 3; }
+  .entre-laminas .elegir .icono { width: 18px; height: 18px; }
   .ficha { padding-inline: 16px; }
   .ficha > header { margin-inline: -16px; padding: 8px 8px 8px 16px; }
   .marcador { grid-template-columns: minmax(0, 1fr) auto; }

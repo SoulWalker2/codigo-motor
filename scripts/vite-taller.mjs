@@ -1,10 +1,11 @@
-// Dos módulos que se arman al compilar, para que la app no dependa de internet ni de archivos sueltos:
+// Los módulos que se arman al compilar, para que la app no dependa de internet ni de archivos sueltos:
 //
 //   virtual:esquemas   los validadores de datos/esquema/, ya convertidos en funciones. La app usa las mismas
 //                      reglas que validar.mjs y no necesita «eval», que la política de seguridad prohíbe.
 //   virtual:ejemplos   los dos autos de ejemplo, como archivos .vwpack en base64.
 //   virtual:pdf        la parte de pdf.js que trabaja aparte. En la carpeta «pdf» quedan las letras de siempre y lo que
 //                      descomprime los escaneos viejos, que pdf.js busca al lado de la app.
+//   virtual:lector     lo que lee las líneas de una lámina, también aparte.
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,9 +38,11 @@ export const codigoEjemplos = () => `export default ${JSON.stringify(['demo-inve
 
 const PDF = join(RAIZ, 'node_modules/pdfjs-dist'), AL_LADO = [['wasm', /_fallback\.js$|^LICENSE_(JBIG2|OPENJPEG|PDFJS_JBIG2|PDFJS_OPENJPEG)$/], ['standard_fonts', /./]];
 
-/** En la vista previa todo va en un solo archivo: no hay carpeta al lado. */
+/** Lo que trabaja aparte, en su propio archivo. En la vista previa todo va en uno solo: no hay. */
+const aparte = (archivo, unaPagina) => () => (unaPagina ? 'export default null;' : `export { default } from ${JSON.stringify(`${join(RAIZ, archivo)}?worker`)};`);
+
 export default function taller({ unaPagina = false } = {}) {
-  const modulos = { 'virtual:esquemas': codigoEsquemas, 'virtual:ejemplos': codigoEjemplos, 'virtual:pdf': () => (unaPagina ? 'export default null;' : `export { default } from ${JSON.stringify(`${join(RAIZ, 'src/datos/pdf-aparte.ts')}?worker`)};`) };
+  const modulos = { 'virtual:esquemas': codigoEsquemas, 'virtual:ejemplos': codigoEjemplos, 'virtual:pdf': aparte('src/datos/pdf-aparte.ts', unaPagina), 'virtual:lector': aparte('src/datos/lamina-aparte.ts', unaPagina) };
   return {
     name: 'taller',
     resolveId: (id) => (id in modulos ? `\0${id}` : undefined),

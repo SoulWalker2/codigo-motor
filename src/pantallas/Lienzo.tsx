@@ -2,17 +2,24 @@
 //
 // Solo cambia una transformación: el dibujo no se vuelve a armar. Por eso una lámina grande se mueve sin tirones.
 import { useCallback, useEffect, useEffectEvent, useImperativeHandle, useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
+import { alElegido, encuadres, type Camara } from '../dominio/encuadre';
 import type { Caja } from '../dominio/geometria';
+import type { Coord } from '../dominio/tipos';
 
-export interface Camara { x: number; y: number; z: number }
-/** Una cámara guardada para volver después. `suya`: la acomodó la persona; si no, se vuelve a encuadrar. */
-export interface CamaraGuardada extends Camara { suya: boolean }
+/** Cómo quedó puesto: para leer, todo, o como lo dejó la persona. En los dos primeros, si cambia el lugar libre, se acomoda solo. */
+type Puesto = 'leer' | 'todo' | 'suyo';
+/** Una cámara guardada para volver después. `lugar`: de qué tamaño era la pantalla y qué se sabía del dibujo. */
+export interface CamaraGuardada extends Camara { puesto: Puesto; lugar: string }
 export interface Margen { arriba: number; abajo: number; izquierda: number; derecha: number }
+/** Cómo mostrar lo elegido. `minima`: con menos no se lee, y manda siempre. `buena`: hasta ahí se acerca, si entra. `foco`: la parte que importa, si no entra. */
+export interface ComoMostrar { minima?: number; buena?: number; foco?: Coord }
 export interface MandoLienzo {
   encuadrar(): void;
+  /** Todo lo dibujado. Si ya estaba todo, vuelve al tamaño de leer. */
+  verTodo(): void;
   acercar(factor: number): void;
   /** Lleva una parte del dibujo a la franja libre de arriba, sin cambiar el tamaño salvo que no entre, o que con esa escala no se lea. */
-  mostrar(caja: Caja, altoLibre: number, escalaMinima?: number): void;
+  mostrar(caja: Caja, altoLibre: number, como?: ComoMostrar): void;
   /** Igual, pero acercándose todo lo que se pueda sin que se salga. */
   enfocar(caja: Caja): void;
   /** Si toda esa parte está a la vista. Antes, si la persona no movió nada, lo encuadra en el lugar que haya. */
@@ -37,17 +44,22 @@ interface Props {
   lejos?: number;
   /** Pasa a lo de adentro cuánto mide un píxel de pantalla en unidades del dibujo, en `--z`. */
   conEscala?: boolean;
+  /** Dónde está lo dibujado, si no ocupa toda la hoja, y cuánto miden sus letras. Con eso se encuadra al abrir. */
+  dibujo?: Caja | null | undefined;
+  letra?: number | undefined;
   etiqueta: string;
   clase?: string;
 }
 
 const MINIMO_MOVIDO = 8;
+/** Al soltar en pleno movimiento, el dibujo sigue un poco, como cualquier hoja larga: a los tantos milisegundos va a un tercio. */
+const FRENA = 325, EMPUJE = 0.25, QUIETO = 50;
 const SIN_BOTONES = (): Margen => ({ arriba: 8, abajo: 8, izquierda: 8, derecha: 8 });
 
-export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = SIN_BOTONES, maximo = 4, lejos = 0, conEscala = false, etiqueta, clase = '' }: Props) {
+export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen = SIN_BOTONES, maximo = 4, lejos = 0, conEscala = false, dibujo, letra, etiqueta, clase = '' }: Props) {
   const marco = useRef<HTMLDivElement>(null), mundo = useRef<HTMLDivElement>(null);
   const cam = useRef<Camara>({ x: 0, y: 0, z: 1 });
-  const tocado = useRef(false); // si la persona ya lo acomodó, no se vuelve a encuadrar solo
+  const puesto = useRef<Puesto>('leer');
   const cuadro = useRef(0), quieto = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const medidas = useCallback(() => {
@@ -79,11 +91,17 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     if (!cuadro.current) cuadro.current = requestAnimationFrame(pintar);
   }, [medidas, pintar, ancho, alto]);
 
-  const encuadrar = useCallback(() => {
-    const { w, h, entera } = medidas(), { arriba, abajo, izquierda, derecha } = margen(), z = Math.min(entera, 1.15), libre = h - arriba - abajo;
-    tocado.current = false;
-    poner({ z, x: izquierda + (w - izquierda - derecha - ancho * z) / 2, y: arriba + Math.max(0, (libre - alto * z) / 2) });
-  }, [medidas, poner, ancho, alto, margen]);
+  /** El lugar libre entre los botones, y las dos maneras de mostrar ahí el dibujo. */
+  const maneras = useCallback(() => {
+    const { w, h } = medidas(), { arriba, abajo, izquierda, derecha } = margen();
+    return encuadres({ x: izquierda, y: arriba, ancho: Math.max(40, w - izquierda - derecha), alto: Math.max(40, h - arriba - abajo) }, dibujo ?? { x: 0, y: 0, ancho, alto }, { letra, tope: 1.15 });
+  }, [medidas, margen, dibujo, letra, ancho, alto]);
+  const encuadrar = useCallback((como: Puesto = 'leer') => {
+    const { todo, leer } = maneras();
+    puesto.current = como;
+    poner(como === 'todo' || !letra ? todo : leer);
+  }, [maneras, poner, letra]);
+  const lugar = useCallback(() => { const { w, h } = medidas(); return [w, h, letra, dibujo?.x, dibujo?.y, dibujo?.ancho, dibujo?.alto].join(' '); }, [medidas, letra, dibujo]);
 
   const ampliar = useCallback((f: number, px: number, py: number) => {
     const c = cam.current, { min, max } = medidas(), z = Math.max(min, Math.min(max, c.z * f));
@@ -91,33 +109,35 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
   }, [medidas, poner]);
 
   useImperativeHandle(mando, () => ({
-    encuadrar,
-    acercar(f) { const { w, h } = medidas(); tocado.current = true; ampliar(f, w / 2, h / 2); },
+    encuadrar: () => encuadrar(),
+    verTodo: () => encuadrar(puesto.current === 'todo' ? 'leer' : 'todo'),
+    acercar(f) { const { w, h } = medidas(); puesto.current = 'suyo'; ampliar(f, w / 2, h / 2); },
     seVe(caja) {
-      if (!tocado.current) encuadrar();
+      if (puesto.current !== 'suyo') encuadrar(puesto.current);
       const { w, h } = medidas(), { x, y, z } = cam.current;
       return caja.x * z + x >= 0 && caja.y * z + y >= 0 && (caja.x + caja.ancho) * z + x <= w && (caja.y + caja.alto) * z + y <= h;
     },
     enfocar(caja) {
       const { w, h, max } = medidas(), z = Math.min(max, w * 0.7 / Math.max(caja.ancho, 1), h * 0.7 / Math.max(caja.alto, 1));
-      tocado.current = true;
+      puesto.current = 'suyo';
       poner({ z, x: w / 2 - (caja.x + caja.ancho / 2) * z, y: h / 2 - (caja.y + caja.alto / 2) * z });
     },
-    camara: () => ({ ...cam.current, suya: tocado.current }),
-    volverA(c) { if (c.suya) poner(c); else encuadrar(); },
-    mostrar(caja, altoLibre, escalaMinima = 0) {
-      const { w } = medidas(), c = cam.current, aire = 28;
-      const entra = Math.min((w - aire * 2) / Math.max(caja.ancho, 1), (altoLibre - aire * 2) / Math.max(caja.alto, 1));
-      const z = Math.max(Math.min(c.z, Math.max(entra, 0.2)), escalaMinima);
-      const cx = caja.x + caja.ancho / 2, cy = caja.y + caja.alto / 2;
-      tocado.current = true;
-      poner({ z, x: ancho * z > w ? w / 2 - cx * z : (w - ancho * z) / 2, y: altoLibre / 2 - cy * z });
+    camara: () => ({ ...cam.current, puesto: puesto.current, lugar: lugar() }),
+    // Vuelve justo a donde estaba, aunque ahora haya menos botones encima. Si mientras tanto giró el teléfono, se encuadra de nuevo.
+    volverA(c) { puesto.current = c.puesto; if (c.puesto === 'suyo' || c.lugar === lugar()) poner(c); else encuadrar(c.puesto); },
+    mostrar(caja, altoLibre, como) {
+      // Acostado, los botones van en una columna a la derecha: lo elegido no queda debajo de ellos.
+      const { w } = medidas(), c = alElegido(cam.current, { ancho: Math.max(w / 2, w - margen().derecha + 8), alto: altoLibre }, caja, como), d = dibujo ?? { x: 0, ancho };
+      puesto.current = 'suyo';
+      // Si el dibujo entra entero a lo ancho, no se corre de costado.
+      poner(d.ancho * c.z > w ? c : { ...c, x: (w - d.ancho * c.z) / 2 - d.x * c.z });
     },
-  }), [encuadrar, ampliar, medidas, poner, ancho]);
+  }), [encuadrar, ampliar, medidas, poner, lugar, margen, ancho, dibujo]);
 
   useLayoutEffect(() => {
-    encuadrar();
-    const o = new ResizeObserver(() => { if (tocado.current) poner(cam.current); else encuadrar(); });
+    const acomodar = () => { if (puesto.current === 'suyo') poner(cam.current); else encuadrar(puesto.current); };
+    acomodar();
+    const o = new ResizeObserver(acomodar);
     o.observe(marco.current!);
     return () => { o.disconnect(); cancelAnimationFrame(cuadro.current); cuadro.current = 0; clearTimeout(quieto.current); };
   }, [encuadrar, poner]);
@@ -126,7 +146,25 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
   const tocar = useEffectEvent((x: number, y: number) => alTocar?.(x, y, cam.current.z)), marca = useEffectEvent(() => alMarcar);
   useEffect(() => {
     const m = marco.current!, dedos = new Map<number, [number, number]>();
-    let movido = 0, separados = 0, inicio: [number, number] | null = null;
+    let movido = 0, separados = 0, inicio: [number, number] | null = null, camino: [t: number, x: number, y: number][] = [], sigue = 0;
+    /** Lo que traía el dedo al soltar, en píxeles por milisegundo. Si se quedó quieto antes, nada. */
+    const empuje = (t: number): [number, number] => {
+      const fin = camino.at(-1), antes = fin && camino.find(([x]) => x >= fin[0] - 100)!;
+      return !fin || t - fin[0] > QUIETO || fin[0] === antes![0] ? [0, 0] : [(fin[1] - antes![1]) / (fin[0] - antes![0]), (fin[2] - antes![2]) / (fin[0] - antes![0])];
+    };
+    const soltar = ([vx, vy]: [number, number]) => {
+      if (Math.hypot(vx, vy) < EMPUJE || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let antes = performance.now();
+      const paso = (t: number) => {
+        const dt = Math.min(64, Math.max(0, t - antes)), queda = Math.exp(-dt / FRENA), { x, y, z } = cam.current;
+        antes = t;
+        poner({ z, x: x + vx * FRENA * (1 - queda), y: y + vy * FRENA * (1 - queda) });
+        vx *= queda; vy *= queda;
+        // Contra el borde, o ya casi quieto, termina.
+        sigue = Math.hypot(vx, vy) < 0.02 || (dt > 0 && cam.current.x === x && cam.current.y === y) ? 0 : requestAnimationFrame(paso);
+      };
+      sigue = requestAnimationFrame(paso);
+    };
     const enDibujo = (e: PointerEvent): [number, number] => {
       const r = m.getBoundingClientRect(), c = cam.current;
       return [(e.clientX - r.left - c.x) / c.z, (e.clientY - r.top - c.y) / c.z];
@@ -136,7 +174,11 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
       if (e.button > 0) return;
       m.setPointerCapture(e.pointerId);
       dedos.set(e.pointerId, [e.clientX, e.clientY]);
-      if (dedos.size === 1) { movido = 0; inicio = enDibujo(e); }
+      // Apoyar el dedo lo frena, como a una hoja que se está moviendo: ese toque no elige nada.
+      const venia = sigue !== 0;
+      cancelAnimationFrame(sigue); sigue = 0;
+      camino = [];
+      if (dedos.size === 1) { movido = venia ? MINIMO_MOVIDO + 1 : 0; inicio = enDibujo(e); }
       else { const [a, b] = [...dedos.values()] as [[number, number], [number, number]]; separados = Math.hypot(a[0] - b[0], a[1] - b[1]); movido = 99; inicio = null; }
     };
     const mover = (e: PointerEvent) => {
@@ -149,11 +191,13 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
         if (movido <= MINIMO_MOVIDO) return;
         const marcar = marca();
         if (marcar) { if (inicio) marcar(caja(inicio, enDibujo(e)), false); return; }
-        tocado.current = true;
+        puesto.current = 'suyo';
+        camino.push([e.timeStamp, e.clientX, e.clientY]);
         poner({ ...cam.current, x: cam.current.x + dx, y: cam.current.y + dy });
       } else {
+        camino = [];
         const [a, b] = [...dedos.values()] as [[number, number], [number, number]], n = Math.hypot(a[0] - b[0], a[1] - b[1]), r = m.getBoundingClientRect();
-        tocado.current = true;
+        puesto.current = 'suyo';
         ampliar(n / (separados || n), (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
         poner({ ...cam.current, x: cam.current.x + dx / 2, y: cam.current.y + dy / 2 });
         separados = n;
@@ -161,14 +205,15 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     };
     const arriba_ = (e: PointerEvent) => {
       if (!dedos.delete(e.pointerId) || dedos.size) return;
-      if (movido > MINIMO_MOVIDO) { if (inicio) marca()?.(caja(inicio, enDibujo(e)), true); return; }
+      if (movido > MINIMO_MOVIDO) { const marcar = marca(); if (marcar) { if (inicio) marcar(caja(inicio, enDibujo(e)), true); } else if (e.pointerType !== 'mouse') soltar(empuje(e.timeStamp)); return; }
       tocar(...enDibujo(e));
     };
     const cancelar = (e: PointerEvent) => { dedos.delete(e.pointerId); };
     const rueda = (e: WheelEvent) => {
       e.preventDefault();
+      cancelAnimationFrame(sigue); sigue = 0;
       const r = m.getBoundingClientRect();
-      tocado.current = true;
+      puesto.current = 'suyo';
       ampliar(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.004), e.clientX - r.left, e.clientY - r.top);
     };
     m.addEventListener('pointerdown', abajo_); m.addEventListener('pointermove', mover);
@@ -181,6 +226,7 @@ export function Lienzo({ ancho, alto, children, mando, alTocar, alMarcar, margen
     const sinMenu = (e: MouseEvent) => { if ((e as PointerEvent).pointerType !== 'mouse') e.preventDefault(); };
     m.addEventListener('touchend', sinClic, { passive: false }); m.addEventListener('contextmenu', sinMenu);
     return () => {
+      cancelAnimationFrame(sigue);
       m.removeEventListener('touchend', sinClic); m.removeEventListener('contextmenu', sinMenu);
       m.removeEventListener('pointerdown', abajo_); m.removeEventListener('pointermove', mover);
       m.removeEventListener('pointerup', arriba_); m.removeEventListener('pointercancel', cancelar);

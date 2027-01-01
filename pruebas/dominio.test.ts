@@ -6,9 +6,9 @@ import { cableCercano, cajaDe, medioDeRuta, queToco, zonaCercana } from '../src/
 import { INFINITO, comparar, compararSiNo, enEscala, esDeSiONo, escalaDe, escalasDe, leerNumero, puntasAlReves, rango, unidadDe, verMedida } from '../src/dominio/medir';
 import { enDuda, revisados } from '../src/dominio/revision';
 import { corregirVin, ensambladoPorVin, revisarVin } from '../src/dominio/vin';
-import { avisoFijo, huecos, paraArmarPerfil } from '../src/dominio/falta';
+import { avisoFijo, huecos, paraArmarPerfil, resumenConfianza } from '../src/dominio/falta';
 import { enLista, enMinuscula, fechaCorta, fechaLocal, num, sinAcentos } from '../src/dominio/textos';
-import type { Contenido, Dato, Magnitud, Evento } from '../src/dominio/tipos';
+import type { Contenido, Dato, Magnitud, Evento, Lamina, Pieza } from '../src/dominio/tipos';
 import { ejemplo } from './ayudas';
 
 const demo = ejemplo('demo-inventado');
@@ -195,9 +195,18 @@ describe('dónde cae el dedo', () => {
 describe('avisos y huecos', () => {
   const cero = { medido: 0, con_fuente: 0, sin_verificar: 5, contradictorio: 0, no_encontrado: 4 };
   it('un auto inventado avisa siempre, y uno sin confirmar también', () => {
-    expect(avisoFijo(demo.manifest, { ...cero, medido: 9 })).toMatch(/inventado/);
-    expect(avisoFijo(fox.manifest, cero)).toMatch(/Nada de este auto/);
-    expect(avisoFijo(fox.manifest, { ...cero, medido: 1 })).toBeNull();
+    expect(avisoFijo(demo.manifest, { ...cero, medido: 9 }, demo)).toMatch(/inventado/);
+    expect(avisoFijo(fox.manifest, cero, fox)).toMatch(/Nada de este auto/);
+    expect(avisoFijo(fox.manifest, { ...cero, medido: 1 }, fox)).toBeNull();
+  });
+  it('el que trae solo láminas o pines de un manual lo dice, y el que no trae nada también', () => {
+    const nada = { ...cero, sin_verificar: 0, no_encontrado: 0 }, hoja = { id: 'l1', titulo: 'Faros', imagen: 'a.webp', ancho: 10, alto: 10, cita: { fuente: 'f' }, zonas: [] };
+    const pines = Array.from({ length: 20 }, (_, i) => ({ n: `A${i}`, funcion: 'senal' as const })), ecu = { id: 'u', codigo: 'ME7', nombre: 'Computadora', tipo: 'computadora' as const, pines };
+    const de = (laminas: Lamina[], componentes: Pieza[]) => [avisoFijo(fox.manifest, nada, { laminas, componentes }), resumenConfianza(nada, { laminas, componentes })];
+    expect(de([], [])).toEqual(['Sin datos cargados: solo lo que agregues tú.', 'Sin datos']);
+    expect(de([{ ...hoja, propia: true }], [])).toEqual(['Sin datos cargados: solo lo que agregues tú.', 'Sin datos']);
+    expect(de([hoja], [])).toEqual(['Solo láminas del manual, sin medidas cargadas.', '1 lámina del manual, sin medidas']);
+    expect(de([hoja, hoja], [ecu])).toEqual(['Pines sin verificar. Compáralos con la lámina.', '2 láminas y 20 pines de la computadora, sin verificar']);
   });
   it('cuenta lo que falta en el Fox', () => expect(huecos(fox)).toEqual(['3 cables sin color cargado', '5 pines sin número', '1 medida sin valor para comparar', 'ninguna lámina cargada', 'la computadora, sin cargar']));
   it('dice qué falta para armar un carro nuevo', () => {

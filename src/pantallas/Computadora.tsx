@@ -2,15 +2,19 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { buscarEtiqueta, parecenNumeros, proponerDesdeFoto, verNumero } from '../dominio/etiqueta';
 import { zonaCercana, RADIO_DEDO } from '../dominio/geometria';
+import { hojasDeLaComputadora } from '../dominio/laminas';
+import { computadoraConPines, filtrarPines, fuenteDeLosPines, porConector } from '../dominio/pinesComputadora';
 import { sinAcentos } from '../dominio/textos';
-import type { Ecu, Evento } from '../dominio/tipos';
+import type { Ecu, Evento, Pieza } from '../dominio/tipos';
 import { ecusPropias, type EcuPropia } from '../estado/ecuPropia';
 import { useAuto, useVigentes } from '../estado/selectores';
 import { abrirAuto, contarError, imagenes, nav, useTienda, useVista } from '../estado/tienda';
 import { LectorCodigos } from './LectorCodigos';
 import { Caja3D, MEDIDAS } from './Caja3D';
 import { SENTIDO } from './Ficha';
-import { Partes, plural } from './comunes/datos';
+import { FilaHoja } from './Laminas';
+import { Aviso, Estado, Partes, Plegado, plural } from './comunes/datos';
+import { FilaPin } from './comunes/FilaPin';
 import { BotonesFoto } from './comunes/Fotos';
 import { Icono } from './comunes/Icono';
 import { Imagen } from './comunes/Imagen';
@@ -19,10 +23,11 @@ import { fichaAlCostado } from './comunes/pantalla';
 export function Computadora() {
   const auto = useAuto(), vista = useVista(), propias = ecusPropias(useVigentes(), auto?.datos.auto.id ?? null);
   const ecus = auto?.datos.ecus ?? [], ecu = ecus.find((e) => e.id === vista.ecu) ?? ecus[0];
-  const pieza = ecu && auto?.piezas.get(ecu.componente), ref = useRef<HTMLElement>(null), clave = JSON.stringify(vista.elegido);
+  const pieza = ecu && auto?.piezas.get(ecu.componente), conPines = ecu ? undefined : computadoraConPines(auto?.datos.componentes ?? []), ref = useRef<HTMLElement>(null), clave = JSON.stringify(vista.elegido);
   // En el teléfono la ficha tapa la mitad de abajo: sube el conector o la placa para que se vea lo elegido.
   useEffect(() => {
     if (clave === 'null') return;
+    ref.current?.querySelector('.pin-suelto[aria-current="true"]')?.scrollIntoView({ block: fichaAlCostado() ? 'nearest' : 'start' });
     ref.current?.querySelector('.pin[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (!fichaAlCostado()) ref.current?.querySelector('.placa, .conector, .escena')?.scrollIntoView({ block: 'start' });
   }, [clave]);
@@ -35,9 +40,10 @@ export function Computadora() {
         {vista.ecuModo === 'pines' && <Pines ecu={ecu} />}
         {vista.ecuModo === 'placa' && <Placa ecu={ecu} />}
         {vista.ecuModo === 'girar' && <Girar key={ecu.id} ecu={ecu} />}
-      </> : (
+      </> : conPines ? <PinesSueltos key={auto!.fila.clave} pieza={conPines} /> : (
         <div className="tarjeta"><h2>{auto ? 'Falta la computadora de este carro' : 'Elige un carro'}</h2><p>{auto ? 'Si la tienes en la mano, sácale fotos desde aquí. Se ven enseguida y salen en el archivo que exportas.' : 'También puedes buscar una computadora por su etiqueta aquí abajo.'}</p></div>
       )}
+      {auto && !ecu && <EnLasLaminas />}
       <Identificar />
       {propias.map((p) => <Propia key={p.evento.id} propia={p} />)}
       <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'nueva-ecu' } })}><Icono de="camara" />Cargar una computadora</button>
@@ -90,6 +96,41 @@ function Pines({ ecu }: { ecu: Ecu }) {
       </div>
     );
   })}</>;
+}
+
+// ---------------------------------------------------------------- Pines, sin el conector
+
+const DE_ENTRADA = 20;
+/** Los pines que copió alguien de un pinout: se sabe qué hace cada uno, y no cómo es el conector. */
+function PinesSueltos({ pieza }: { pieza: Pieza }) {
+  const { elegido } = useVista(), [filtro, setFiltro] = useState(''), [todos, setTodos] = useState<string[]>([]), fuente = fuenteDeLosPines(pieza), avisos = pieza.advertencias ?? [];
+  const peligro = avisos.filter((a) => a.nivel === 'peligro'), cuidado = avisos.filter((a) => a.nivel !== 'peligro'), quedan = filtrarPines(pieza.pines, filtro), n = elegido?.tipo === 'pin' ? elegido.n : null;
+  return <>
+    <div><h2>{pieza.nombre}</h2><p className="gris">{plural(pieza.pines.length, 'pin', 'pines')}</p><Estado de={{ estado: 'sin_verificar', ...(fuente ? { fuentes: [fuente] } : {}) }} /></div>
+    {peligro.map((a) => <Aviso key={a.texto} nivel="peligro">{a.texto}</Aviso>)}
+    {!!cuidado.length && <div className="tarjeta"><Plegado titulo={`Antes de usarlos: ${plural(cuidado.length, 'aviso', 'avisos')}`}>{cuidado.map((a) => <Aviso key={a.texto}>{a.texto}</Aviso>)}</Plegado></div>}
+    <div className="tarjeta de-pines">
+      {/* Al escribir, el campo va arriba de todo: con el teclado abierto queda poco lugar para ver lo que encuentra. */}
+      <input className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="A12, inyector, 5 V, masa…" aria-label="Buscar un pin o una señal" value={filtro} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'start' })} onChange={(e) => setFiltro(e.target.value)} />
+      {porConector(quedan).map(({ conector, pines }) => {
+        // Una lista de cien no se recorre: se busca. Se ve el comienzo, y el resto si se pide.
+        const entera = Boolean(filtro.trim()) || todos.includes(conector) || pines.length <= DE_ENTRADA + 5, corta = entera ? pines : pines.slice(0, DE_ENTRADA);
+        return (
+          <section key={conector}><h3>{conector ? `Conector ${conector}` : 'Pines'}</h3>
+            <div className="hallazgos">{corta.map((p) => <FilaPin key={p.n} pin={p} pieza={pieza} abrir={nav.elegir} elegido={p.n === n} />)}</div>
+            {!entera && <button className="btn ancho con-aire" onClick={() => setTodos([...todos, conector])}>Ver los {pines.length} del conector {conector}</button>}
+          </section>
+        );
+      })}
+      {!quedan.length && <p>Ningún pin con «{filtro.trim()}».</p>}
+    </div>
+  </>;
+}
+
+/** Las láminas donde está dibujada. */
+function EnLasLaminas() {
+  const grupos = hojasDeLaComputadora(useAuto()!.datos.laminas);
+  return grupos.map((g) => <div key={g.nombre} className="tarjeta de-laminas"><h2>En las láminas</h2>{g.carros && <p className="gris">Para {g.carros}</p>}{g.hojas.map((h) => <FilaHoja key={h.partes[0]!.id} hoja={h} carros={g.carros} />)}</div>);
 }
 
 // ---------------------------------------------------------------- Placa

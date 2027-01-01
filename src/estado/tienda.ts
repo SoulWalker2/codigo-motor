@@ -11,10 +11,11 @@ import {
 import { hayVersionNueva, type VersionNueva } from '../datos/version';
 import { ErrorArchivo } from '../datos/zip';
 import { avisoFijo } from '../dominio/falta';
+import { MUCHAS } from '../dominio/laminas';
 import { carroPedido, conPropias, idDePedido, laminasPropias, type LaminaPropia } from '../dominio/laminaPropia';
 import { vigentes } from '../dominio/registro';
 import { armarTextos } from '../dominio/armarTextos';
-import { cuenta, fechaLocal, nombreCompleto } from '../dominio/textos';
+import { cuenta, fechaLocal, nombreAuto, nombreCompleto } from '../dominio/textos';
 import type { Evento, Idioma } from '../dominio/tipos';
 import { ensambladoPorVin } from '../dominio/vin';
 import { crearPlataforma, type Plataforma } from '../plataforma';
@@ -76,10 +77,12 @@ export const useVista = (): Vista => useTienda((s) => s.pila.at(-1)!);
 // ---------------------------------------------------------------- Avisos
 
 let numero = 0;
+/** Un cartel que se va solo. Después de un segundo, también se va con el próximo toque: ya se leyó, y no tiene que tapar nada. */
 export function avisar(texto: string): void {
-  const id = ++numero;
+  const id = ++numero, quitar = () => { removeEventListener('pointerdown', quitar, true); if (leer().aviso?.id === id) poner({ aviso: null }); };
   poner({ aviso: { texto, id } });
-  setTimeout(() => { if (leer().aviso?.id === id) poner({ aviso: null }); }, Math.min(9000, 2600 + texto.length * 45));
+  setTimeout(() => { if (leer().aviso?.id === id) addEventListener('pointerdown', quitar, true); }, 1000);
+  setTimeout(quitar, Math.min(9000, 2600 + texto.length * 45));
 }
 
 export const preguntar = (p: Pregunta): Promise<boolean> => new Promise((listo) => {
@@ -143,7 +146,7 @@ function armarAuto(fila: FilaPaquete): AutoAbierto {
     fila, datos: d, conteo: fila.conteo,
     piezas: new Map(d.componentes.map((p) => [p.id, p])),
     cables: new Map(d.circuitos.flatMap((circuito) => circuito.cables.map((cable) => [cable.id, { cable, circuito }]))),
-    aviso: avisoFijo(d.manifest, fila.conteo),
+    aviso: avisoFijo(d.manifest, fila.conteo, d),
   };
 }
 
@@ -153,8 +156,9 @@ async function releerPaquetes(): Promise<void> {
   poner({ filas, conAnterior: Object.fromEntries(todas.filter((f) => !f.activo).map((f) => [f.id, f.version])) });
 }
 
+/** Con muchas láminas no se abre una cualquiera: se muestra la lista. */
 const inicioDe = (a: AutoAbierto): Partial<Vista> => ({
-  circuito: a.datos.circuitos[0]?.id ?? null, lamina: a.datos.laminas[0]?.id ?? null,
+  circuito: a.datos.circuitos[0]?.id ?? null, lamina: a.datos.laminas.length > MUCHAS ? null : a.datos.laminas[0]?.id ?? null,
   modo: a.datos.circuitos.length || !a.datos.laminas.length ? 'circuito' : 'lamina',
   ecu: a.datos.ecus[0]?.id ?? null, ecuModo: 'pines',
 });
@@ -311,7 +315,7 @@ async function instalar(p: PaqueteAbierto): Promise<void> {
   refrescarAuto(id);
   if (!igual) await abrirAuto(id);
   if (r.sinPieza) await preguntar({ titulo: `${cuenta(r.sinPieza, 'nota quedó', 'notas quedaron')} sin su pieza`, texto: 'Este paquete ya no trae algo que tenías anotado. No se perdió nada: está en Notas, en «Notas sin pieza».', si: 'Entendido' });
-  else avisar(r.anterior ? `Actualizado a la versión ${version}. ${novedades?.[0] ?? ''}`.trim() : `Listo, ya está ${nombreCompleto(p.contenido.auto)}.`);
+  else avisar(r.anterior ? `Actualizado a la versión ${version}. ${novedades?.[0] ?? ''}`.trim() : `Listo, ya está ${nombreAuto(p.contenido.auto)}.`);
 }
 
 export async function cargarEjemplos(): Promise<void> {

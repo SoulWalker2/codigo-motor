@@ -1,16 +1,17 @@
 // Algo escrito en la lámina: qué quiere decir, dónde más está y, si es una pista, en qué hoja sigue.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { leerCodigo } from '../dominio/codigos';
 import { nombreColor } from '../dominio/colores';
 import { palabras } from '../dominio/buscar';
-import { enTablas, type HalladoEnLamina } from '../dominio/enLaminas';
+import type { HalladoEnLamina } from '../dominio/enLaminas';
 import { tituloCorto } from '../dominio/laminas';
 import { letreroDe, letrerosDe } from '../dominio/letreros';
-import { leerManual, lectorDe, type Lector } from '../dominio/manual';
+import { amperesDe, leerManual, lectorDe, type Lector } from '../dominio/manual';
 import { borneEscrito, leerBorne, leerDesignacion } from '../dominio/nomenclatura';
-import { pinDeComputadora } from '../dominio/pinesComputadora';
+import { fuenteDeLosPines, pinDeComputadora } from '../dominio/pinesComputadora';
 import { enEspanol } from '../dominio/portugues';
-import { enMinuscula, recortar } from '../dominio/textos';
+import { enTablas, loQueProtege, type EnTabla } from '../dominio/tablas';
+import { enMinuscula, num, recortar } from '../dominio/textos';
 import { colorImpreso, coloresDesde, dondeSigue, leyendaDe, textosDe, type TextoPx } from '../dominio/textosLamina';
 import type { Coord, Lamina, Pieza } from '../dominio/tipos';
 import { deUnTexto, lineaDelTexto, puntoDe, useBuscado, type LineaVista } from '../estado/lineas';
@@ -18,8 +19,9 @@ import { useAuto } from '../estado/selectores';
 import { nav } from '../estado/tienda';
 import type { AutoAbierto } from '../estado/tipos';
 import { useZonas } from './Circuito';
-import { Chip, Plegado, plural } from './comunes/datos';
+import { Chip, Estado, Plegado, plural } from './comunes/datos';
 import { FilaPieza } from './comunes/FilaPieza';
+import { FilaPin } from './comunes/FilaPin';
 import { Icono } from './comunes/Icono';
 import { urlDeImagen, useImagen } from './comunes/Imagen';
 import { Anotar, Cabeza } from './comunes/partesFicha';
@@ -77,10 +79,21 @@ export async function seguirEnPista(auto: AutoAbierto, l: Lamina, t: TextoPx): P
   if (v) irALinea(l, v); else irATexto(l, t.n);
 }
 
+/** Un botón que lleva a una hoja con el cable de ese texto ya encendido. */
+export function IrAlCable({ en, texto, lleno, children }: { en: Lamina; texto: TextoPx; lleno?: boolean; children: ReactNode }) {
+  const auto = useAuto()!, [va, setVa] = useState(false);
+  return <button className={`btn ancho izq ${lleno ? 'lleno' : ''}`} disabled={va} onClick={() => { setVa(true); void seguirEnPista(auto, en, texto).finally(() => setVa(false)); }}><span>{va ? 'Buscando el cable…' : children}</span><Icono de="seguir" /></button>;
+}
+/** El cable de un pin de la computadora: primero el botón, y apenas la app lo encuentra en la hoja, también su color. */
+export function CableDelPin({ lamina, n }: { lamina: Lamina; n: number }) {
+  const { laminas } = useAuto()!.datos, t = textosDe(lamina)[n]!, url = useImagen({ ruta: lamina.imagen }), zonas = useZonas(lamina), v = useBuscado(url, `${lamina.id} ${n}`, (u) => deUnTexto(u, lamina, zonas, t));
+  const cable = v && !v.borde ? v : null, color = cable && colorDeLaLinea(cable, lamina, [medio(t), t.y + t.alto / 2]);
+  return <button className="btn lleno ancho izq" onClick={() => (cable ? irALinea(lamina, cable) : irATexto(lamina, n))}><span>{color ? <><Chip color={color} />Ver su cable, {nombreColor(color)}</> : 'Ver su cable'}<span className="bloque">{tituloCorto(lamina, laminas)}</span></span><Icono de="seguir" /></button>;
+}
 /** «Sigue en la pista 19: hoja 3», para pasar de una hoja a la otra sin perder el cable. */
 export function Sigue({ pista, lamina, en, texto }: { pista: string; lamina: Lamina; en: Lamina; texto: TextoPx }) {
-  const auto = useAuto()!, [va, setVa] = useState(false);
-  return <button className="btn ancho izq" disabled={va} onClick={() => { setVa(true); void seguirEnPista(auto, en, texto).finally(() => setVa(false)); }}><span>{va ? 'Buscando el cable…' : <>Sigue en la pista {pista}: <b>{en.id === lamina.id ? 'esta misma hoja' : tituloCorto(en, auto.datos.laminas)}</b></>}</span><Icono de="seguir" /></button>;
+  const { laminas } = useAuto()!.datos;
+  return <IrAlCable en={en} texto={texto}>Sigue en la pista {pista}: <b>{en.id === lamina.id ? 'esta misma hoja' : tituloCorto(en, laminas)}</b></IrAlCable>;
 }
 
 export function FichaTexto({ lamina, n }: { lamina: Lamina; n: number }) {
@@ -116,21 +129,30 @@ function TextoDeVw({ lamina, t }: { lamina: Lamina; t: TextoPx }) {
   </>;
 }
 
+/** Lo que dice una tabla del carro. Lleva a ese renglón de la hoja. */
+export function FilaDeTabla({ f }: { f: EnTabla }) {
+  const { laminas } = useAuto()!.datos;
+  return <button className="btn ancho izq" onClick={() => irATexto(f.lamina, f.n)}><span><b>{enEspanol(f.dice) ?? f.dice}</b><span className="gris bloque">{f.amperes && `De ${num(f.amperes)} A. `}{tituloCorto(f.lamina, laminas)}</span></span><Icono de="seguir" /></button>;
+}
+
 /** Qué alimenta un fusible o prende un relé, según las tablas del carro. Con dos cajas de fusibles, el mismo número puede ser otra cosa. */
-export function QueProtege({ codigo, fusible }: { codigo: string; fusible: boolean }) {
-  const { laminas } = useAuto()!.datos, filas = enTablas(codigo, laminas), distintas = filas.filter((f, i) => filas.findIndex((g) => igual(g.dice, f.dice)) === i);
-  if (!distintas.length) return null;
+export function QueProtege({ lamina, codigo, texto, fusible }: { lamina: Lamina; codigo: string; texto: string; fusible: boolean }) {
+  const { laminas } = useAuto()!.datos, suyas = loQueProtege(codigo, amperesDe(texto), lamina, laminas), todas = enTablas(codigo, laminas), otras = todas.filter((f, i) => !suyas.some((g) => igual(g.dice, f.dice)) && todas.findIndex((g) => igual(g.dice, f.dice)) === i);
+  if (!todas.length) return null;
+  const fila = (f: EnTabla) => <FilaDeTabla key={`${f.lamina.id} ${f.n}`} f={f} />;
   return <>
     <h3>{fusible ? 'Qué protege' : 'Para qué es'}</h3>
-    {distintas.length > 1 && <p>Hay más de una tabla con ese número. Mira cuál es la caja de tu carro.</p>}
-    {distintas.map((f) => <button key={`${f.lamina.id} ${f.n}`} className="btn ancho izq" onClick={() => irATexto(f.lamina, f.n)}><span><b>{enEspanol(f.dice) ?? f.dice}</b><span className="gris bloque">{tituloCorto(f.lamina, laminas)}</span></span><Icono de="seguir" /></button>)}
+    {suyas.length > 1 && <p>Hay más de una tabla con ese número. Mira cuál es la caja de tu carro.</p>}
+    {!suyas.length && <p>Las tablas de este carro dicen otra cosa de ese número. Puede ser el de otra caja.</p>}
+    {suyas.map(fila)}
+    {suyas.length && otras.length ? <Plegado titulo="Otras tablas, con el mismo número">{otras.map(fila)}</Plegado> : otras.map(fila)}
   </>;
 }
 
 /** Un texto de una hoja en portugués, con sus propios códigos. */
 function TextoDeManual({ lamina, t }: { lamina: Lamina; t: TextoPx }) {
   const auto = useAuto()!, { laminas } = auto.datos, letrero = letreroDe(lamina, t), d = leerManual(t.t), borne = borneEscrito(t.t), color = colorImpreso(t.t, lamina.idioma), es = d || borne || color ? null : enEspanol(letrero.t);
-  const fusible = d?.que.startsWith('Fusible'), rele = d?.que.startsWith('Relé'), deFalla = leerCodigo(t.t), pieza = piezaDelTexto(auto, t.t, leerManual), pin = d ? pinDeComputadora(t.t, auto.datos.componentes) : null;
+  const fusible = d?.que.startsWith('Fusible'), rele = d?.que.startsWith('Relé'), deFalla = leerCodigo(t.t), pieza = piezaDelTexto(auto, t.t, leerManual), pin = d ? pinDeComputadora(t.t, auto.datos.componentes) : null, fuente = pin && fuenteDeLosPines(pin.pieza);
   const url = useImagen({ ruta: lamina.imagen }), zonas = useZonas(lamina);
   // El cable que llega a este código, o la pieza que tiene este nombre adentro.
   const lugar = useBuscado(url, `${lamina.id} ${t.n}`, (u) => deUnTexto(u, lamina, zonas, t)), caja = lugar?.borde ? lugar : null, cable = lugar?.borde ? null : lugar, deCable = cable && colorDeLaLinea(cable, lamina, [t.x + t.ancho / 2, t.y + t.alto / 2]);
@@ -146,8 +168,8 @@ function TextoDeManual({ lamina, t }: { lamina: Lamina; t: TextoPx }) {
     {d?.si && <p>{d.si}</p>}
     {cable && <button className="btn lleno ancho" onClick={() => irALinea(lamina, cable)}>{deCable ? <><Chip color={deCable} />Ver su cable, {nombreColor(deCable)}</> : 'Ver el cable que sale de aquí'}</button>}
     {caja && <button className="btn lleno ancho" onClick={() => irALinea(lamina, caja)}>Ver la pieza y sus cables</button>}
-    {(fusible || rele) && <QueProtege codigo={d!.codigo} fusible={Boolean(fusible)} />}
-    {pin && <p className="que-es">Si este recuadro es la computadora del motor, ese pin es: <b>{pin.pin.nombre}</b>.</p>}
+    {(fusible || rele) && <QueProtege lamina={lamina} codigo={d!.codigo} texto={t.t} fusible={Boolean(fusible)} />}
+    {pin && <><p className="que-es">Si este recuadro es la computadora del motor, ese pin es:</p><FilaPin pin={pin.pin} pieza={pin.pieza} abrir={nav.elegir} /><Estado de={{ estado: 'sin_verificar', ...(fuente ? { fuentes: [fuente] } : {}) }} /></>}
     {deFalla && <button className="btn ancho izq" onClick={() => nav.ir({ capa: { tipo: 'buscador', texto: deFalla.codigo } })}><span>Es un código del escáner. <b>Ver qué quiere decir</b></span><Icono de="seguir" /></button>}
     {cuantas > 1 && (d?.pin ? <Plegado titulo="Dónde más está escrito"><p className="gris">En otro recuadro es el pin de otra pieza.</p>{dondeMas}</Plegado> : <><h3>Dónde más está</h3>{dondeMas}</>)}
     <p className="gris con-aire">{es ? 'La hoja la leyó la app, y también la tradujo. Compárala con el dibujo antes de usarla.' : 'Los textos los leyó la app. Compáralos con la hoja antes de usarlos.'}</p>

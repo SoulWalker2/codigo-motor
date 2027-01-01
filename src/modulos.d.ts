@@ -13,6 +13,12 @@ declare module 'virtual:pdf' {
   export default Trabajador;
 }
 
+declare module 'virtual:lector' {
+  /** null en la vista previa, que es un solo archivo. */
+  const Trabajador: (new () => Worker) | null;
+  export default Trabajador;
+}
+
 declare module 'virtual:ejemplos' {
   const paquetes: string[];
   export default paquetes;

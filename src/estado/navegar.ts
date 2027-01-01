@@ -31,8 +31,19 @@ export function crearNavegacion({ leer, poner }: Pila) {
     if (conHistorial) history.pushState({ n: leer().length }, '');
   };
 
+  /** Las cuatro pestañas no se apilan: «atrás» desde cualquiera sale de la app. La ficha sí, así «atrás» la cierra. */
+  const irAPestana = (pestana: Pestana, mas: Partial<Vista> = {}) => {
+    // La lámina que se estaba viendo sigue siendo esa al volver, aunque se haya abierto desde la lista.
+    const { elegido = null, ...resto } = mas, { lamina, modo } = arriba();
+    const hacer = () => { cambiar({ lamina, modo, pestana, capa: null, elegido: null, ...resto }); if (elegido) ir({ elegido }); };
+    const sobran = leer().length - 1;
+    if (!sobran) return hacer();
+    despues = hacer;
+    volver(sobran);
+  };
+
   return {
-    volver, cambiar, ir,
+    volver, cambiar, ir, irAPestana,
     /** Conecta el «atrás» del navegador. En una vista previa puede estar prohibido: entonces no se usa. */
     conectarHistorial() {
       try {
@@ -41,18 +52,22 @@ export function crearNavegacion({ leer, poner }: Pila) {
         conHistorial = true;
       } catch { conHistorial = false; }
     },
-    /** Las cuatro pestañas no se apilan: «atrás» desde cualquiera sale de la app. La ficha sí, así «atrás» la cierra. */
-    irAPestana(pestana: Pestana, mas: Partial<Vista> = {}) {
-      const { elegido = null, ...resto } = mas;
-      const hacer = () => { cambiar({ pestana, capa: null, elegido: null, ...resto }); if (elegido) ir({ elegido }); };
-      const sobran = leer().length - 1;
-      if (!sobran) return hacer();
+    /** Abre una lámina, o pasa de una a otra. Si se vino de la lista que ocupa toda la pantalla, «atrás» vuelve a ella. */
+    verLamina(lamina: string) {
+      if (arriba().pestana !== 'circuito') return irAPestana('circuito', { modo: 'lamina', lamina });
+      const pila = leer(), limpia = { modo: 'lamina', lamina, elegido: null, capa: null } as const;
+      let n = 0;
+      while (n < pila.length - 1 && (pila[pila.length - 1 - n]!.elegido || pila[pila.length - 1 - n]!.capa)) n++;
+      const hacer = () => { if (arriba().lamina) cambiar(limpia); else ir(limpia); };
+      if (!n) return hacer();
       despues = hacer;
-      volver(sobran);
+      volver(n);
     },
-    elegir(elegido: Elegido) {
-      const a = arriba();
-      if (a.capa === null && JSON.stringify(a.elegido) === JSON.stringify(elegido)) return;
+    elegir(nuevo: Elegido) {
+      const a = arriba(), ya = a.elegido, desde = ya?.tipo === 'pin' ? ya.desde : ya?.tipo === 'linea' || ya?.tipo === 'texto' ? ya : undefined;
+      // Ver un pin desde su cable no apaga el cable.
+      const elegido = nuevo.tipo === 'pin' && desde ? { ...nuevo, desde } : nuevo;
+      if (a.capa === null && JSON.stringify(ya) === JSON.stringify(elegido)) return;
       ir({ elegido, capa: null });
     },
     /** La X de la ficha cierra todas las que se abrieron en cadena, no solo la última. */

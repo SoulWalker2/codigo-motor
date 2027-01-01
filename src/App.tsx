@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { carrosDe, MUCHAS } from './dominio/laminas';
 import { aniosAuto, nombreAuto } from './dominio/textos';
 import { useAuto } from './estado/selectores';
 import { cambiarTema, nav, useTienda, useVista } from './estado/tienda';
@@ -11,6 +12,7 @@ import { Computadora } from './pantallas/Computadora';
 import { Corte } from './pantallas/Corte';
 import { Ficha } from './pantallas/Ficha';
 import { FormCarro, FormNota, FormPedido } from './pantallas/Formularios';
+import { ElegirLamina } from './pantallas/Laminas';
 import { MarcarZona } from './pantallas/MarcarZona';
 import { Notas } from './pantallas/Notas';
 import { NuevaEcu } from './pantallas/NuevaEcu';
@@ -35,6 +37,7 @@ function QueCapa({ capa }: { capa: DatosCapa }): ReactNode {
     case 'nueva-ecu': return <NuevaEcu capa={capa} />;
     case 'lamina-nueva': return <NuevaLamina capa={capa} />;
     // Las que siguen necesitan un auto abierto.
+    case 'laminas': return auto && <ElegirLamina />;
     case 'carro': return auto && <FormCarro />;
     case 'corte': return auto && <Corte key={JSON.stringify(capa.objetivo ?? null)} capa={capa} />;
     case 'revision': return auto && <Revision capa={capa} />;
@@ -53,9 +56,10 @@ export function App() {
     return () => removeEventListener('keydown', tecla);
   }, [conFicha, capa]);
 
-  const a = auto?.datos.auto;
+  const a = auto?.datos.auto, hoja = modo === 'lamina' && auto?.datos.laminas.find((l) => l.id === lamina), deQuien = hoja && auto!.datos.laminas.length > MUCHAS && carrosDe(hoja);
+  // Con muchas láminas, el título ya está encima del dibujo. Aquí va de qué carros es la hoja: si no es de este, se nota.
   const bajada = !a ? 'Taller' : pestana === 'circuito'
-    ? (modo === 'lamina' ? auto.datos.laminas.find((l) => l.id === lamina)?.titulo : auto.datos.circuitos.find((c) => c.id === circuito)?.titulo) ?? aniosAuto(a)
+    ? (hoja ? deQuien ? `Para ${deQuien}` : hoja.titulo : modo === 'circuito' ? auto.datos.circuitos.find((c) => c.id === circuito)?.titulo : null) ?? aniosAuto(a)
     : aniosAuto(a);
   return (
     <div className="app" inert={Boolean(ocupado)}>

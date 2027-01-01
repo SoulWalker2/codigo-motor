@@ -5,22 +5,28 @@ import type { Cable, Circuito, Contenido, Pieza, PuntoPin, Sobre, TipoEvento } f
 
 export type Pestana = 'carros' | 'circuito' | 'computadora' | 'notas';
 
-/** Lo que está abierto en la ficha. */
-export type Elegido =
-  | { tipo: 'pieza'; id: string }
-  | { tipo: 'cable'; id: string }
-  | { tipo: 'pin'; ecu: string; conector: string; n: string }
-  | { tipo: 'placa'; ecu: string; lado: number; id: string }
+export type ElegidoEnLamina =
   /** Una línea de la lámina, por el lugar donde se tocó. */
   | { tipo: 'linea'; lamina: string; x: number; y: number }
   /** Algo escrito en la lámina: su lugar en la lista de textos. */
   | { tipo: 'texto'; lamina: string; n: number };
+
+/** Lo que está abierto en la ficha. */
+export type Elegido =
+  | { tipo: 'pieza'; id: string }
+  | { tipo: 'cable'; id: string }
+  /** `desde`: lo que se estaba mirando en la lámina cuando se abrió. Sigue encendido. */
+  | { tipo: 'pin'; ecu: string; conector: string; n: string; desde?: ElegidoEnLamina }
+  | { tipo: 'placa'; ecu: string; lado: number; id: string }
+  | ElegidoEnLamina;
 
 export type ClaseNota = Exclude<TipoEvento, 'medicion' | 'anulacion' | 'pedido_auto'>;
 
 /** Una pantalla completa por encima de las cuatro principales. */
 export type Capa =
   | { tipo: 'buscador'; texto?: string }
+  /** La lista para elegir entre muchas láminas. */
+  | { tipo: 'laminas' }
   | { tipo: 'ayuda'; tema: string }
   | { tipo: 'ajustes' }
   | { tipo: 'exportar' }

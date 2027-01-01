@@ -1,4 +1,5 @@
 // Qué tan completo está un auto y qué avisos tiene que mostrar siempre.
+import { computadoraConPines } from './pinesComputadora';
 import { cuenta } from './textos';
 import type { Contenido, EstadoDato, Evento, Manifest } from './tipos';
 
@@ -7,18 +8,28 @@ export type Conteo = Record<EstadoDato, number>;
 export const confirmados = (c: Conteo): number => c.medido + c.con_fuente;
 export const totalDatos = (c: Conteo): number => Object.values(c).reduce((a, b) => a + b, 0);
 
+type Trae = Pick<Contenido, 'laminas' | 'componentes'>;
+/** Lo que trae un auto que todavía no tiene circuitos ni medidas: las láminas de un manual y, a veces, los pines de la computadora. */
+const deManual = ({ laminas, componentes }: Trae) => ({ laminas: laminas.filter((l) => !l.propia).length, pines: computadoraConPines(componentes)?.pines.length ?? 0 });
+
 /** El aviso fijo de arriba. Un auto inventado lo muestra siempre, y uno sin nada confirmado también. */
-export function avisoFijo(manifest: Manifest, conteo: Conteo): string | null {
+export function avisoFijo(manifest: Manifest, conteo: Conteo, trae: Trae): string | null {
   if (manifest.ficticio) return 'Auto inventado. No midas con estos datos.';
-  if (!totalDatos(conteo)) return 'Sin datos cargados: solo lo que agregues tú.';
+  if (!totalDatos(conteo)) {
+    const { laminas, pines } = deManual(trae);
+    return pines ? 'Pines sin verificar. Compáralos con la lámina.' : laminas ? 'Solo láminas del manual, sin medidas cargadas.' : 'Sin datos cargados: solo lo que agregues tú.';
+  }
   if (!confirmados(conteo)) return 'Nada de este auto está confirmado todavía.';
   return null;
 }
 
 /** Cuánto se puede confiar en el auto entero, en una línea. */
-export function resumenConfianza(conteo: Conteo): string {
+export function resumenConfianza(conteo: Conteo, trae: Trae): string {
   const si = confirmados(conteo), total = totalDatos(conteo);
-  if (!total) return 'Sin datos';
+  if (!total) {
+    const { laminas, pines } = deManual(trae);
+    return pines ? `${cuenta(laminas, 'lámina', 'láminas')} y ${cuenta(pines, 'pin', 'pines')} de la computadora, sin verificar` : laminas ? `${cuenta(laminas, 'lámina', 'láminas')} del manual, sin medidas` : 'Sin datos';
+  }
   return si ? `${si} de ${total} datos confirmados` : 'Ningún dato confirmado';
 }
 
@@ -33,7 +44,7 @@ export function huecos(d: Contenido): string[] {
     pinesSinNumero ? `${cuenta(pinesSinNumero, 'pin', 'pines')} sin número` : '',
     sinValor ? `${cuenta(sinValor, 'medida', 'medidas')} sin valor para comparar` : '',
     d.laminas.length ? '' : 'ninguna lámina cargada',
-    d.ecus.length ? '' : 'la computadora, sin cargar',
+    d.ecus.length ? '' : computadoraConPines(d.componentes) ? 'la computadora, sin fotos' : 'la computadora, sin cargar',
   ].filter(Boolean);
 }
 

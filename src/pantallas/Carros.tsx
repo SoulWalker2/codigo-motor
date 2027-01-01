@@ -29,7 +29,7 @@ function Tarjeta({ fila }: { fila: FilaPaquete }) {
     <article className="tarjeta" data-auto={fila.id}>
       <h2>{a.marca} {a.modelo} {a.generacion}</h2>
       <p className="gris">{a.motor.nombre}{a.motor.familia ? ` ${a.motor.familia}` : ''}, {a.anio_desde === a.anio_hasta ? a.anio_desde : `${a.anio_desde} a ${a.anio_hasta}`}. Armado en {enLista(a.ensamblado.map((e) => e.pais), 'o')}</p>
-      <p className={`confianza ${m.ficticio ? 'inventado' : ''}`}>{m.ficticio ? 'Auto inventado, para practicar. No midas con estos datos.' : resumenConfianza(fila.conteo)}</p>
+      <p className={`confianza ${m.ficticio ? 'inventado' : ''}`}>{m.ficticio ? 'Auto inventado, para practicar. No midas con estos datos.' : resumenConfianza(fila.conteo, fila.contenido)}</p>
       <button className="btn lleno ancho" onClick={() => void abrirAuto(fila.id)}>{abierto ? 'Seguir con este' : 'Abrir'}</button>
       {enDudaYSinVer > 0 && <button className="btn ancho" onClick={() => void revisarAuto(fila.id)}>Comparar con el diagrama ({plural(enDudaYSinVer, 'cable', 'cables')})</button>}
       {(falta.length > 0 || mas.length > 0) && (

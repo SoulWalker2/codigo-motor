@@ -4,6 +4,7 @@ import { buscarCodigos, leerCodigo } from '../dominio/codigos';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { nombreAuto, verPin } from '../dominio/textos';
 import { buscarEnLaminas } from '../dominio/enLaminas';
+import { computadoraConPines, filtrarPines } from '../dominio/pinesComputadora';
 import type { Cable, Contenido } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
 import { abrirAuto, nav, useEnsamblado, useTienda } from '../estado/tienda';
@@ -13,6 +14,7 @@ import { FilaEnLamina } from './FichaTexto';
 import { Capa } from './comunes/Capa';
 import { Chip, Plegado, plural } from './comunes/datos';
 import { FilaPieza } from './comunes/FilaPieza';
+import { FilaPin } from './comunes/FilaPin';
 
 const DE_ENTRADA = 30;
 
@@ -49,12 +51,14 @@ export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
   // Si ya viene escrito, es para leer: no hace falta el teclado.
   useEffect(() => { if (!inicial) ref.current?.focus(); }, [inicial]);
   const codigo = useMemo(() => leerCodigo(texto), [texto]);
-  const aqui = useMemo(() => (auto && !codigo?.dato ? buscar(texto, auto.datos, lugar) : []), [texto, auto, lugar, codigo]);
+  // Una computadora que trae la lista entera de sus pines: se buscan por lo que hacen, además de por su número.
+  const conPines = auto && !auto.datos.ecus.length ? computadoraConPines(auto.datos.componentes) : undefined, pines = conPines && texto.trim().length > 1 && !codigo?.dato ? filtrarPines(conPines.pines, texto) : [];
+  const hallados = useMemo(() => (auto && !codigo?.dato ? buscar(texto, auto.datos, lugar) : []), [texto, auto, lugar, codigo]), aqui = hallados.filter((h) => h.tipo !== 'pin' || h.pieza !== conPines);
   // Si en este auto no hay nada, mira en los otros: a veces se busca con el auto equivocado abierto.
-  const otros = useMemo(() => (texto.trim() && !aqui.length && !codigo ? filas.filter((f) => f.id !== auto?.fila.id).map((f) => ({ f, r: buscar(texto, f.contenido, null).slice(0, 5) })).filter((x) => x.r.length) : []), [texto, aqui, filas, auto, codigo]);
+  const otros = useMemo(() => (texto.trim() && !hallados.length && !codigo ? filas.filter((f) => f.id !== auto?.fila.id).map((f) => ({ f, r: buscar(texto, f.contenido, null).slice(0, 5) })).filter((x) => x.r.length) : []), [texto, hallados, filas, auto, codigo]);
   const codigos = useMemo(() => (codigo ? [] : buscarCodigos(texto)), [texto, codigo]);
   const enLaminas = useMemo(() => (auto && !codigo?.dato ? buscarEnLaminas(texto, auto.datos.laminas) : []), [texto, auto, codigo]);
-  const abrir = (e: Elegido) => nav.irAPestana(e.tipo === 'pin' ? 'computadora' : 'circuito', e.tipo === 'pin' ? { elegido: e, ecu: e.ecu, ecuModo: 'pines' } : destino(auto!.datos, e));
+  const abrir = (e: Elegido) => (conPines && e.tipo === 'pieza' && e.id === conPines.id ? nav.irAPestana('computadora') : nav.irAPestana(e.tipo === 'pin' ? 'computadora' : 'circuito', e.tipo === 'pin' ? { elegido: e, ecu: e.ecu, ecuModo: 'pines' } : destino(auto!.datos, e)));
   return (
     <Capa titulo="Buscar" bajada={auto ? `En ${nombreAuto(auto.datos.auto)}` : 'En todos los carros'} clase="buscador">
       <input ref={ref} className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="G28, bulbo, verde, 53, P0321…" aria-label="Qué buscas" value={texto} onChange={(e) => setTexto(e.target.value)}
@@ -63,6 +67,7 @@ export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
         {codigo && <TarjetaCodigo leido={codigo} abrir={abrir} />}
         {!texto.trim() && auto && listaDePiezas(auto.datos.componentes).map((p) => <FilaPieza key={p.id} pieza={p} abrir={abrir} />)}
         {auto && aqui.slice(0, DE_ENTRADA).map((h) => <Resultado key={h.tipo === 'cable' ? `c${h.cable.id}` : h.tipo === 'pin' ? `n${h.pieza.id}.${h.pin.n}` : `p${h.pieza.id}`} h={h} datos={auto.datos} lugar={lugar} abrir={abrir} />)}
+        {conPines && !!pines.length && <div><h3>Pines de la computadora</h3>{pines.slice(0, DE_ENTRADA).map((p) => <FilaPin key={p.n} pin={p} pieza={conPines} abrir={abrir} />)}</div>}
         {!!enLaminas.length && <div><h3>En las láminas</h3>{enLaminas.slice(0, DE_ENTRADA).map((h) => <FilaEnLamina key={`${h.lamina.id} ${h.n}`} h={h} />)}</div>}
         {otros.map(({ f, r }) => <div key={f.clave}><h3>En {nombreAuto(f.contenido.auto)}</h3>{r.map((h, i) => <Resultado key={i} h={h} datos={f.contenido} lugar={null} abrir={(e) => void abrirAuto(f.id, e.tipo === 'pin' ? { pestana: 'computadora', elegido: e, ecu: e.ecu } : destino(f.contenido, e))} />)}</div>)}
         {!!codigos.length && (
@@ -70,7 +75,7 @@ export function Buscador({ inicial = '' }: { inicial?: string | undefined }) {
             {codigos.map((c) => <FilaCodigo key={c.codigo} codigo={c} abrir={() => setTexto(c.codigo)} />)}
           </Plegado>
         )}
-        {texto.trim() && !aqui.length && !otros.length && !codigo && !codigos.length && !enLaminas.length && (
+        {texto.trim() && !aqui.length && !otros.length && !codigo && !codigos.length && !enLaminas.length && !pines.length && (
           <div className="tarjeta"><p>No encontré «{texto.trim()}». Prueba con el código del diagrama, el nombre del taller, el color del cable o el número del pin.</p>
             <button className="btn ancho" onClick={() => nav.ir({ capa: { tipo: 'nota', clase: 'pedido_dato', sobre: {}, causa: texto.trim() } })}>Pedir este dato</button></div>
         )}

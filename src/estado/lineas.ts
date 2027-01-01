@@ -1,17 +1,23 @@
-// Las líneas de una lámina. La imagen se lee una sola vez, en pedazos para no trabar la pantalla, y se guarda la última.
+// Las líneas de una lámina. La imagen se lee una sola vez, en otro hilo para no trabar la pantalla, y se guarda la última.
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import type { PedidoLamina, RespuestaLamina } from '../datos/lamina-aparte';
+import { juntar } from '../dominio/encuadre';
 import type { Caja } from '../dominio/geometria';
-import { leerTrazos, lineasEntre, seguirLinea, type Final, type Rotulo, type Seguida, type Trazos, type ZonaPx } from '../dominio/lineas';
-import { estaEnTabla } from '../dominio/enLaminas';
+import { dondeLlegan, leerTrazos, lineasEntre, seguirLinea, type Final, type Rotulo, type Seguida, type Trazos, type ZonaPx } from '../dominio/lineas';
 import { leerManual } from '../dominio/manual';
-import { esPin, nombraA, pinesDeLaCaja } from '../dominio/puntas';
-import { esDeCable, textosDe, type TextoPx } from '../dominio/textosLamina';
+import { esPin, nombraA, pinesDeLaCaja, puntaDe } from '../dominio/puntas';
+import { estaEnTabla } from '../dominio/tablas';
+import { coloresDesde, esDeCable, textosDe, type TextoPx } from '../dominio/textosLamina';
 import type { Coord, Lamina, Zona } from '../dominio/tipos';
 
 /** Una lámina más grande que esto se lee achicada: para seguir un cable alcanza, y no llena la memoria del teléfono. */
 const PIXELES = 12e6;
 interface Leida { trazos: Trazos; escala: number }
 let ultima: { url: string; pedida: Promise<Leida>; lista?: Leida } | null = null;
+/** El recuadro de lo dibujado en cada lámina, en sus medidas. Llega antes que las líneas. */
+const dibujos = new Map<string, Caja | null>();
+const esperanDibujo = new Set<() => void>();
+const ponerDibujo = (url: string, c: Caja | null): void => { if (dibujos.has(url)) return; dibujos.set(url, c); for (const avisa of esperanDibujo) avisa(); };
 
 export function leerLamina(url: string, lamina: Lamina): Promise<Leida> {
   if (ultima?.url === url) return ultima.pedida;
@@ -21,18 +27,68 @@ export function leerLamina(url: string, lamina: Lamina): Promise<Leida> {
   return esta.pedida;
 }
 
+/**
+ * Dónde está el dibujo de una lámina. undefined hasta saberlo; null si hay que mostrarla entera. De paso la lee toda por adelantado:
+ * así el primer toque contesta enseguida.
+ */
+export function useDibujo(url: string | null, lamina: Lamina): Caja | null | undefined {
+  const [, otraVez] = useState(0);
+  useEffect(() => {
+    if (!url) return;
+    const avisa = () => otraVez((n) => n + 1);
+    esperanDibujo.add(avisa);
+    leerLamina(url, lamina).catch(() => { /* se muestra igual: lo que no se pudo es seguir sus líneas */ });
+    return () => { esperanDibujo.delete(avisa); };
+  }, [url, lamina]);
+  return url ? dibujos.get(url) : undefined;
+}
+
+const aLeer = ({ ancho, alto, ...resto }: Lamina) => {
+  const escala = Math.min(1, Math.sqrt(PIXELES / (ancho * alto)));
+  // Saber dónde hay letras evita tomarlas por líneas, y un color escrito en el medio de un cable no lo corta.
+  const rotulos = textosDe({ ancho, alto, ...resto }).map((t): Rotulo => ({ x: t.x * escala, y: t.y * escala, ancho: t.ancho * escala, alto: t.alto * escala, corta: t.t.trim().length > 2 && esDeCable(t.t) }));
+  return { escala, w: Math.round(ancho * escala), h: Math.round(alto * escala), rotulos };
+};
+
+let trabajador: Worker | null | undefined, pedidos = 0;
+/** En otro hilo. null si el aparato no puede, o si la imagen es de las que solo abre la página. */
+async function leerAparte(url: string, lamina: Lamina): Promise<Leida | null> {
+  if (trabajador === undefined) {
+    trabajador = null;
+    if (typeof Worker === 'function' && typeof OffscreenCanvas === 'function') { const Aparte = (await import('virtual:lector')).default; if (Aparte) trabajador = new Aparte(); }
+  }
+  const t = trabajador;
+  if (!t) return null;
+  const { escala, w, h, rotulos } = aLeer(lamina), id = ++pedidos;
+  return new Promise((listo) => {
+    const terminar = (l: Leida | null) => { t.removeEventListener('message', llega); t.removeEventListener('error', falla); listo(l); };
+    const llega = ({ data: r }: MessageEvent<RespuestaLamina>) => {
+      if (r.id !== id) return;
+      // Los textos también cuentan: uno muy claro no se ve en la vista chica.
+      if ('dibujo' in r) ponerDibujo(url, r.dibujo && juntar([{ x: r.dibujo.x * lamina.ancho, y: r.dibujo.y * lamina.alto, ancho: r.dibujo.ancho * lamina.ancho, alto: r.dibujo.alto * lamina.alto }, ...textosDe(lamina)]));
+      else terminar('trazos' in r ? { trazos: r.trazos, escala } : null);
+    };
+    // No arrancó: de ahora en adelante lee la página.
+    const falla = () => { trabajador = null; terminar(null); };
+    t.addEventListener('message', llega); t.addEventListener('error', falla);
+    t.postMessage({ id, url, ancho: w, alto: h, rotulos } satisfies PedidoLamina);
+  });
+}
+
 async function leer(url: string, lamina: Lamina): Promise<Leida> {
-  const { ancho, alto } = lamina;
-  const img = new Image();
+  const aparte = await leerAparte(url, lamina).catch(() => null);
+  if (aparte) return aparte;
+  if (ultima?.url !== url) throw new Error('Ya se pidió otra lámina');
+  // Sin saber dónde está el dibujo, se muestra entera.
+  ponerDibujo(url, null);
+  // En la misma página, de a pedazos para no trabarla.
+  const { escala, w, h, rotulos } = aLeer(lamina), img = new Image();
   img.src = url;
   await img.decode();
-  const escala = Math.min(1, Math.sqrt(PIXELES / (ancho * alto))), w = Math.round(ancho * escala), h = Math.round(alto * escala);
   const hoja = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = hoja.getContext('2d', { willReadFrequently: true })!;
   c.fillStyle = '#fff';
   c.fillRect(0, 0, w, h);
   c.drawImage(img, 0, 0, w, h);
-  // Saber dónde hay letras evita tomarlas por líneas, y un color escrito en el medio de un cable no lo corta.
-  const rotulos = textosDe(lamina).map((t): Rotulo => ({ x: t.x * escala, y: t.y * escala, ancho: t.ancho * escala, alto: t.alto * escala, corta: t.t.trim().length > 2 && esDeCable(t.t) }));
   try { return { trazos: await leerTrazos((y, filas) => c.getImageData(0, y, w, filas).data, w, h, () => new Promise((r) => setTimeout(r)), rotulos), escala }; } finally { hoja.width = 0; }
 }
 
@@ -117,25 +173,48 @@ export function piezaEn(url: string, zonas: Zona[], c: Caja): { x: number; y: nu
 }
 
 export interface CableDePin { pin?: TextoPx; v: LineaVista }
-/** Los cables de una pieza de la hoja, pin por pin. Los de una sin pines escritos, como un fusible, se buscan en el medio de sus cuatro costados. */
-export async function cablesDeLaCaja(url: string, lamina: Lamina, zonas: Zona[], c: Caja): Promise<CableDePin[]> {
-  const salen: CableDePin[] = [], pines = pinesDeLaCaja(c, lamina, leerManual).filter(({ t }) => !nombraA(t, c, lamina, leerManual));
-  if (!pines.length) {
-    const cx = c.x + c.ancho / 2, cy = c.y + c.alto / 2, r = Math.min(c.ancho, c.alto) * 0.6;
-    for (const [x, y] of [[c.x - 8, cy], [c.x + c.ancho + 8, cy], [cx, c.y - 8], [cx, c.y + c.alto + 8]] as Coord[]) {
-      const v = await lineaEn(url, lamina, zonas, x, y, r);
-      if (v && !v.borde && v.finales.some((f) => f.caja && parecidas(f.caja, c)) && !salen.some((s) => s.v.tramos[0]!.de.join() === v.tramos[0]?.de.join() || s.v.finales.every((f) => v.finales.some((g) => Math.hypot(f.x - g.x, f.y - g.y) < 6)))) salen.push({ v });
-    }
-    return salen;
-  }
+let ultimaCaja: { k: string; cables: Promise<CableDePin[]> } | null = null;
+/** Los cables de una pieza de la hoja, pin por pin. La ficha y el dibujo piden los mismos: se buscan una sola vez. */
+export function cablesDeLaCaja(url: string, lamina: Lamina, zonas: Zona[], c: Caja): Promise<CableDePin[]> {
+  const k = `${clave(url, zonas, c.x, c.y)} ${Math.round(c.ancho)} ${Math.round(c.alto)}`;
+  if (ultimaCaja?.k === k) return ultimaCaja.cables;
+  const esta = { k, cables: buscarCables(url, lamina, zonas, c) };
+  esta.cables.catch(() => { if (ultimaCaja === esta) ultimaCaja = null; });
+  return (ultimaCaja = esta).cables;
+}
+
+async function buscarCables(url: string, lamina: Lamina, zonas: Zona[], c: Caja): Promise<CableDePin[]> {
+  const salen: (CableDePin & { en: Final })[] = [], pines = pinesDeLaCaja(c, lamina, leerManual).filter(({ t }) => !nombraA(t, c, lamina, leerManual));
+  // Por dónde entra a la pieza: su punta de ahí que queda más cerca del punto en que se buscó.
+  const entra = (v: LineaVista | null, x: number, y: number) => (v && !v.borde ? v.finales.filter((f) => f.caja && parecidas(f.caja, c)).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0] : undefined);
+  const esta = (v: LineaVista) => salen.some((s) => s.v.tramos[0]!.de.join() === v.tramos[0]?.de.join() || s.v.finales.every((f) => v.finales.some((g) => Math.hypot(f.x - g.x, f.y - g.y) < 6)));
+  let vueltas = 0;
+  // Una computadora tiene más de cien: se hace de a pocos para no trabar la pantalla.
+  const buscar = async (x: number, y: number, r: number) => { if (++vueltas % 8 === 0) await new Promise((sigue) => setTimeout(sigue)); return lineaEn(url, lamina, zonas, x, y, r); };
   for (const { t, lado } of pines) {
     const m = 8, cx = t.x + t.ancho / 2, cy = t.y + t.alto / 2, [x, y] = ({ izquierda: [Math.min(c.x, t.x) - m, cy], derecha: [Math.max(c.x + c.ancho, t.x + t.ancho) + m, cy], arriba: [cx, Math.min(c.y, t.y) - m], abajo: [cx, Math.max(c.y + c.alto, t.y + t.alto) + m] } as const)[lado];
-    const v = await lineaEn(url, lamina, zonas, x, y, t.alto * 0.6);
-    if (v && !v.borde && v.tramos.length) salen.push({ pin: t, v });
-    // Una computadora tiene más de cien: se hace de a pocos para no trabar la pantalla.
-    if (salen.length % 8 === 7) await new Promise((r) => setTimeout(r));
+    const v = await buscar(x, y, t.alto * 0.6);
+    if (v && !v.borde && v.tramos.length) salen.push({ pin: t, v, en: entra(v, x, y) ?? { x, y, que: 'caja' } });
   }
-  return salen;
+  // Los de una sin pines escritos, como un fusible, salen del medio de sus costados.
+  if (!pines.length) {
+    const cx = c.x + c.ancho / 2, cy = c.y + c.alto / 2, r = Math.min(c.ancho, c.alto) * 0.6;
+    for (const [x, y] of [[c.x - 8, cy], [c.x + c.ancho + 8, cy], [cx, c.y - 8], [cx, c.y + c.alto + 8]] as Coord[]) { const v = await buscar(x, y, r), en = entra(v, x, y); if (v && en && !esta(v)) salen.push({ v, en }); }
+  }
+  // Y los que llegan a un pin que no está en el borde o no se leyó: sin ellos, un inyector parecería tener un solo cable. Uno que no va a
+  // ningún lado ni tiene color escrito no se cuenta: puede ser una flecha de las que avisan que el cable sigue.
+  const { trazos, escala: e } = await leerLamina(url, lamina), junto = pines.length ? Math.max(...pines.map(({ t }) => Math.min(t.ancho, t.alto))) : 12;
+  for (const [px, py] of dondeLlegan(trazos, { x: c.x * e, y: c.y * e, ancho: c.ancho * e, alto: c.alto * e })) {
+    const x = px / e, y = py / e;
+    if (salen.some((s) => Math.hypot(s.en.x - x, s.en.y - y) < junto * 1.5)) continue;
+    const v = await buscar(x, y, trazos.grueso / e), en = entra(v, x, y);
+    if (!v || !en || esta(v) || !(v.finales.some((f) => !/^(fin|linea)$/.test(f.que) && !(f.caja && parecidas(f.caja, c))) || coloresDesde(v, v.desde, textosDe(lamina), lamina.idioma).length)) continue;
+    const pin = puntaDe(en, lamina, leerManual).codigo;
+    salen.push({ v, en, ...(pin && !salen.some((s) => s.pin?.n === pin.n) ? { pin } : {}) });
+  }
+  // En el orden del dibujo: primero un costado, de arriba abajo, y después el otro.
+  const lado = (f: Final) => (Math.abs(f.x - c.x) < 24 ? 0 : Math.abs(f.x - c.x - c.ancho) < 24 ? 1 : 2);
+  return salen.sort((a, b) => lado(a.en) - lado(b.en) || a.en.y - b.en.y || a.en.x - b.en.x);
 }
 
 /** undefined mientras se lee la imagen. */
