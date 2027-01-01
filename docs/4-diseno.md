@@ -31,13 +31,13 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 |---|---|---|
 | **Carros** | Un bloque por auto, con lo que falta, y «Llega un carro nuevo» | Lo que falta se escribe para él, con cómo conseguirlo |
 | **Circuito** | El dibujo a pantalla completa. Arriba: dónde se armó y Circuito o Lámina | «Dónde se armó» cambia los colores al instante |
-| **Láminas** | Cuando el carro trae más de ocho: van juntas por sistema, con un buscador que entiende sus palabras | Si no hay circuito, es lo primero que se ve. Al volver de una, la lista sigue donde estaba |
+| **Láminas** | Cuando el carro trae más de ocho: van juntas por sistema, con un buscador que entiende sus palabras. Con menos se abre la primera, y para cambiar sale esta misma lista si algún nombre del manual no entra en un renglón | Si no hay circuito, es lo primero que se ve. Al volver de una, la lista sigue donde estaba |
 | **Lámina** | El diagrama original. Se toca una pieza, una línea o un código. Arriba, la de antes y la que sigue | Una línea seguida en la imagen no es un dato: dice por dónde va el dibujo |
 | **Agregar un diagrama** | Elegir las hojas de un PDF, o enderezar la foto de un papel por sus cuatro esquinas | Al guardar se abre la hoja, lista para tocar |
 | **Ficha de pieza** | Peligros, Medir, Qué es, Pines y cables, Fallas | Se abre sin tapar la pieza elegida |
 | **Ficha de cable** | Color, De punta a punta, Cuánto confiar | Cada parada del recorrido se puede tocar |
 | **Ficha de una pieza de la hoja** | Su nombre en español, sus cables pin por pin y a dónde va cada uno | Si un número no se leyó, lo dice. Nunca usa el de otro lado de la pieza |
-| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila. En «Girar» también se tocan. Si solo se sabe la lista de pines, se busca por número, por nombre o por señal, y el que esté en una lámina lleva a su cable |
+| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila. En «Girar» también se tocan. Si solo se sabe la lista de pines, se busca por número, por nombre o por señal, y el que esté en una lámina lleva a su cable. Un carro que solo trae pines abre aquí |
 | **Notas** | Todo lo anotado y «Exportar para la IA» | Se puede leer antes de mandar |
 
 ## Tocar un cable

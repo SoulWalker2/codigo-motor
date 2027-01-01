@@ -11,7 +11,8 @@ import {
 import { hayVersionNueva, type VersionNueva } from '../datos/version';
 import { ErrorArchivo } from '../datos/zip';
 import { avisoFijo } from '../dominio/falta';
-import { MUCHAS } from '../dominio/laminas';
+import { alAbrir } from '../dominio/laminas';
+import { computadoraConPines } from '../dominio/pinesComputadora';
 import { carroPedido, conPropias, idDePedido, laminasPropias, type LaminaPropia } from '../dominio/laminaPropia';
 import { vigentes } from '../dominio/registro';
 import { armarTextos } from '../dominio/armarTextos';
@@ -156,9 +157,11 @@ async function releerPaquetes(): Promise<void> {
   poner({ filas, conAnterior: Object.fromEntries(todas.filter((f) => !f.activo).map((f) => [f.id, f.version])) });
 }
 
+/** Un carro que solo trae los pines de la computadora abre ahí: en «Circuito» no hay nada que ver. */
+const soloPines = ({ datos: d }: AutoAbierto): boolean => !d.circuitos.length && !d.laminas.length && Boolean(computadoraConPines(d.componentes));
 /** Con muchas láminas no se abre una cualquiera: se muestra la lista. */
 const inicioDe = (a: AutoAbierto): Partial<Vista> => ({
-  circuito: a.datos.circuitos[0]?.id ?? null, lamina: a.datos.laminas.length > MUCHAS ? null : a.datos.laminas[0]?.id ?? null,
+  circuito: a.datos.circuitos[0]?.id ?? null, lamina: alAbrir(a.datos.laminas)?.id ?? null,
   modo: a.datos.circuitos.length || !a.datos.laminas.length ? 'circuito' : 'lamina',
   ecu: a.datos.ecus[0]?.id ?? null, ecuModo: 'pines',
 });
@@ -169,7 +172,7 @@ export async function abrirAuto(id: string, mas: Partial<Vista> = {}): Promise<v
   const auto = armarAuto(fila);
   imagenes.soltar();
   poner({ auto });
-  nav.irAPestana(mas.pestana ?? 'circuito', { ...inicioDe(auto), ...mas });
+  nav.irAPestana(mas.pestana ?? (soloPines(auto) ? 'computadora' : 'circuito'), { ...inicioDe(auto), ...mas });
   await ajustar({ autoAbierto: id });
 }
 

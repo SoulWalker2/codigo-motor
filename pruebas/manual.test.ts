@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import sinonimos from '../datos/sinonimos.json';
 import { buscarEnLaminas } from '../src/dominio/enLaminas';
-import { agrupar, conParte, enOrden, filtrar, tituloCorto } from '../src/dominio/laminas';
+import { agrupar, alAbrir, conLista, conParte, enOrden, filtrar, tituloCorto } from '../src/dominio/laminas';
 import { letreroDe, letrerosDe } from '../src/dominio/letreros';
 import { colorEnPortugues, esDeOtroManual, leerManual, lectorDe } from '../src/dominio/manual';
 import { borneEscrito, leerDesignacion } from '../src/dominio/nomenclatura';
@@ -198,6 +198,17 @@ describe('la lista de láminas', () => {
     // De qué carros son se dice una vez, y las que son de otros se notan.
     expect([g[1]!.carros, g[1]!.hojas[0]!.carros]).toEqual(['Uno, 2010', 'Uno, 2004']);
     expect(enOrden(todas).map((l) => l.titulo.slice(0, 10))).toEqual(['Inyección:', 'Bocina (Un', 'Bocina (Un', 'Radio (Uno', 'Retrovisor', 'Retrovisor']);
+  });
+  it('con pocas de nombre corto alcanza una lista simple; si un nombre no entra, va la grande', () => {
+    const cortas = [con('Radio (Uno)'), con('Inyección, hoja 2'), con('Bomba de combustible (lámina original)')], largas = [con('Airbag: desmontaje del airbag del conductor (Uno)'), con('ABS: esquema eléctrico del ESP (Uno)')];
+    expect([cortas, largas, [largas[0]!]].map(conLista)).toEqual([false, true, true]);
+    expect([cortas, largas].map((l) => alAbrir(l)?.titulo)).toEqual(['Radio (Uno)', 'ABS: esquema eléctrico del ESP (Uno)']);
+    // A los suyos les puso el nombre él.
+    const suya = hoja([], { titulo: 'Inyección electrónica Motronic y encendido', propia: true });
+    expect([conLista([suya]), conLista([suya, largas[0]!]), alAbrir([suya, cortas[0]!])?.titulo]).toEqual([false, true, suya.titulo]);
+    // Con muchas, primero la lista.
+    const muchas = Array.from({ length: 9 }, (_, i) => con(`Hoja ${i}`));
+    expect([conLista(muchas), alAbrir(muchas), alAbrir([])]).toEqual([true, undefined, undefined]);
   });
   it('la parte va aparte del título', () => {
     expect(['Faros, 1 de 2', 'Faros', 'Faros, 3 de 10 (Uno, 2004)', 'Faros, izquierda (Uno)'].map(conParte)).toEqual([{ titulo: 'Faros', parte: '1 de 2' }, { titulo: 'Faros', parte: null }, { titulo: 'Faros (Uno, 2004)', parte: '3 de 10' }, { titulo: 'Faros, izquierda (Uno)', parte: null }]);

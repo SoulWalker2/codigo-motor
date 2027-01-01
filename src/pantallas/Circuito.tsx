@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { altoDeLetras, SE_LEE } from '../dominio/encuadre';
 import { cajaDe, queToco, zonaCercana, RADIO_DEDO, type Caja } from '../dominio/geometria';
 import { letreroDe } from '../dominio/letreros';
-import { MUCHAS } from '../dominio/laminas';
+import { alAbrir, conLista, MUCHAS } from '../dominio/laminas';
 import { leerManual, lectorDe } from '../dominio/manual';
 import { escritoEn, pasaPorAtras, textoEn, textosDe } from '../dominio/textosLamina';
 import type { Circuito as DatosCircuito, Coord, Lamina, Zona } from '../dominio/tipos';
@@ -64,7 +64,7 @@ export function Circuito() {
   useEffect(() => { if (eligio) yaEligio = true; }, [eligio]);
   if (!auto) return <Vacia titulo="Elige un carro" texto="Abre uno desde Carros para ver su circuito." />;
   const { circuitos, laminas, auto: datos } = auto.datos;
-  const muchas = laminas.length > MUCHAS, circuito = circuitos.find((c) => c.id === vista.circuito) ?? circuitos[0], lamina = laminas.find((l) => l.id === vista.lamina) ?? (muchas ? undefined : laminas[0]);
+  const muchas = laminas.length > MUCHAS, lista = conLista(laminas), circuito = circuitos.find((c) => c.id === vista.circuito) ?? circuitos[0], lamina = laminas.find((l) => l.id === vista.lamina) ?? alAbrir(laminas);
   const enLamina = vista.modo === 'lamina' || !circuito, queVer = circuito && <Partes que="Qué ver" valor={enLamina ? 'lamina' : 'circuito'} opciones={[['circuito', 'Circuito'], ['lamina', 'Lámina']]} elegir={(modo) => nav.irAPestana('circuito', { modo })} />;
   if (enLamina && muchas && !lamina) return <TodasLasLaminas>{queVer}</TodasLasLaminas>;
   if (!circuito && !lamina) return <Vacia titulo="Este carro todavía no tiene diagramas" texto="Agrega el tuyo, en PDF o en foto, y toca sus líneas enseguida. Para tener sus piezas y sus medidas, manda el archivo de las notas: el carro vuelve cargado." agregar />;
@@ -73,12 +73,12 @@ export function Circuito() {
       <div className="sobre arriba">
         {datos.ensamblado.length > 1 && !enLamina && <Partes que="Dónde se armó" valor={lugar} opciones={datos.ensamblado.map((e) => [e.id, e.pais])} elegir={(id) => void ponerEnsamblado(id)} />}
         {queVer}
-        {enLamina && muchas ? <CualLamina lamina={lamina!} laminas={laminas} /> : (enLamina ? laminas : circuitos).length > 1 && (
+        {enLamina && lista ? <CualLamina lamina={lamina!} laminas={laminas} /> : (enLamina ? laminas : circuitos).length > 1 && (
           <select className="elegir" aria-label={enLamina ? 'Elegir lámina' : 'Elegir circuito'} value={(enLamina ? lamina : circuito)!.id} onChange={(e) => nav.irAPestana('circuito', enLamina ? { lamina: e.target.value } : { circuito: e.target.value })}>
             {(enLamina ? laminas : circuitos).map((x) => <option key={x.id} value={x.id}>{x.titulo}</option>)}
           </select>
         )}
-        {enLamina && lamina && !muchas && <button className="redondo" onClick={() => agregarDiagrama()} aria-label="Agregar un diagrama"><Icono de="mas" grueso={2.2} /></button>}
+        {enLamina && lamina && !lista && <button className="redondo" onClick={() => agregarDiagrama()} aria-label="Agregar un diagrama"><Icono de="mas" grueso={2.2} /></button>}
       </div>
       {!enLamina ? <VerCircuito key={circuito.id} circuito={circuito} mando={mando} /> : lamina ? <VerLamina key={lamina.id} lamina={lamina} mando={mando} />
         : <div className="hoja sin-lamina"><SinLamina titulo="Todavía no hay ninguna lámina" texto="Es el diagrama original, tal como sale en el manual. Si tienes el de este carro, en PDF o en papel, agrégalo y toca sus líneas." agregar /></div>}

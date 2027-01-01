@@ -2,8 +2,10 @@
 import { dice, maneras } from './enLaminas';
 import type { Lamina } from './tipos';
 
-/** Hasta esta cantidad se elige de una lista simple. Con más, hay una pantalla para buscarlas. */
+/** Hasta esta cantidad, al abrir el carro se ve la primera. Con más, hay una pantalla para buscarlas. */
 export const MUCHAS = 8;
+/** Las letras que se ven de un título en una lista desplegable cerrada, en un teléfono angosto. */
+const ENTRAN = 28;
 /** Lo que va entre paréntesis al final es de qué carros es la hoja: «Bocina (Fox, desde 2009)». */
 const DE_QUE_CARROS = /\s*\(([^()]*)\)$/;
 /** De qué carros dice ser una hoja. Una que se parece pero es de otro modelo se nota ahí. */
@@ -71,6 +73,12 @@ export function agrupar(laminas: Lamina[]): Grupo[] {
 }
 /** Todas, en el orden de la lista. */
 export const enOrden = (laminas: Lamina[]): Lamina[] => agrupar(laminas).flatMap((g) => g.hojas.flatMap((h) => h.partes));
+
+/** Si se eligen de la lista grande: cuando son muchas, o cuando un título del manual saldría cortado y dos hojas se verían iguales.
+ *  A los diagramas que agrega él les pone el nombre él: con esos sigue la lista simple, que deja el botón de agregar otro al lado. */
+export const conLista = (laminas: Lamina[]): boolean => laminas.length > MUCHAS || laminas.some((l) => !l.propia && tituloCorto(l, laminas).length > ENTRAN);
+/** La que se ve al abrir el carro. undefined si primero va la lista, o si no hay ninguna. */
+export const alAbrir = (laminas: Lamina[]): Lamina | undefined => (laminas.length > MUCHAS ? undefined : (conLista(laminas) ? enOrden(laminas)[0] : undefined) ?? laminas[0]);
 
 /** Las hojas donde se ve la computadora del motor: su conector o el esquema de la inyección. */
 export const hojasDeLaComputadora = (laminas: Lamina[]): Grupo[] => agrupar(laminas).filter((g) => g.nombre === 'Inyección').flatMap((g) => { const hojas = g.hojas.filter((h) => /computadora|esquema|completa/i.test(h.titulo)); return hojas.length ? [{ ...g, hojas }] : []; });

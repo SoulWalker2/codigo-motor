@@ -1,6 +1,6 @@
-// Encontrar una lámina cuando el carro trae muchas: van juntas por sistema, con las partes de una misma hoja en un renglón.
+// Encontrar una lámina cuando el carro trae muchas, o cuando sus títulos no entran en un renglón: van juntas por sistema, con las partes de una misma hoja en un renglón.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { agrupar, conParte, enOrden, filtrar, tituloCorto, type Hoja } from '../dominio/laminas';
+import { agrupar, conParte, enOrden, filtrar, MUCHAS, tituloCorto, type Hoja } from '../dominio/laminas';
 import { nombreAuto } from '../dominio/textos';
 import type { Lamina } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
@@ -25,7 +25,7 @@ export function FilaHoja({ hoja: h, carros, actual }: { hoja: Hoja; carros?: str
 function ListaLaminas({ texto, escribir, actual = null }: { texto: string; escribir: (t: string) => void; actual?: string | null }) {
   const { laminas } = useAuto()!.datos, grupos = filtrar(agrupar(laminas), texto), busca = texto.trim();
   return <>
-    <input className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Luces, vidrios, bomba…" aria-label="Qué lámina buscas" value={texto} onChange={(e) => escribir(e.target.value)} />
+    {laminas.length > MUCHAS && <input className="campo" type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} placeholder="Luces, vidrios, bomba…" aria-label="Qué lámina buscas" value={texto} onChange={(e) => escribir(e.target.value)} />}
     {grupos.map((g) => (
       <section key={g.nombre} className="de-laminas">
         {(g.nombre || agrupar(laminas).length > 1) && <h3>{g.nombre || 'Electricidad y lo demás'}</h3>}
@@ -84,10 +84,10 @@ export function ElegirLamina() {
 export function CualLamina({ lamina, laminas }: { lamina: Lamina; laminas: Lamina[] }) {
   const orden = enOrden(laminas), i = orden.findIndex((l) => l.id === lamina.id), antes = orden[i - 1], sigue = orden[i + 1], { titulo, parte } = conParte(tituloCorto(lamina, laminas));
   return (
-    <div className="entre-laminas">
-      <button className="redondo" disabled={!antes} onClick={() => antes && nav.verLamina(antes.id)} aria-label="Lámina anterior"><Icono de="volver" grueso={2.6} /></button>
+    <div className={`entre-laminas ${orden.length > 1 ? '' : 'sola'}`}>
+      {orden.length > 1 && <button className="redondo" disabled={!antes} onClick={() => antes && nav.verLamina(antes.id)} aria-label="Lámina anterior"><Icono de="volver" grueso={2.6} /></button>}
       <button className="elegir" aria-haspopup="dialog" aria-label={`Elegir lámina. Esta es ${titulo}${parte ? `, parte ${parte}` : ''}`} onClick={() => nav.ir({ capa: { tipo: 'laminas' } })}><span><b>{titulo}</b>{parte && <span className="bloque">Parte {parte}</span>}</span><Icono de="desplegar" grueso={2.4} /></button>
-      <button className="redondo" disabled={!sigue} onClick={() => sigue && nav.verLamina(sigue.id)} aria-label="Lámina siguiente"><Icono de="seguir" grueso={2.6} /></button>
+      {orden.length > 1 && <button className="redondo" disabled={!sigue} onClick={() => sigue && nav.verLamina(sigue.id)} aria-label="Lámina siguiente"><Icono de="seguir" grueso={2.6} /></button>}
     </div>
   );
 }

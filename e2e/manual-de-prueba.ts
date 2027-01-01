@@ -57,18 +57,23 @@ const dibujar = (page: Page) => page.evaluate(({ ANCHO, ALTO }) => {
 
 const PINES: Record<string, [nombre: string, funcion: string]> = { A12: ['Sensor de giro, señal', 'senal'], A27: ['Sensor de giro, masa', 'masa'], A30: ['Pedal del acelerador, 5 V', 'referencia_5v'], B24: ['Inyector 2, pin 1', 'control'], B42: ['Inyector 1, pin 1', 'control'] };
 
+/** `corto`: dos hojas de nombre largo que empiezan igual, y sin el esquema de la inyección. `pines`: ninguna hoja. */
+export type Cual = 'entero' | 'corto' | 'pines';
+const CORTO = ['ABS: esquema eléctrico del ESP, modelos A y B', 'ABS: esquema eléctrico del ESP, modelos C y D'];
+
 /** El archivo, listo para abrirlo en la app. */
-export async function manualDePrueba(page: Page): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
+export async function manualDePrueba(page: Page, cual: Cual = 'entero'): Promise<{ name: string; mimeType: string; buffer: Buffer }> {
   const { inyeccion, otra } = await dibujar(page), cita = { fuente: 'inventado', pagina: '1' }, json = (x: unknown) => strToU8(JSON.stringify(x)), png = (url: string) => new Uint8Array(Buffer.from(url.split(',')[1]!, 'base64'));
   const lamina = (id: string, titulo: string, imagen: string, textos: Texto[]) => [`laminas/${id}.json`, json({ id, titulo: titulo + CARROS, imagen, ancho: ANCHO, alto: ALTO, idioma: 'pt', cita, zonas: [], textos })] as const;
+  const id = cual === 'entero' ? MANUAL : `manual-${cual}`, hojas = cual === 'entero' ? [lamina('inyeccion', HOJA, 'imagenes/inyeccion.png', inyeccion.textos), ...OTRAS.map((t, i) => lamina(`otra-${i + 1}`, t, 'imagenes/otra.png', otra.textos))] : cual === 'corto' ? CORTO.map((t, i) => lamina(`abs-${i + 1}`, t, 'imagenes/otra.png', otra.textos)) : [];
   const pines = ['A', 'B'].flatMap((k) => Array.from({ length: k === 'A' ? 30 : 60 }, (_, i) => { const n = `${k}${String(i + 1).padStart(2, '0')}`, p = PINES[n]; return { n, ...(p ? { nombre: p[0], funcion: p[1] } : { funcion: 'desconocida' }) }; }));
   const partes = {
-    'manifest.json': json({ formato: 1, id: MANUAL, version: '1.0.0', titulo: 'Auto inventado con muchas láminas', creado: '2027-01-01', hecho_por: 'ia', ficticio: true }),
-    'auto.json': json({ id: MANUAL, marca: 'PRUEBA', modelo: 'Auto con manual', anio_desde: 2010, anio_hasta: 2012, motor: { nombre: '1.0 inventado' }, ensamblado: [{ id: 'br', pais: 'Brasil', vin_prefijos: ['9BW'] }], falta: [] }),
+    'manifest.json': json({ formato: 1, id, version: '1.0.0', titulo: 'Auto inventado con un manual', creado: '2027-01-01', hecho_por: 'ia', ficticio: true }),
+    'auto.json': json({ id, marca: 'PRUEBA', modelo: 'Auto con manual', anio_desde: 2010, anio_hasta: 2012, motor: { nombre: '1.0 inventado' }, ensamblado: [{ id: 'br', pais: 'Brasil', vin_prefijos: ['9BW'] }], falta: [] }),
     'fuentes.json': json({ fuentes: [{ id: 'inventado', tipo: 'inventado', titulo: 'Datos inventados para probar la app', idioma: 'pt' }] }),
     'componentes.json': json({ componentes: [{ id: 'computadora', codigo: 'ME 0.0', nombre: 'Computadora del motor', tipo: 'computadora', pines, advertencias: [{ nivel: 'peligro', texto: 'Tiene líneas de 5 V. No les metas 12 V: puedes quemar la computadora.', fuentes: [cita] }, { nivel: 'cuidado', texto: 'Una IA copió estos pines. Compáralos con la hoja antes de medir.', fuentes: [cita] }] }] }),
-    'imagenes/inyeccion.png': png(inyeccion.url), 'imagenes/otra.png': png(otra.url),
-    ...Object.fromEntries([lamina('inyeccion', HOJA, 'imagenes/inyeccion.png', inyeccion.textos), ...OTRAS.map((t, i) => lamina(`otra-${i + 1}`, t, 'imagenes/otra.png', otra.textos))]),
+    ...(cual === 'entero' ? { 'imagenes/inyeccion.png': png(inyeccion.url) } : {}), ...(hojas.length ? { 'imagenes/otra.png': png(otra.url) } : {}),
+    ...Object.fromEntries(hojas),
   };
   return { name: 'manual.vwpack', mimeType: 'application/octet-stream', buffer: Buffer.from(zipSync(partes)) };
 }

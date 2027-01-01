@@ -143,9 +143,10 @@ select, option { color: var(--tinta); background-color: var(--panel); }
 .sobre.arriba .elegir { flex: 1 1 200px; min-width: 0; max-width: 360px; }
 /* Entre muchas láminas: la de ahora en el medio, la de antes y la que sigue a los costados. */
 .entre-laminas { flex: 1 1 100%; max-width: 520px; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; gap: 8px; align-items: center; }
+.entre-laminas.sola { grid-template-columns: minmax(0, 1fr); }
 .sobre.arriba .entre-laminas .elegir { max-width: none; display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 14px; text-align: left; line-height: 1.2; }
 .entre-laminas .elegir > span { flex: 1; min-width: 0; }
-.entre-laminas .elegir b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.entre-laminas .elegir b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
 .entre-laminas .elegir .bloque { font-size: 14px; font-weight: 400; }
 .entre-laminas .elegir .icono { width: 20px; height: 20px; }
 .entre-laminas .elegir:active { background: #E3E2DB; }
@@ -614,7 +615,7 @@ summary.suave { color: var(--tinta2); font-weight: 400; }
   .sobre.abajo { inset: auto 8px 8px; display: flex; flex-direction: column; align-items: flex-end; }
   .sobre .izquierda { position: absolute; left: 0; bottom: 0; }
   .sobre.arriba .elegir { flex: none; max-width: 168px; }
-  .entre-laminas { flex: none; width: 176px; grid-template: "cual cual" auto "antes sigue" auto / 52px 52px; }
+  .entre-laminas, .entre-laminas.sola { flex: none; width: 176px; grid-template: "cual cual cual" auto "antes sigue ." auto / 52px 52px minmax(0, 1fr); }
   .sobre.arriba .entre-laminas .elegir { grid-area: cual; padding: 5px 6px 5px 11px; gap: 2px; font-size: 14px; }
   .entre-laminas .elegir b { -webkit-line-clamp: 3; }
   .entre-laminas .elegir .icono { width: 18px; height: 18px; }

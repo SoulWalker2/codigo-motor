@@ -206,7 +206,12 @@ describe('avisos y huecos', () => {
     expect(de([], [])).toEqual(['Sin datos cargados: solo lo que agregues tú.', 'Sin datos']);
     expect(de([{ ...hoja, propia: true }], [])).toEqual(['Sin datos cargados: solo lo que agregues tú.', 'Sin datos']);
     expect(de([hoja], [])).toEqual(['Solo láminas del manual, sin medidas cargadas.', '1 lámina del manual, sin medidas']);
-    expect(de([hoja, hoja], [ecu])).toEqual(['Pines sin verificar. Compáralos con la lámina.', '2 láminas y 20 pines de la computadora, sin verificar']);
+    expect(de([hoja, { ...hoja, titulo: 'Inyección: esquema eléctrico' }], [ecu])).toEqual(['Pines sin verificar. Compáralos con la lámina.', '2 láminas y 20 pines de la computadora, sin verificar']);
+    // Sin el esquema de la inyección no hay con qué compararlos.
+    expect(de([hoja], [ecu])).toEqual(['Pines sin verificar. Confírmalos antes de medir.', '1 lámina y 20 pines de la computadora, sin verificar']);
+    expect(de([], [ecu])[1]).toBe('20 pines de la computadora, sin verificar');
+    // Una hoja en blanco no suma: en la lista no está.
+    expect(de([hoja, { ...hoja, titulo: 'Eléctrica: hoja en blanco, así viene' }], [])[1]).toBe('1 lámina del manual, sin medidas');
   });
   it('cuenta lo que falta en el Fox', () => expect(huecos(fox)).toEqual(['3 cables sin color cargado', '5 pines sin número', '1 medida sin valor para comparar', 'ninguna lámina cargada', 'la computadora, sin cargar']));
   it('dice qué falta para armar un carro nuevo', () => {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { caminosHasta } from '../dominio/mitades';
 import { cablesDelPin, otraPunta, type Paso } from '../dominio/recorrido';
-import { tituloCorto } from '../dominio/laminas';
+import { hojasDeLaComputadora, tituloCorto } from '../dominio/laminas';
 import { avisosDelPin, computadoraConPines, enQueLaminas, fuenteDeLosPines, FUNCION, nombreDelPin } from '../dominio/pinesComputadora';
 import { fallasRepetidas } from '../dominio/sanos';
 import { pinEnTablas } from '../dominio/tablas';
@@ -189,7 +189,8 @@ function FichaPin({ ecu, conector, n }: { ecu: Ecu; conector: string; n: string 
 function FichaPinSuelto({ pieza, n }: { pieza: Pieza; n: string }) {
   const auto = useAuto()!, { laminas } = auto.datos, q = pieza.pines.find((p) => p.n === n), fuente = fuenteDeLosPines(pieza), en = enQueLaminas(n, pieza, laminas);
   if (!q) return null;
-  const tabla = pinEnTablas(n, laminas)[0];
+  // Una que agregó él puede ser justo esa: ahí no se puede decir que falta.
+  const tabla = pinEnTablas(n, laminas)[0], sinEsquema = !hojasDeLaComputadora(laminas).length && !laminas.some((l) => l.propia);
   return <>
     <Cabeza izq={<span className="cod">{n}</span>} titulo={nombreDelPin(q)}>{FUNCION[q.funcion] && <p className="gris">{FUNCION[q.funcion]}</p>}</Cabeza>
     <Estado de={{ estado: 'sin_verificar', ...(fuente ? { fuentes: [fuente] } : {}) }} />
@@ -197,7 +198,7 @@ function FichaPinSuelto({ pieza, n }: { pieza: Pieza; n: string }) {
     {avisosDelPin(pieza, n).map((a) => <Aviso key={a.texto} nivel={a.nivel}>{a.texto}</Aviso>)}
     <h3>En las láminas</h3>
     {en.map(({ lamina, hay }, i) => (i ? <IrAlCable key={lamina.id} en={lamina} texto={textosDe(lamina)[hay[0]!]!}>{tituloCorto(lamina, laminas)}</IrAlCable> : <CableDelPin key={lamina.id} lamina={lamina} n={hay[0]!} />))}
-    {!en.length && <p>{tabla ? 'Su cable no está en los dibujos de este carro.' : 'En las láminas de este carro no se lee ese número. Búscalo por el nombre de la pieza.'}</p>}
+    {!en.length && <p>{tabla ? 'Su cable no está en los dibujos de este carro.' : sinEsquema ? 'Este carro no trae el esquema de la inyección. Por eso no se ve su cable.' : 'En las láminas de este carro no se lee ese número. Búscalo por el nombre de la pieza.'}</p>}
     {tabla && <><p>La tabla de pines de la lámina dice:</p><FilaDeTabla f={tabla} /></>}
     <NotasDe sobre={{ auto: auto.datos.auto.id, componente: pieza.id, pin: n }} />
     <Anotar sobre={{ componente: pieza.id, pin: n }} cable />

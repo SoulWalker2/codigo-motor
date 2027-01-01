@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { carrosDe, MUCHAS } from './dominio/laminas';
+import { carrosDe, conLista } from './dominio/laminas';
 import { aniosAuto, nombreAuto } from './dominio/textos';
 import { useAuto } from './estado/selectores';
 import { cambiarTema, nav, useTienda, useVista } from './estado/tienda';
@@ -56,8 +56,8 @@ export function App() {
     return () => removeEventListener('keydown', tecla);
   }, [conFicha, capa]);
 
-  const a = auto?.datos.auto, hoja = modo === 'lamina' && auto?.datos.laminas.find((l) => l.id === lamina), deQuien = hoja && auto!.datos.laminas.length > MUCHAS && carrosDe(hoja);
-  // Con muchas láminas, el título ya está encima del dibujo. Aquí va de qué carros es la hoja: si no es de este, se nota.
+  const a = auto?.datos.auto, hoja = modo === 'lamina' && auto?.datos.laminas.find((l) => l.id === lamina), deQuien = hoja && conLista(auto!.datos.laminas) && carrosDe(hoja);
+  // Si se elige de la lista grande, el título ya está encima del dibujo. Aquí va de qué carros es la hoja: si no es de este, se nota.
   const bajada = !a ? 'Taller' : pestana === 'circuito'
     ? (hoja ? deQuien ? `Para ${deQuien}` : hoja.titulo : modo === 'circuito' ? auto.datos.circuitos.find((c) => c.id === circuito)?.titulo : null) ?? aniosAuto(a)
     : aniosAuto(a);

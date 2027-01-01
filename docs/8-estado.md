@@ -54,6 +54,7 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 | Sigue el cable tocado y nunca lo une con otro | ◐ | 99 % de 5.064 toques en dibujos inventados, y ninguna unión falsa: `herramientas/lineas/LEEME.md`. Con hojas de un manual de verdad se miraron a ojo unas decenas de cables. **Falta que lo use alguien del oficio** |
 | Una pieza de la hoja dice sus cables, y cada cable a dónde va | ◐ | `pruebas/manual.test.ts`, `pruebas/pines.test.ts` y `e2e/laminas.spec.ts`, con un manual inventado. Si un número no se leyó, lo dice |
 | Encontrar una lámina entre muchas | ✔ | `e2e/laminas.spec.ts`: por sistema, con sus palabras, y de una a la siguiente |
+| Un carro con pocas láminas, sin el esquema de la inyección o solo con los pines | ✔ | `e2e/manual-corto.spec.ts`: los nombres largos se leen enteros, y el pin dice por qué no se ve su cable |
 | Una lámina abre lista para leer, sin trabar la pantalla | ◐ | `pruebas/encuadre.test.ts` y `e2e/laminas.spec.ts`. Falta el teléfono |
 | Abre un PDF, elige hojas y pasa de una a otra | ◐ | `e2e/diagramas.spec.ts`, y en Android 14, 16 y Windows con `e2e/aparatos/`. El PDF es inventado |
 | Sus diagramas pasan a otro aparato con el archivo de las notas | ✔ | `e2e/diagramas.spec.ts` |
@@ -118,4 +119,4 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 ## Datos de autos y ayudas (31/12/2026)
 
 - **Botones «?»**: listos y probados. Explican magnitudes, estados y funciones de pin. Falta sumarlos en más pantallas si hace falta.
-- **Diagramas de Simplo**: se abrió la base entera (ver repo privado `codigo-motor-datos`, `ESTADO-EXTRACCION.md`). 8829 páginas VW catalogadas; proceso láminas+OCR+pines armado; un auto de ejemplo validado (`vw-gol-gvi-10-2012`). Falta correr el proceso para todos los autos y marcar las zonas tocables.
+- **Diagramas de Simplo**: se abrió la base entera (ver repo privado `codigo-motor-datos`, `ESTADO-EXTRACCION.md`). 8829 páginas VW catalogadas; proceso láminas+OCR+pines armado; un auto de ejemplo validado (`vw-gol-gvi-10-2012`). El 01/01/2027 se corrió para todos los autos: el detalle está en ese repo. No llevan zonas marcadas: la app reconoce las piezas y los cables por los textos y las líneas de cada hoja.
