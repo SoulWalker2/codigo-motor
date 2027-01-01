@@ -44,6 +44,14 @@ export function textoEn(textos: TextoPx[], x: number, y: number): TextoPx | null
 /** «0,5», «ro/sw 0,5», «2.5 br», «Marrom/Preto»: el grueso y el color de un cable, no el nombre de una pieza. */
 export const esDeCable = (t: string): boolean => /^(\d{1,2}[.,]\d{1,2})?\s*([a-z]{2}(\s*\/\s*[a-z]{2})?)?\s*(\d{1,2}[.,]\d{1,2})?$/.test(t.trim()) || Boolean(colorEnPortugues(t)) || /^bege\b/i.test(t.trim());
 
+/** Si una línea se corta ahí porque hay algo escrito en su lugar, como el color de un cable: no está cortada, pasa por atrás. */
+export function pasaPorAtras({ de, a }: { de: Coord; a: Coord }, textos: TextoPx[]): boolean {
+  const k = Math.abs(a[0] - de[0]) >= Math.abs(a[1] - de[1]) ? 0 : 1, u0 = Math.min(de[k], a[k]), u1 = Math.max(de[k], a[k]), v = (de[1 - k]! + a[1 - k]!) / 2;
+  return textos.some((t) => { const [t0, largo, v0, alto] = k ? [t.y, t.alto, t.x, t.ancho] : [t.x, t.ancho, t.y, t.alto]; return Math.abs(v - v0 - alto / 2) < alto * 0.9 && Math.min(t0 + largo, u1) - Math.max(t0, u0) > (u1 - u0) * 0.5; });
+}
+/** Lo que está escrito justo en un punto, como el número de pin donde llega un cable. */
+export const escritoEn = (x: number, y: number, textos: TextoPx[]): TextoPx[] => textos.filter((t) => distancia(t, x, y) < letra(t) * 1.2);
+
 /**
  * Lo que está escrito sobre una línea, en el orden en que se pasa: al lado y para el mismo lado que ella, o en el lugar donde
  * la corta. El grueso y el color también valen si están pegados a un costado, como en los diagramas de Volkswagen.

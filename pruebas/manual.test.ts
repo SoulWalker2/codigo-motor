@@ -7,9 +7,9 @@ import { letreroDe, letrerosDe } from '../src/dominio/letreros';
 import { colorEnPortugues, esDeOtroManual, leerManual, lectorDe } from '../src/dominio/manual';
 import { borneEscrito, leerDesignacion } from '../src/dominio/nomenclatura';
 import { pinDeComputadora, puedeSerLaComputadora } from '../src/dominio/pinesComputadora';
-import { dichoEnPunta, enSerie, nombraA, nombreDeLaCaja, pinesDeLaCaja, puntaDe } from '../src/dominio/puntas';
+import { dichoEnPunta, enSerie, nombraA, nombreDeLaCaja, pinesDeLaCaja, pinSinLeer, puntaDe } from '../src/dominio/puntas';
 import { sinAcentos } from '../src/dominio/textos';
-import { coloresDesde, textosDe } from '../src/dominio/textosLamina';
+import { coloresDesde, escritoEn, pasaPorAtras, textosDe } from '../src/dominio/textosLamina';
 import type { Coord, Lamina, Pieza } from '../src/dominio/tipos';
 
 /** Un texto con letras de 20 de alto y 10 de ancho, desde su esquina de arriba a la izquierda. */
@@ -40,7 +40,8 @@ describe('los códigos', () => {
     'F34 05A': 'Fusible 34, de 5 A', 'F05 7,5A': 'Fusible 5, de 7,5 A', 'SB 44 10A': 'Fusible SB44, de 10 A', 'Fa06 80A': 'Fusible Fa6, de 80 A', 'F07': 'Fusible 7', 'R2': 'Relé 2',
     'T32/07': 'Pin 7 de un conector de 32', 'T80/B45': 'Pin 45 del conector B, de 80 pines', 'A12': 'Pin 12 del conector A', 'Sensor': null, '2012': null, 'P0113': null,
   };
-  it('los lee como los escribe ese manual', () => { for (const [t, que] of Object.entries(casos)) { const d = leerManual(t); if (que === null) expect(d, t).toBeNull(); else expect(d?.que, t).toContain(que.replace(' de un conector de 32', '')); } });
+  it('los lee como los escribe ese manual', () => { for (const [t, que] of Object.entries(casos)) { const d = leerManual(t); if (que === null) expect(d, t).toBeNull(); else expect(d?.que.replace('\u00a0', ' '), t).toContain(que.replace(' de un conector de 32', '')); } });
+  it('el número y la A no se separan en dos renglones', () => expect(leerManual('F34 10A')?.que).toBe('Fusible 34, de 10\u00a0A'));
   it('«F07», «F7» y «F07 10A» son el mismo fusible', () => expect(new Set(['F07', 'F7', 'F 7', 'F07 10A'].map((t) => leerManual(t)?.codigo)).size).toBe(1));
   it('un F sin amperaje puede ser un pin, y lo aclara', () => { expect(leerManual('F08')?.si).toContain('pin 8 del conector F'); expect(leerManual('F08 10A')?.si).toBeUndefined(); });
   it('los bornes sueltos', () => { expect(borneEscrito('+30')).toMatchObject({ borne: '30' }); expect(borneEscrito('Linha 15')).toMatchObject({ borne: '15' }); expect(borneEscrito('30')).toBeNull(); });
@@ -69,6 +70,21 @@ describe('qué hay en la punta de un cable', () => {
     const p = puntaDe({ x: 400, y: 140, caja }, l, leerManual);
     expect([p.nombre?.t, p.codigo?.t, dichoEnPunta(p, leerManual)]).toEqual(['Sensor de Rotação', '02', 'Pin 2']);
   });
+  it('el número de un lado no vale para el otro: si ese no se leyó, lo dice', () => {
+    const c = { x: 100, y: 600, ancho: 240, alto: 60 }, m = hoja([en('2', 104, 620), en('Injetor 1', 170, 620), ...SENAS]), izq = puntaDe({ x: 100, y: 630, caja: c }, m, leerManual), der = puntaDe({ x: 340, y: 630, caja: c }, m, leerManual);
+    expect([izq.codigo?.t, der.codigo?.t, der.nombre?.t]).toEqual(['2', undefined, 'Injetor 1']);
+    expect([izq, der].map((p) => pinSinLeer({ caja: c }, p, m, leerManual))).toEqual([false, true]);
+    expect(nombraA(texto(m, '2'), c, m, leerManual)).toBe(false);
+  });
+  it('un fusible es su propio código, venga el cable de donde venga', () => {
+    const c = { x: 600, y: 600, ancho: 90, alto: 30 }, m = hoja([en('F34 05A', 610, 605), ...SENAS]);
+    expect([600, 690].map((x) => puntaDe({ x, y: 615, caja: c }, m, leerManual).codigo?.t)).toEqual(['F34 05A', 'F34 05A']);
+    expect(nombraA(texto(m, 'F34 05A'), c, m, leerManual)).toBe(true);
+  });
+  it('un número más adentro vale si está en esa fila y de ese lado', () => {
+    const c = { x: 100, y: 700, ancho: 300, alto: 120 }, m = hoja([en('31', 330, 720), en('05', 330, 780), en('Painel', 150, 750), ...SENAS]), pin = (x: number, y: number) => puntaDe({ x, y, caja: c }, m, leerManual).codigo?.t;
+    expect([pin(400, 730), pin(400, 790), pin(400, 760), pin(100, 730)]).toEqual(['31', '05', undefined, undefined]);
+  });
   it('separa el pin que quedó pegado al nombre', () => {
     const c = { x: 100, y: 500, ancho: 300, alto: 40 }, m = hoja([en('A07 Conector de Teste', 110, 510), ...SENAS]), p = puntaDe({ x: 100, y: 520, caja: c }, m, leerManual);
     expect([p.nombre?.t, p.codigo?.t]).toEqual(['Conector de Teste', 'A07']);
@@ -76,7 +92,7 @@ describe('qué hay en la punta de un cable', () => {
   });
   it('en el borde de una pieza con nombre, «F08» es un pin y no un fusible', () => {
     expect(dichoEnPunta({ nombre: letrerosDe(l)[0]!, codigo: { ...textosDe(l)[0]!, t: 'F08' } }, leerManual)).toBe('Pin 8 del conector F');
-    expect(dichoEnPunta({ codigo: { ...textosDe(l)[0]!, t: 'F08 10A' } }, leerManual)).toBe('Fusible 8, de 10 A');
+    expect(dichoEnPunta({ codigo: { ...textosDe(l)[0]!, t: 'F08 10A' } }, leerManual)).toBe('Fusible 8, de 10\u00a0A');
   });
   it('dos recuadros sin nombre ni cerca: no inventa ninguno', () => expect(puntaDe({ x: 700, y: 700, caja: { x: 650, y: 650, ancho: 50, alto: 50 } }, l, leerManual)).toEqual({ otros: [] }));
   it('sigue la fila de fusibles pegados hasta el positivo', () => {
@@ -96,6 +112,13 @@ describe('el color de cada punta', () => {
     expect(desde([100, 100])).toHaveLength(3);
   });
   it('sin colores escritos no dice ninguno', () => expect(coloresDesde(v, [100, 100], [], 'pt')).toEqual([]));
+  it('donde está escrito el color, la línea pasa por atrás y no está cortada', () => {
+    const textos = textosDe(l);
+    expect(pasaPorAtras({ de: [125, 100], a: [235, 100] }, textos)).toBe(true);
+    expect(pasaPorAtras({ de: [600, 100], a: [700, 100] }, textos)).toBe(false);
+    expect(pasaPorAtras({ de: [125, 200], a: [235, 200] }, textos)).toBe(false);
+  });
+  it('lo escrito en una punta es lo que está pegado a ella', () => expect(escritoEn(128, 100, textosDe(l)).map((t) => t.t)).toEqual(['Azul/Preto']));
 });
 
 describe('las tablas de fusibles', () => {

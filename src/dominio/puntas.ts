@@ -80,11 +80,25 @@ function letreroDeLaCaja(c: Caja, lamina: Lamina, leer: Lector): Letrero | undef
   return pegados.length === 1 || (pegados.length > 1 && hueco(pegados[0]!, c) < hueco(pegados[1]!, c) * 0.5) ? pegados[0] : undefined;
 }
 
+/**
+ * El código que es la pieza: un fusible, un relé, un «+30», o lo único que entra en un recuadro chico. Un número solo no alcanza: si de
+ * los dos pines de un inyector se leyó uno, ese no es el nombre del inyector ni el pin del otro lado.
+ */
+function codigoSolo(c: Caja, textos: TextoPx[], leer: Lector): TextoPx | undefined {
+  const [t, otro] = textos.filter((x) => centroEn(x, c) && esPin(x.t, leer));
+  return t && !otro && (borneEscrito(t.t) || /^(Fusible|Relé)/.test(leer(t.t)?.que ?? '') || Math.max(c.ancho - t.ancho, c.alto - t.alto) < (t.v ? t.ancho : t.alto) * 3) ? t : undefined;
+}
+
 /** Si un texto es lo que nombra a una pieza: su letrero, o el código que tiene solo adentro, como un fusible. */
 export function nombraA(t: TextoPx, c: Caja, lamina: Lamina, leer: Lector): boolean {
-  if (nombreDeLaCaja(c, lamina, leer)?.partes.includes(t)) return true;
-  const codigos = textosDe(lamina).filter((x) => centroEn(x, c) && esPin(x.t, leer));
-  return codigos.length === 1 && codigos[0] === t;
+  return Boolean(nombreDeLaCaja(c, lamina, leer)?.partes.includes(t)) || codigoSolo(c, textosDe(lamina), leer) === t;
+}
+
+/** Si un número de adentro de una pieza está del lado por el que entra el cable, en su misma fila y no muy lejos. */
+function deEseLado(t: TextoPx, f: { x: number; y: number }, c: Caja): boolean {
+  const g = t.v ? t.ancho : t.alto, x = t.x + t.ancho / 2, y = t.y + t.alto / 2, [deX, deY] = [Math.min(f.x - c.x, c.x + c.ancho - f.x), Math.min(f.y - c.y, c.y + c.alto - f.y)];
+  const [largo, medio, pos, punta, fila] = deX < deY ? [c.ancho, c.x + c.ancho / 2, x, f.x, Math.abs(y - f.y)] : [c.alto, c.y + c.alto / 2, y, f.y, Math.abs(x - f.x)];
+  return fila < g * 0.6 && pos < medio === punta < medio && Math.abs(pos - punta) < Math.min(g * 6, largo / 2);
 }
 
 export function puntaDe(f: Pick<Final, 'x' | 'y' | 'caja' | 'texto'>, lamina: Lamina, leer: Lector): Punta {
@@ -96,8 +110,9 @@ export function puntaDe(f: Pick<Final, 'x' | 'y' | 'caja' | 'texto'>, lamina: La
     const g = t.v ? t.ancho : t.alto, dx = Math.max(t.x - f.x, 0, f.x - t.x - t.ancho), dy = Math.max(t.y - f.y, 0, f.y - t.y - t.alto), d = Math.hypot(dx, dy);
     return !esDeCable(t.t) && !nombre?.partes.includes(t) && (dy < g * 0.4 ? dx < g * 8 : dx < g * 0.4 ? dy < g * 1.7 : d < g * 1.2) && (!c || hueco(t, c) < g * 0.5 || d < g * 1.5) ? [{ t, d, g }] : [];
   }).sort((p, q) => p.d - q.d);
-  // Una pieza chica con un código adentro, como un fusible o un «+30», es ese código.
-  const suyo = c && Math.max(c.ancho, c.alto) < 400 ? textos.filter((t) => centroEn(t, c) && esPin(t.t, leer)) : [], codigo = suyo.length === 1 ? suyo[0] : alLado.find(({ t, d, g }) => (d < g * 2.2 || (c && Math.max(c.ancho, c.alto) < g * 3 && hueco(t, c) < g)) && esPin(t.t, leer))?.t;
+  // Si la pieza entera es un código, es ese. Si no, vale el que está pegado a la punta o, más adentro, el de ese mismo lado y esa misma fila.
+  const suyo = c && Math.max(c.ancho, c.alto) < 400 ? codigoSolo(c, textos, leer) : undefined, pegado = alLado.find(({ t, d, g }) => (d < g * 2.2 || (c && Math.max(c.ancho, c.alto) < g * 3 && hueco(t, c) < g)) && esPin(t.t, leer))?.t;
+  const codigo = suyo ?? pegado ?? (c && textos.filter((t) => centroEn(t, c) && esPin(t.t, leer) && deEseLado(t, f, c)).sort((p, q) => hueco(p, { ...f, ancho: 0, alto: 0 }) - hueco(q, { ...f, ancho: 0, alto: 0 }))[0]);
   return { ...(nombre ? { nombre } : {}), ...(codigo ?? pin ? { codigo: codigo ?? pin } : {}), otros: alLado.filter(({ t }) => t !== codigo && !esPin(t.t, leer) && !/[a-zà-ÿ]{9}/i.test(t.t)).slice(0, 2).map(({ t }) => t) };
 }
 
@@ -125,6 +140,11 @@ export function dichoEnPunta({ nombre, codigo }: Pick<Punta, 'nombre' | 'codigo'
   if (d) return d.que;
   const borne = nombre && /rel[eé]/i.test(nombre.t) && leerBorne(t);
   return `Pin ${t.replace(/^0+(?=\w)/, '')}${borne ? `: ${borne.charAt(0).toLowerCase()}${borne.slice(1)}` : ''}`;
+}
+
+/** Si en esa punta hay un pin que no se leyó: la pieza tiene otros, y en esta no dice nada. */
+export function pinSinLeer(f: Pick<Final, 'caja'>, p: Punta, lamina: Lamina, leer: Lector): boolean {
+  return Boolean(f.caja && p.nombre && !p.codigo && !p.otros.length && pinesDeLaCaja(f.caja, lamina, leer).some(({ t }) => !nombraA(t, f.caja!, lamina, leer)));
 }
 
 /** Los pines de una pieza de la hoja: los códigos pegados a su borde, del lado de adentro o del de afuera. */

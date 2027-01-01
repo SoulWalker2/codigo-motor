@@ -4,6 +4,7 @@
 // en particular: si la leyenda del diagrama dice otra cosa, vale la leyenda.
 import tabla from '../../datos/nomenclatura-vw.json';
 import { palabras } from './buscar';
+import { mayuscula } from './textos';
 
 export interface Designacion {
   /** «Sensor de giro del motor» */
@@ -18,7 +19,6 @@ export interface Designacion {
 }
 
 const PIEZAS = tabla.piezas as Record<string, string>, LETRAS = tabla.letras as Record<string, string>, UNIONES = tabla.uniones as Record<string, string>, BORNES = tabla.bornes as Record<string, string>;
-const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Lee un código como sale impreso. null si no parece uno: «ro/sw», «0,5», una palabra. */
 export function leerDesignacion(texto: string): Designacion | null {

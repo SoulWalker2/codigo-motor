@@ -61,13 +61,17 @@ const nombreFusible = (codigo: string): string => `Fusible ${/^F\d+$/.test(codig
 const limpio = (t: string): string => t.replace(/\s/g, '').replace(/^([A-Za-z]+)0+(?=\d)/, '$1');
 const EN_EL_BORDE = 'Se lee así cuando está escrito en el borde de un recuadro.';
 
+/** El amperaje escrito junto a un fusible: «F07 10A» es 10. */
+export const amperesDe = (t: string): number | null => Number(CON_AMPERES.exec(t.trim())?.[2]?.replace(',', '.')) || null;
+
 /** Un código de estas hojas. Cuando puede ser dos cosas, lo dice: un dato a medias es peor que una aclaración. */
 export function leerManual(texto: string): Designacion | null {
   const t = texto.trim();
   let m = CON_AMPERES.exec(t);
   if (m) {
     const codigo = limpio(m[1]!), a = Number(m[2]!.replace(',', '.'));
-    return { que: `${nombreFusible(codigo)}${a > 0 && a <= 250 ? `, de ${String(a).replace('.', ',')} A` : ''}`, codigo };
+    // El espacio que no se corta: un «10» al final de un renglón y la «A» en el otro no se entienden.
+    return { que: `${nombreFusible(codigo)}${a > 0 && a <= 250 ? `, de ${String(a).replace('.', ',')}\u00a0A` : ''}`, codigo };
   }
   if (FUSIBLE.test(t)) return { que: nombreFusible(limpio(t)), codigo: limpio(t) };
   if ((m = /^F\s?(\d{1,2})$/.exec(t))) return { que: `Fusible ${pin(m[1]!)}`, codigo: limpio(t), si: `Si está en el borde de un recuadro, es el pin ${pin(m[1]!)} del conector F.` };

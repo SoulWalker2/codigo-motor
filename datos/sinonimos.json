@@ -1,5 +1,5 @@
 {
- "//": "Cómo le dicen a lo mismo en distintos talleres. Sirve solo para buscar: «claxon» encuentra lo que la hoja llama bocina. Van sin acentos, en minúscula y en singular. La primera de cada grupo es la que usa la app.",
+ "//": "Cómo le dicen a lo mismo en distintos talleres. Sirve solo para buscar: «claxon» encuentra lo que la hoja llama bocina. Van sin acentos, en minúscula y en singular, salvo que el plural cambie la palabra. La primera de cada grupo es la que usa la app.",
  "grupos": [
   ["gasolina", "combustible", "nafta", "bencina"],
   ["contacto", "encendido", "ignicion", "switch", "suiche"],
@@ -9,7 +9,7 @@
   ["tablero", "cuadro", "cluster", "panel"],
   ["maletero", "baul", "cajuela", "maletera", "compuerta"],
   ["limpiaparabrisas", "limpiador", "limpiabrisas", "plumilla", "parabrisas"],
-  ["faro", "farola", "optica"],
+  ["luz", "luces", "iluminacion", "faro", "farola", "optica", "lampara", "foco", "bombillo", "bombilla", "ampolleta"],
   ["refrigerante", "anticongelante", "agua"],
   ["lambda", "sensor de oxigeno", "sensor o2", "oxigeno"],
   ["rotacion", "ciguenal", "ckp", "giro", "rpm"],
@@ -27,7 +27,7 @@
   ["freno", "stop"],
   ["rele", "relay", "relevador"],
   ["desempanador", "antiempanante", "luneta"],
-  ["seguro", "cerradura", "traba", "cierre", "pestillo"],
+  ["seguro", "cerradura", "traba", "cierre", "pestillo", "chapa"],
   ["inyector", "tobera"],
   ["posicion", "cocuyo", "cuarto"],
   ["pasajero", "copiloto", "acompanante"],
@@ -37,6 +37,17 @@
   ["caja", "transmision", "cambio"],
   ["bateria", "acumulador"],
   ["aire acondicionado", "ac", "a c", "climatizador"],
-  ["encendedor", "toma 12v", "toma de 12v", "mechero"]
+  ["encendedor", "toma 12v", "toma de 12v", "mechero"],
+  ["radio", "estereo", "autoestereo"],
+  ["crucero", "regimen de velocidad", "velocidad crucero", "piloto automatico"],
+  ["diagnostico", "obd", "obd2", "escaner"],
+  ["techo", "quemacocos", "techo corredizo"],
+  ["estacionamiento", "pdc", "sensor de reversa"],
+  ["volante", "timon", "manubrio"],
+  ["remolque", "trailer", "enganche"],
+  ["inmovilizador", "immo", "llave codificada"],
+  ["parasol", "tapasol"],
+  ["placa", "patente", "matricula", "chapa"],
+  ["asiento", "butaca"]
  ]
 }

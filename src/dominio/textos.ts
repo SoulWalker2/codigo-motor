@@ -40,6 +40,7 @@ export function enLista(partes: string[], union = 'y'): string {
   return `${partes.slice(0, -1).join(', ')} ${union} ${partes.at(-1)}`;
 }
 
+export const mayuscula = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
 /** Baja la primera letra, salvo que sea una sigla o un código: «Sensor de giro» → «sensor de giro», «ECU» → «ECU». */
 export function enMinuscula(texto: string): string {
   return /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9]/.test(texto) ? texto : texto.charAt(0).toLowerCase() + texto.slice(1);
