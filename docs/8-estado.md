@@ -1,6 +1,6 @@
 # En qué está cada cosa
 
-Actualizado el 31/12/2026, con la versión 0.0.1.
+Actualizado el 1/1/2027, con la versión 0.0.1.
 
 El código de las seis fases está escrito. Lo que falta casi siempre es lo mismo: probarlo en el teléfono y en la PC de verdad, y cargar diagramas reales.
 
@@ -51,7 +51,10 @@ El código de las seis fases está escrito. Lo que falta casi siempre es lo mism
 
 | Qué | Estado | Cómo se sabe o qué falta |
 |---|---|---|
-| Sigue el cable tocado y nunca lo une con otro | ◐ | 98,7 % de 5.451 toques en 51 dibujos inventados, y ninguna unión falsa: `herramientas/lineas/LEEME.md`. **Falta con diagramas de verdad** |
+| Sigue el cable tocado y nunca lo une con otro | ◐ | 99 % de 5.064 toques en dibujos inventados, y ninguna unión falsa: `herramientas/lineas/LEEME.md`. Con hojas de un manual de verdad se miraron a ojo unas decenas de cables. **Falta que lo use alguien del oficio** |
+| Una pieza de la hoja dice sus cables, y cada cable a dónde va | ◐ | `pruebas/manual.test.ts`, `pruebas/pines.test.ts` y `e2e/laminas.spec.ts`, con un manual inventado. Si un número no se leyó, lo dice |
+| Encontrar una lámina entre muchas | ✔ | `e2e/laminas.spec.ts`: por sistema, con sus palabras, y de una a la siguiente |
+| Una lámina abre lista para leer, sin trabar la pantalla | ◐ | `pruebas/encuadre.test.ts` y `e2e/laminas.spec.ts`. Falta el teléfono |
 | Abre un PDF, elige hojas y pasa de una a otra | ◐ | `e2e/diagramas.spec.ts`, y en Android 14, 16 y Windows con `e2e/aparatos/`. El PDF es inventado |
 | Sus diagramas pasan a otro aparato con el archivo de las notas | ✔ | `e2e/diagramas.spec.ts` |
 | Endereza la foto de un papel | ◐ | `e2e/diagramas.spec.ts`, con una foto simulada. Falta una de verdad, con sombra y arrugas |

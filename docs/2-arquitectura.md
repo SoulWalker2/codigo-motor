@@ -87,7 +87,7 @@ Un paquete es un zip de otra persona, así que se trata con desconfianza: límit
 
 ## Rendimiento
 
-- Un PDF se abre en un hilo aparte y se dibuja una hoja por vez.
+- Un PDF se abre en un hilo aparte y se dibuja una hoja por vez. Una lámina también se lee en otro hilo, y se guarda lo leído de la última: con el procesador frenado cuatro veces, leerla en la pantalla la trababa más de un segundo.
 - Láminas: guardar en WebP o SVG. Si una imagen pasa de 4000 px de lado, partirla en mosaicos al hacer el paquete.
 - Mover y ampliar el dibujo cambia solo una transformación. No se vuelve a dibujar todo.
 - Cargar un auto a la vez.

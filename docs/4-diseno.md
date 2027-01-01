@@ -31,11 +31,13 @@ Manos con grasa, guantes, sol de frente, debajo de un auto a oscuras, una sola m
 |---|---|---|
 | **Carros** | Un bloque por auto, con lo que falta, y «Llega un carro nuevo» | Lo que falta se escribe para él, con cómo conseguirlo |
 | **Circuito** | El dibujo a pantalla completa. Arriba: dónde se armó y Circuito o Lámina | «Dónde se armó» cambia los colores al instante |
-| **Lámina** | El diagrama original. Se toca una pieza, una línea o un código | Una línea seguida en la imagen no es un dato: dice por dónde va el dibujo |
+| **Láminas** | Cuando el carro trae más de ocho: van juntas por sistema, con un buscador que entiende sus palabras | Si no hay circuito, es lo primero que se ve. Al volver de una, la lista sigue donde estaba |
+| **Lámina** | El diagrama original. Se toca una pieza, una línea o un código. Arriba, la de antes y la que sigue | Una línea seguida en la imagen no es un dato: dice por dónde va el dibujo |
 | **Agregar un diagrama** | Elegir las hojas de un PDF, o enderezar la foto de un papel por sus cuatro esquinas | Al guardar se abre la hoja, lista para tocar |
 | **Ficha de pieza** | Peligros, Medir, Qué es, Pines y cables, Fallas | Se abre sin tapar la pieza elegida |
 | **Ficha de cable** | Color, De punta a punta, Cuánto confiar | Cada parada del recorrido se puede tocar |
-| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila. En «Girar» también se tocan |
+| **Ficha de una pieza de la hoja** | Su nombre en español, sus cables pin por pin y a dónde va cada uno | Si un número no se leyó, lo dice. Nunca usa el de otro lado de la pieza |
+| **Computadora** | Pines, Por dentro, Girar, y el buscador por etiqueta | Los pines se ven como en el conector real, fila por fila. En «Girar» también se tocan. Si solo se sabe la lista de pines, se busca por número, por nombre o por señal, y el que esté en una lámina lleva a su cable |
 | **Notas** | Todo lo anotado y «Exportar para la IA» | Se puede leer antes de mandar |
 
 ## Tocar un cable
@@ -57,12 +59,23 @@ La lámina es una imagen: no sabe de cables. Al tocar una línea, la app la sigu
 - La ficha muestra los textos que tiene pegados (color, sección, pin) **tal como están impresos**, y los códigos de las dos puntas. No los da por ciertos.
 - Si en la punta hay un número en un recuadro, ofrece el botón para seguir en la otra hoja.
 - Si se detuvo antes, se toca más adelante y sigue desde ahí.
+- Al tocar una pieza se encienden también sus cables, hasta doce. Una computadora tiene demasiados: ahí se elige el pin en la ficha.
+- Del cable se pasa a su pin sin que el dibujo se mueva, y el cable sigue encendido.
+
+## Abrir una lámina
+
+- **Se encuadra lo dibujado, no el papel.** Muchas hojas son casi todo blanco, y enteras quedaban como una estampilla.
+- Si entera no se lee, abre a lo ancho y desde arriba, con la letra de unos 12 px. «Ver todo» muestra la hoja entera, y otra vez, el tamaño de leer.
+- No se muestra hasta saber cómo encuadrarla: si no, aparece de un tamaño y salta a otro.
+- Al cerrar la ficha, el dibujo vuelve justo a donde estaba.
+- La hoja se lee aparte (`src/datos/lamina-aparte.ts`), así la pantalla no se traba mientras tanto.
 
 ## Dedos y movimiento
 
 - La ficha se sube y se baja arrastrando, y siempre hay un botón que hace lo mismo.
 - Un botón apretado se marca por dentro, no se achica: con guantes el borde se escapa. Las teclas redondas y las que van sobre el dibujo se hunden 2 o 3 px, sin cambiar de tamaño.
-- Nada se mueve solo, y con «reducir movimiento» tampoco lo que se mueve al tocar.
+- Al soltar en pleno movimiento, el dibujo sigue un poco, como cualquier hoja larga.
+- Nada se mueve solo, y con «reducir movimiento» tampoco lo que se mueve al tocar ni lo que sigue al soltar.
 
 ## Medir
 
@@ -70,7 +83,7 @@ El bloque de medición es el centro de la app:
 
 - Punta roja y punta negra, con su lugar.
 - «Debe dar» y «Te dio», uno al lado del otro.
-- Un número largo se achica. Nunca se parte en dos renglones ni se separa de su unidad: se podría leer mal.
+- Un número largo se achica. Nunca se parte en dos renglones ni se separa de su unidad: se podría leer mal. Lo mismo en un texto: «10 A» va siempre junto.
 - La aguja dice de un vistazo si cayó bien: lo correcto es siempre el tercio del medio, sea la medida que sea. Si se sale de la escala, queda en la punta con una flecha (`escalaDe`, en `src/dominio/medir.ts`).
 - Si está fuera, se prende la luz de motor. Las palabras lo dicen igual: nadie depende del color.
 - Al guardar, dice si está dentro o fuera. Si está fuera, dice **qué hacer ahora** (`si_no_da`).
