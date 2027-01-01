@@ -1,17 +1,20 @@
 // Que se lea y se pueda usar: contraste, tamaños, nombres para el lector de pantalla. Lo revisa axe, de Deque, pantalla por pantalla.
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { PAUSA, abrir, abrirAuto, foto, pestana, tocarCable, tocarPieza } from './ayudas';
+import { EN, abrirManual, tocarHoja } from './manual-de-prueba';
 import { X, pdfDePrueba } from './pdf-de-prueba';
+
+/** Revisa la pantalla que se ve y anota lo que encuentre. */
+const revisor = (page: Page, problemas: string[]) => async (donde: string) => {
+  await page.waitForTimeout(PAUSA);
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  for (const v of violations) problemas.push(`${donde}: ${v.id}, ${v.nodes.length} veces. ${v.nodes[0]?.html.slice(0, 140)}`);
+};
 
 for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, ninguna pantalla tiene algo que no se lea o no se pueda usar`, async ({ page }) => {
   test.setTimeout(150_000);
-  const problemas: string[] = [];
-  const revisar = async (donde: string) => {
-    await page.waitForTimeout(PAUSA);
-    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
-    for (const v of violations) problemas.push(`${donde}: ${v.id}, ${v.nodes.length} veces. ${v.nodes[0]?.html.slice(0, 140)}`);
-  };
+  const problemas: string[] = [], revisar = revisor(page, problemas);
   const cerrarFicha = () => page.getByLabel('Cerrar ficha').click(), cerrar = () => page.getByRole('button', { name: 'Cerrar', exact: true }).click();
   const buscar = async (texto: string) => { await page.getByRole('button', { name: 'Buscar', exact: true }).click(); await page.getByLabel('Qué buscas').fill(texto); };
 
@@ -47,6 +50,25 @@ for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, ninguna p
   const m = (await page.locator('.lienzo .mundo').boundingBox())!;
   await page.touchscreen.tap(m.x + m.width * X(1) / 842, m.y + m.height * 200 / 595); await page.locator('.ficha').waitFor(); await revisar('ficha de línea con textos'); await cerrarFicha();
   await buscar('sensor de giro'); await revisar('buscar en las láminas'); await page.locator('.hallazgo').filter({ hasText: 'manual' }).click(); await page.locator('.ficha').waitFor(); await revisar('ficha de texto');
+  expect(problemas).toEqual([]);
+});
+
+for (const tema of ['clara', 'oscura']) test(`con la pantalla ${tema}, lo mismo en un carro con el manual entero`, async ({ page }) => {
+  test.setTimeout(120_000);
+  const problemas: string[] = [], revisar = revisor(page, problemas), ficha = page.locator('.ficha');
+  await abrir(page);
+  if (tema === 'oscura') await page.getByLabel('Pasar a pantalla oscura').click();
+  await abrirManual(page); await revisar('lista de láminas');
+  await page.getByLabel('Qué lámina buscas').fill('embrague'); await revisar('ninguna lámina se llama así');
+  await page.getByLabel('Qué lámina buscas').fill(''); await page.locator('[data-lamina="inyeccion"]').click(); await expect(page.locator('.lienzo .lamina')).toBeVisible(); await revisar('una lámina de muchas');
+  await tocarHoja(page, EN.inyector1); await ficha.locator('.hallazgo').nth(1).waitFor(); await revisar('pieza con sus cables');
+  await ficha.locator('.hallazgo').nth(1).click(); await revisar('cable de la hoja');
+  await ficha.getByRole('button', { name: 'Ver el pin B42' }).click(); await revisar('pin sin conector');
+  await page.getByLabel('Cerrar ficha').click(); await page.waitForTimeout(PAUSA);
+  await tocarHoja(page, EN.fusible); await ficha.waitFor(); await revisar('fusible de la hoja'); await page.getByLabel('Cerrar ficha').click();
+  await page.getByRole('button', { name: /^Elegir lámina/ }).click(); await revisar('lista por encima'); await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await pestana(page, 'Computadora'); await revisar('pines sin conector');
+  await page.locator('.pin-suelto').nth(11).click(); await revisar('ficha de un pin sin conector');
   expect(problemas).toEqual([]);
 });
 

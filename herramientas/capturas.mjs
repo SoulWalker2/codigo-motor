@@ -7,6 +7,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { ALTO, ANCHO, EN, abrirManual } from '../e2e/manual-de-prueba.ts';
 import { X, pdfDePrueba } from '../e2e/pdf-de-prueba.ts';
 import { servir } from '../scripts/servir.mjs';
 
@@ -45,6 +46,16 @@ for (const [aparato, { tactil, ...opciones }] of Object.entries(APARATOS)) {
   await boton('Guardar').click(); await page.locator('.ocupado').waitFor({ state: 'detached' }); await page.waitForTimeout(900); await foto('diagrama-propio');
   const m = await page.locator('.lienzo .mundo').boundingBox();
   await page.mouse.click(m.x + m.width * X(4) / 842, m.y + m.height * 200 / 595); await page.locator('.ficha').waitFor(); await foto('linea-seguida');
+  await boton('Cerrar ficha').click(); await pestana('Carros');
+  // El carro con el manual entero: muchas láminas, piezas pintadas y una computadora sin conector dibujado.
+  const tocar = async ([x, y]) => { const h = await page.locator('.lienzo .mundo').boundingBox(); await page.mouse.click(h.x + h.width * x / ANCHO, h.y + h.height * y / ALTO); await page.waitForTimeout(700); };
+  await abrirManual(page); await page.waitForTimeout(5000); await foto('lista-de-laminas');
+  await page.locator('[data-lamina="inyeccion"]').click(); await page.locator('.lienzo .lamina').waitFor(); await page.waitForTimeout(600); await foto('una-lamina-de-muchas');
+  await tocar(EN.inyector1); await foto('pieza-con-sus-cables');
+  await page.locator('.ficha .hallazgo').nth(1).click(); await page.waitForTimeout(500); await foto('cable-de-la-hoja');
+  await boton('Ver el pin B42').click(); await foto('pin-desde-su-cable'); await boton('Cerrar ficha').click();
+  await boton(/^Elegir lámina/, false).click(); await foto('elegir-lamina'); await boton('Cerrar').click();
+  await pestana('Computadora'); await foto('pines-sin-conector');
   await contexto.close();
   console.log(`✔ ${aparato}: ${n} capturas`);
 }

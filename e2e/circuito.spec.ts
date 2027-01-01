@@ -11,6 +11,8 @@ const CABLES = Array.from({ length: 14 }, (_, i) => `c${i + 1}`);
 test.beforeEach(async ({ page }) => { await abrir(page); await abrirAuto(page); });
 
 test('con el dedo, se acierta el cable que se quiere al menos 9 de 10 veces', async ({ page }) => {
+  // Son 56 toques con sus esperas: sola tarda 22 segundos, y con otras pruebas a la vez se pasaba de los 30.
+  test.setTimeout(90_000);
   // Un dedo no cae justo: se le agrega un error al azar de unos 5 px, siempre el mismo para poder repetir la prueba.
   let semilla = 42;
   const azar = () => (semilla = (semilla * 48271) % 2147483647) / 2147483647;
