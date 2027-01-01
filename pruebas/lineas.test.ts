@@ -1,11 +1,12 @@
 // Seguir una línea en la imagen. Los dibujos se arman aquí mismo, píxel por píxel.
 import { describe, expect, it } from 'vitest';
-import { leerTrazos, lineasEntre, seguirLinea, type Seguida, type ZonaPx } from '../src/dominio/lineas';
+import { leerTrazos, lineasEntre, seguirLinea, type Rotulo, type Seguida, type ZonaPx } from '../src/dominio/lineas';
 
-const W = 800, H = 600;
+type Color = [number, number, number];
+const AZUL: Color = [40, 70, 130], ROJO: Color = [200, 30, 30], BLANCO: Color = [250, 250, 250];
 /** Una hoja y lo que se puede dibujar en ella. */
-function hoja({ papel = 245, tinta = [30, 30, 30], g = 3 }: { papel?: number; tinta?: [number, number, number]; g?: number } = {}) {
-  const px = new Uint8ClampedArray(W * H * 4).fill(papel);
+function hoja({ papel = 245, tinta = [30, 30, 30], g = 3, w: W = 800, h: H = 600 }: { papel?: number; tinta?: Color; g?: number; w?: number; h?: number } = {}) {
+  const px = new Uint8ClampedArray(W * H * 4).fill(papel), rotulos: Rotulo[] = [];
   const punto = (x: number, y: number, c = tinta) => { if (x >= 0 && y >= 0 && x < W && y < H) px.set(c, (Math.floor(y) * W + Math.floor(x)) * 4); };
   const lleno = (x0: number, y0: number, x1: number, y1: number, c = tinta) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) punto(x, y, c); };
   const yo = {
@@ -14,7 +15,16 @@ function hoja({ papel = 245, tinta = [30, 30, 30], g = 3 }: { papel?: number; ti
     caja(x: number, y: number, w: number, h: number) { return yo.linea(x, y, x + w, y).linea(x, y + h, x + w, y + h).linea(x, y, x, y + h).linea(x + w, y, x + w, y + h); },
     /** Palitos sueltos del tamaño de una letra. */
     texto(x: number, y: number, letras = 4) { for (let i = 0; i < letras; i++) { lleno(x, y + i * 13, x + 7, y + i * 13 + 2); lleno(x, y + i * 13, x + 2, y + i * 13 + 8); } return yo; },
-    leer: () => leerTrazos((y, alto) => px.subarray(y * W * 4, (y + alto) * W * 4), W, H),
+    bloque(x: number, y: number, w: number, h: number, c: Color = AZUL) { lleno(x, y, x + w, y + h, c); return yo; },
+    /** Una palabra acostada, con letras de 7 por 10 y su lugar ya sabido. `cable`: es el color de un cable. */
+    palabra(x: number, y: number, letras: number, { cable = false, c = tinta, sabida = true }: { cable?: boolean; c?: Color; sabida?: boolean } = {}) {
+      for (let i = 0; i < letras; i++) { const a = x + i * 9; lleno(a, y, a + 2, y + 10, c); for (const d of [0, 4, 8]) lleno(a, y + d, a + 7, y + d + 2, c); }
+      if (sabida) rotulos.push({ x, y, ancho: letras * 9 - 2, alto: 10, corta: cable });
+      return yo;
+    },
+    /** El símbolo de masa al final de una línea que va hacia la derecha. */
+    masa(x: number, y: number) { [[0, 13], [6, 8], [12, 4]].forEach(([d, r]) => lleno(x + d!, y - r!, x + d! + 2, y + r! + 1)); return yo; },
+    leer: () => leerTrazos((y, alto) => px.subarray(y * W * 4, (y + alto) * W * 4), W, H, undefined, rotulos),
   };
   return yo;
 }
@@ -87,5 +97,73 @@ describe('seguir una línea', () => {
     const t = await dosPiezas().caja(600, 50, 80, 60).linea(140, 110, 140, 250).linea(140, 250, 540, 250).linea(540, 250, 540, 400).linea(160, 110, 160, 220).linea(160, 220, 560, 220).linea(560, 220, 560, 400).leer();
     expect(lineasEntre(t, [A, B, C], 'A', 'B')).toHaveLength(2);
     expect(lineasEntre(t, [A, B, C], 'A', 'C')).toHaveLength(0);
+  });
+});
+
+describe('seguir una línea en una hoja con piezas pintadas', () => {
+  /** Dos bloques de color a la misma altura, con lugar para un cable en y = 200. */
+  const dosBloques = (h = hoja()) => h.bloque(60, 120, 120, 160).bloque(600, 120, 120, 160);
+
+  it('llega a un bloque de color aunque nadie lo haya marcado', async () => {
+    const t = await dosBloques().palabra(80, 190, 6, { c: BLANCO }).linea(180, 200, 600, 200).leer(), s = seguirLinea(t, [], 400, 204, 20)!;
+    expect(llega(s)).toEqual(['caja', 'caja']);
+    const izquierda = s.finales.find((f) => f.x < 400)!.caja!;
+    for (const [dio, es] of [[izquierda.x, 60], [izquierda.y, 120], [izquierda.ancho, 120], [izquierda.alto, 160]] as const) expect(Math.abs(dio - es)).toBeLessThanOrEqual(4);
+  });
+
+  it('un fusible en el camino es una pieza: no lo atraviesa', async () => {
+    const t = await dosBloques().linea(180, 200, 600, 200).bloque(360, 187, 62, 26, ROJO).palabra(370, 195, 5, { c: BLANCO }).leer(), s = seguirLinea(t, [], 250, 203, 20)!;
+    expect(llega(s)).toEqual(['caja', 'caja']);
+    expect(Math.abs(Math.max(...s.finales.map((f) => f.x)) - 360)).toBeLessThanOrEqual(6);
+  });
+
+  it('el color escrito en el medio no corta el cable, y tocarlo es tocar el cable', async () => {
+    const dibujo = () => dosBloques().linea(180, 200, 300, 200).palabra(304, 195, 12, { cable: true }).linea(414, 200, 600, 200);
+    const t = await dibujo().leer();
+    for (const x of [240, 350, 500]) expect(llega(seguirLinea(t, [], x, 200, 24)), `tocando en ${x}`).toEqual(['caja', 'caja']);
+  });
+
+  it('dos colores seguidos, con una rayita en el medio, son el mismo cable', async () => {
+    const t = await dosBloques().linea(180, 200, 260, 200).palabra(264, 195, 10, { cable: true }).linea(356, 200, 376, 200).palabra(380, 195, 10, { cable: true }).linea(472, 200, 600, 200).leer();
+    expect(llega(seguirLinea(t, [], 220, 200, 20))).toEqual(['caja', 'caja']);
+  });
+
+  it('un cable tan corto que su texto lo tapa casi entero también se sigue', async () => {
+    const t = await hoja().bloque(200, 120, 120, 160).bloque(440, 120, 120, 160).linea(320, 200, 326, 200).palabra(329, 195, 12, { cable: true }).linea(438, 200, 440, 200).leer();
+    expect(llega(seguirLinea(t, [], 380, 200, 24))).toEqual(['caja', 'caja']);
+  });
+
+  it('un color escrito en el renglón de una tabla no es un cable', async () => {
+    const t = await dosBloques().linea(180, 200, 600, 200).bloque(200, 400, 400, 120, [120, 190, 230]).palabra(300, 440, 8, { cable: true }).leer();
+    expect(seguirLinea(t, [], 330, 445, 24)?.tramos ?? []).toEqual([]);
+  });
+
+  it('reconoce el símbolo de masa y dice que va a masa', async () => {
+    const t = await hoja().bloque(60, 120, 120, 160).linea(180, 200, 480, 200).masa(480, 200).leer();
+    expect(llega(seguirLinea(t, [], 300, 200, 20))).toEqual(['caja', 'masa']);
+  });
+
+  it('un cable que termina justo en el medio de otro está unido, aunque falte el punto', async () => {
+    const dibujo = () => dosBloques().linea(180, 200, 600, 200).bloque(300, 420, 120, 100), t = await dibujo().linea(360, 200, 360, 420).leer();
+    expect(llega(seguirLinea(t, [], 250, 200, 20))).toEqual(['caja', 'caja', 'caja']);
+    expect(llega(seguirLinea(t, [], 360, 320, 20))).toEqual(['caja', 'caja', 'caja']);
+  });
+
+  it('si del otro lado sigue a rayitas, es un cruce y no los une', async () => {
+    const h = dosBloques().linea(180, 200, 600, 200).bloque(300, 420, 120, 100).linea(360, 200, 360, 420);
+    for (let y = 190; y > 60; y -= 14) h.linea(360, y, 360, y - 7);
+    expect(llega(seguirLinea(await h.leer(), [], 250, 200, 20))).toEqual(['caja', 'caja']);
+  });
+
+  it('el anillo de un cable blindado no une los cables que encierra', async () => {
+    const h = dosBloques().linea(180, 180, 600, 180).linea(180, 220, 600, 220);
+    h.linea(380, 180, 380, 220).linea(400, 180, 400, 220);
+    const t = await h.leer();
+    for (const y of [180, 220]) { const s = seguirLinea(t, [], 260, y, 12)!; expect(s.finales.filter((f) => f.que === 'caja')).toHaveLength(2); expect(s.tramos.every((q) => Math.abs(q.de[1] - y) < 3 && Math.abs(q.a[1] - y) < 3)).toBe(true); }
+  });
+
+  it('en una hoja altísima las letras y los cables miden lo mismo que en una normal', async () => {
+    const t = await hoja({ w: 800, h: 6000 }).bloque(60, 5000, 120, 160).bloque(600, 5000, 120, 160).linea(180, 5080, 300, 5080).palabra(304, 5075, 12, { cable: true }).linea(414, 5080, 600, 5080).leer();
+    expect(llega(seguirLinea(t, [], 350, 5080, 24))).toEqual(['caja', 'caja']);
   });
 });

@@ -20,6 +20,7 @@ import { Anotar, Cabeza } from './comunes/partesFicha';
 const LLEGA: Record<Exclude<Llegada, 'zona' | 'caja'>, [string, string]> = {
   linea: ['Llega a otra línea', 'No hay un punto que las una. Si quieres seguir por ahí, toca esa línea.'],
   larga: ['Llega a una línea larga', 'Puede ser positivo, contacto o masa. Mira su número en la lámina.'],
+  masa: ['Va a masa', 'Es el símbolo de las rayas cada vez más cortas: la carrocería o el negativo de la batería.'],
   simbolo: ['Llega a un símbolo o a un texto', 'Fíjate en la lámina qué es.'],
   fin: ['Aquí se termina la línea', 'Puede seguir en otra lámina, o haber algo que tapa el dibujo.'],
 };

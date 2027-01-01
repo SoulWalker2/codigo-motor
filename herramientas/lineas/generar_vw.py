@@ -10,7 +10,7 @@ estilo = sys.argv[5] if len(sys.argv) > 5 else 'limpio'
 H = int(W * .707); k = W / 3508; rnd = random.Random(sem)
 img = Image.new('RGB', (W, H), (252, 252, 250)); d = ImageDraw.Draw(img); tinta = (22, 22, 25)
 def letra(t):
-    for f in ('/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'):
+    for f in ('/usr/share/fonts/truetype/liberation/LiberationSansNarrow-Regular.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 'ARIALN.TTF', 'arial.ttf'):
         try: return ImageFont.truetype(f, max(9, int(t * k)))
         except Exception: pass
     return ImageFont.load_default()

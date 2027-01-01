@@ -8,8 +8,12 @@ G = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 estilo = sys.argv[5] if len(sys.argv) > 5 else 'escaneo'
 H = int(W * 0.707); rnd = random.Random(sem); k = W / 3508
 img = Image.new('RGB', (W, H), (250, 249, 244)); d = ImageDraw.Draw(img)
-try: F = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', max(9, int(26 * k)))
-except Exception: F = ImageFont.load_default()
+def letra(t):
+    for f in ('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 'arial.ttf'):
+        try: return ImageFont.truetype(f, max(9, int(t * k)))
+        except Exception: pass
+    return ImageFont.load_default()
+F = letra(26)
 C = 9; FILAS = 3
 colw = (W - 160 * k) / C; filah = (H - 420 * k) / FILAS
 tinta = (25, 25, 28)
