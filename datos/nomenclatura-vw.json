@@ -19,7 +19,12 @@
   {
    "titulo": "DIN 72552, números de los bornes",
    "enlace": "https://en.wikipedia.org/wiki/DIN_72552",
-   "para": "qué es 15, 30, 31, 50, 85, 86 y 87"
+   "para": "qué es 15, 30, 31, 50, 85, 86 y 87, y los bornes de las luces, las direccionales, la bocina y el limpiaparabrisas"
+  },
+  {
+   "titulo": "Volkswagen, lista de relés del Golf y Jetta IV",
+   "enlace": "https://web.mit.edu/dennis/www/vw/relays.html",
+   "para": "adónde van en esta marca los bornes 50b, 56a, 56b, 58, 75, 75x y 86s"
   }
  ],
  "letras": {
@@ -157,5 +162,27 @@
   "86": "bobina de un relé, lado de positivo",
   "87": "salida de un relé",
   "87a": "salida de un relé en reposo"
+ },
+ "bornes_con_contexto": {
+  "//": "Estos números también son pines de cualquier conector. Solo se explican cuando está claro que es un borne: «+75», «B05/56a».",
+  "31b": "masa que pasa por un interruptor",
+  "49": "entrada del destellador de las direccionales",
+  "49a": "salida del destellador, hacia la palanca de las direccionales",
+  "53": "motor del limpiaparabrisas",
+  "53c": "bomba del lavaparabrisas",
+  "54": "luces de freno",
+  "56": "luces delanteras",
+  "56a": "luz alta",
+  "56b": "luz baja",
+  "57a": "luz de estacionamiento",
+  "58": "luces de posición, de la placa y del tablero",
+  "58d": "luz del tablero, con regulador",
+  "61": "testigo de carga del alternador",
+  "71": "bocina",
+  "75": "positivo con la llave puesta que se corta mientras arranca",
+  "86s": "positivo de la llave de contacto para la radio y otros",
+  "X": "positivo con la llave puesta que se corta mientras arranca",
+  "L": "direccionales de la izquierda",
+  "R": "direccionales de la derecha"
  }
 }

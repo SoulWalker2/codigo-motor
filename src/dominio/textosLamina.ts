@@ -3,14 +3,14 @@
 // Nada de esto está confirmado: lo leyó un programa. Sirve para encontrar una pieza y para saber qué dice al lado de un cable.
 import tabla from '../../datos/colores.json';
 import type { Caja } from './geometria';
-import { codigosPorNombre, leerDesignacion } from './nomenclatura';
-import { sinAcentos } from './textos';
+import { colorEnPortugues, type Lector } from './manual';
+import { leerDesignacion } from './nomenclatura';
 import type { Color, ColorIec, Coord, Idioma, Lamina } from './tipos';
 
 /** Un texto en píxeles de la imagen. `n` es su lugar en la lista de la lámina. */
 export interface TextoPx extends Caja { t: string; n: number; v: boolean }
 
-const pegado = (t: string): string => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const pegado = (t: string): string => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const letra = (t: Pick<TextoPx, 'ancho' | 'alto' | 'v'>): number => (t.v ? t.ancho : t.alto);
 
 // ---------------------------------------------------------------- La lista, en píxeles
@@ -34,22 +34,6 @@ export function buscarTextos(texto: string, textos: TextoPx[]): TextoPx[] {
   return justo.length || b.length < 2 ? justo : textos.filter((x) => pegado(x.t).startsWith(b));
 }
 
-export interface HalladoEnLamina { lamina: Lamina; t: string; n: number; veces: number }
-/**
- * Lo que se busca, en todas las láminas: por lo que dice la hoja, y por el nombre de la pieza aunque la hoja solo traiga su código.
- * Una fila por cada texto distinto de cada lámina.
- */
-export function buscarEnLaminas(texto: string, laminas: Lamina[]): HalladoEnLamina[] {
-  const q = texto.trim(), partes = sinAcentos(q).split(/\s+/), codigos = codigosPorNombre(q);
-  if (pegado(q).length < 2) return [];
-  return laminas.flatMap((lamina) => {
-    const textos = textosDe(lamina), filas = new Map<string, HalladoEnLamina>();
-    const hay = [...codigos.flatMap((c) => textos.filter((t) => leerDesignacion(t.t)?.codigo === c)), ...buscarTextos(q, textos), ...(q.length > 3 ? textos.filter((t) => { const s = sinAcentos(t.t); return partes.every((p) => s.includes(p)); }) : [])];
-    for (const t of new Set(hay)) { const f = filas.get(t.t); if (f) f.veces++; else filas.set(t.t, { lamina, t: t.t, n: t.n, veces: 1 }); }
-    return [...filas.values()];
-  });
-}
-
 const distancia = (c: Caja, x: number, y: number): number => Math.hypot(Math.max(c.x - x, 0, x - c.x - c.ancho), Math.max(c.y - y, 0, y - c.y - c.alto));
 
 /** El texto que está debajo del dedo. */
@@ -57,8 +41,8 @@ export function textoEn(textos: TextoPx[], x: number, y: number): TextoPx | null
   return textos.filter((t) => distancia(t, x, y) < letra(t) * 0.25).sort((p, q) => p.ancho * p.alto - q.ancho * q.alto)[0] ?? null;
 }
 
-/** «0,5», «ro/sw 0,5», «2.5 br»: el grueso y el color de un cable, no el nombre de una pieza. */
-export const esDeCable = (t: string): boolean => /^(\d{1,2}[.,]\d{1,2})?\s*([a-z]{2}(\s*\/\s*[a-z]{2})?)?\s*(\d{1,2}[.,]\d{1,2})?$/.test(t.trim());
+/** «0,5», «ro/sw 0,5», «2.5 br», «Marrom/Preto»: el grueso y el color de un cable, no el nombre de una pieza. */
+export const esDeCable = (t: string): boolean => /^(\d{1,2}[.,]\d{1,2})?\s*([a-z]{2}(\s*\/\s*[a-z]{2})?)?\s*(\d{1,2}[.,]\d{1,2})?$/.test(t.trim()) || Boolean(colorEnPortugues(t)) || /^bege\b/i.test(t.trim());
 
 /**
  * Lo que está escrito sobre una línea, en el orden en que se pasa: al lado y para el mismo lado que ella, o en el lugar donde
@@ -79,17 +63,46 @@ export function textosDeLaLinea(v: { tramos: { de: Coord; a: Coord; salto?: bool
   return [...orden].sort((p, q) => p[1] - q[1]).map(([t]) => t);
 }
 
+/** La distancia de un punto a un tramo derecho, y qué punto del tramo es el más cercano. */
+function alTramo([x, y]: Coord, { de, a }: { de: Coord; a: Coord }): { d: number; p: Coord } {
+  const dx = a[0] - de[0], dy = a[1] - de[1], k = Math.max(0, Math.min(1, ((x - de[0]) * dx + (y - de[1]) * dy) / (dx * dx + dy * dy || 1))), p: Coord = [de[0] + dx * k, de[1] + dy * k];
+  return { d: Math.hypot(x - p[0], y - p[1]), p };
+}
+
+export type ColorEscrito = Pick<Color, 'base' | 'raya' | 'texto_fuente'>;
+/**
+ * Los colores escritos sobre una línea, sin repetir. Primero el que está más cerca de un punto de ella, yendo por el cable: una línea
+ * con ramas puede tener uno en cada rama, y un cable puede cambiar de color al pasar por un conector.
+ */
+export function coloresDesde(v: { tramos: { de: Coord; a: Coord; salto?: boolean }[]; grueso: number }, punto: Coord, textos: TextoPx[], idioma: Idioma | undefined): ColorEscrito[] {
+  const tramos = v.tramos.map((t) => ({ ...t, dice: textosDeLaLinea({ tramos: [t], grueso: v.grueso }, textos).flatMap((x) => { const c = colorImpreso(x.t, idioma); return c?.base ? [{ c, x: x.x + x.ancho / 2, y: x.y + x.alto / 2 }] : []; }) }));
+  const toca = v.grueso * 2 + 6, cerca = Math.min(...tramos.map((t) => alTramo(punto, t).d)) + toca, vistos = new Set<object>(), hallados: { c: ColorEscrito; d: number }[] = [];
+  const faltan = tramos.flatMap((t) => { const { d, p } = alTramo(punto, t); return d <= cerca ? [{ t, p, d }] : []; });
+  while (faltan.length) {
+    const { t, p, d } = faltan.splice(faltan.reduce((m, f, i) => (f.d < faltan[m]!.d ? i : m), 0), 1)[0]!;
+    if (vistos.has(t)) continue;
+    vistos.add(t);
+    for (const x of t.dice) hallados.push({ c: x.c, d: d + Math.hypot(x.x - p[0], x.y - p[1]) });
+    for (const o of tramos) {
+      if (vistos.has(o)) continue;
+      const une = [o.de, o.a].find((q) => alTramo(q, t).d <= toca) ?? [t.de, t.a].find((q) => alTramo(q, o).d <= toca);
+      if (une) faltan.push({ t: o, p: une, d: d + Math.hypot(une[0] - p[0], une[1] - p[1]) });
+    }
+  }
+  return hallados.sort((a, b) => a.d - b.d).map((h) => h.c).filter((c, i, todos) => todos.findIndex((o) => o.base === c.base && o.raya === c.raya) === i);
+}
+
 /**
  * Lo que dice donde termina una línea: primero el código que está adentro de la pieza, después lo que está pegado a la punta.
  * El nombre de una pieza chica suele ir al lado. Al lado de una grande están los pines de otros cables: esos no.
  */
-export function textosDeLaPunta(p: { x: number; y: number; caja?: Caja }, textos: TextoPx[]): TextoPx[] {
+export function textosDeLaPunta(p: { x: number; y: number; caja?: Caja }, textos: TextoPx[], leer: Lector = leerDesignacion): TextoPx[] {
   const c = p.caja;
   return textos.flatMap((t) => {
     const g = letra(t), alaPunta = distancia(t, p.x, p.y), aLaCaja = c ? distancia(c, t.x + t.ancho / 2, t.y + t.alto / 2) - Math.min(t.ancho, t.alto * 4) / 2 : Infinity, chica = c && Math.max(c.ancho, c.alto) < g * 14;
     const adentro = c && t.x > c.x && t.y > c.y && t.x + t.ancho < c.x + c.ancho && t.y + t.alto < c.y + c.alto;
     if (esDeCable(t.t) || t.t.length > 23 || !(adentro || alaPunta < g * 1.7 || (chica && aLaCaja < g * 1.2))) return [];
-    return [{ t, d: (leerDesignacion(t.t) ? 0 : g * 20) + (adentro ? 0 : g * 3) + Math.min(alaPunta, g * 15) * (adentro ? 0.1 : 1) }];
+    return [{ t, d: (leer(t.t) ? 0 : g * 20) + (adentro ? 0 : g * 3) + Math.min(alaPunta, g * 15) * (adentro ? 0.1 : 1) }];
   }).sort((a, b) => a.d - b.d).slice(0, 3).map((x) => x.t);
 }
 
@@ -137,6 +150,8 @@ for (const i of ['de', 'pt', 'en'] as const) TABLAS[i] = new Map((tabla.colores 
 
 /** «ro/sw 0,5» en un diagrama alemán: rojo con raya negra. Sin saber el idioma no se traduce: BR es marrón en alemán y blanco en portugués. */
 export function colorImpreso(t: string, idioma: Idioma | undefined): Pick<Color, 'base' | 'raya' | 'texto_fuente'> | null {
+  const entero = idioma === 'pt' && colorEnPortugues(t);
+  if (entero) return { ...entero, texto_fuente: t.trim() };
   const mapa = idioma && TABLAS[idioma], m = /(?:^|\s)([a-zà-ú]{2,3})(?:\s*[/-]\s*([a-zà-ú]{2,3}))?(?=$|[\s\d,.])/i.exec(t.trim());
   if (!mapa || !m) return null;
   const base = mapa.get(m[1]!.toLowerCase()), raya = m[2] ? mapa.get(m[2].toLowerCase()) : null;

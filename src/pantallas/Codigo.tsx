@@ -1,6 +1,6 @@
 // Un código del escáner: qué quiere decir, qué suele ser y qué pieza mirar en el carro abierto.
 import { FUENTE_CODIGOS, codigosDeLaPieza, designacionesDelCodigo, numeroVw, piezasDelCodigo, type CodigoFalla, type CodigoLeido } from '../dominio/codigos';
-import { buscarEnLaminas } from '../dominio/textosLamina';
+import { buscarEnLaminas } from '../dominio/enLaminas';
 import type { Pieza } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
 import { nav } from '../estado/tienda';

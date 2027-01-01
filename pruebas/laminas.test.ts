@@ -4,7 +4,8 @@ import { carroPedido, conPropias, idDePedido, laminaDe, laminasPropias } from '.
 import { codigosPorNombre, leerBorne, leerDesignacion } from '../src/dominio/nomenclatura';
 import { deCuatro, enteras, girar, medidaDerecha, sirven, type Cuatro } from '../src/dominio/papel';
 import { datosDe, renglon, resumen } from '../src/dominio/registro';
-import { buscarEnLaminas, buscarTextos, colorImpreso, dondeSigue, esDeCable, idiomaDe, leyendaDe, pistasDe, textoEn, textosDe, textosDeLaLinea, textosDeLaPunta } from '../src/dominio/textosLamina';
+import { buscarTextos, colorImpreso, dondeSigue, esDeCable, idiomaDe, leyendaDe, pistasDe, textoEn, textosDe, textosDeLaLinea, textosDeLaPunta } from '../src/dominio/textosLamina';
+import { buscarEnLaminas } from '../src/dominio/enLaminas';
 import type { Evento, Lamina } from '../src/dominio/tipos';
 
 /** Un texto de 20 de alto, con letras de 10 de ancho, centrado en un punto. */

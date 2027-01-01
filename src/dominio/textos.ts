@@ -45,6 +45,13 @@ export function enMinuscula(texto: string): string {
   return /^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ0-9]/.test(texto) ? texto : texto.charAt(0).toLowerCase() + texto.slice(1);
 }
 
+/** Un texto largo, cortado en una palabra entera. */
+export function recortar(texto: string, largo: number): string {
+  if (texto.length <= largo) return texto;
+  const t = texto.slice(0, largo), fin = t.lastIndexOf(' ');
+  return `${t.slice(0, fin > largo * 0.6 ? fin : largo).replace(/[,;:.]$/, '')}…`;
+}
+
 export function tamano(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} kB`;
   return `${num(Math.round(bytes / 1024 / 1024 * 10) / 10)} MB`;

@@ -3,7 +3,7 @@ import { buscar, listaDePiezas, type Hallazgo } from '../dominio/buscar';
 import { buscarCodigos, leerCodigo } from '../dominio/codigos';
 import { colorDe, nombreColor } from '../dominio/colores';
 import { nombreAuto, verPin } from '../dominio/textos';
-import { buscarEnLaminas } from '../dominio/textosLamina';
+import { buscarEnLaminas } from '../dominio/enLaminas';
 import type { Cable, Contenido } from '../dominio/tipos';
 import { useAuto } from '../estado/selectores';
 import { abrirAuto, nav, useEnsamblado, useTienda } from '../estado/tienda';

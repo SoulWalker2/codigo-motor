@@ -13,6 +13,8 @@ export interface Designacion {
   pin?: string;
   /** Solo se sabe la clase de pieza, por su letra. */
   clase?: true;
+  /** Lo que hay que mirar en el dibujo antes de creerle, o qué más puede ser. */
+  si?: string;
 }
 
 const PIEZAS = tabla.piezas as Record<string, string>, LETRAS = tabla.letras as Record<string, string>, UNIONES = tabla.uniones as Record<string, string>, BORNES = tabla.bornes as Record<string, string>;
@@ -33,6 +35,19 @@ export function leerDesignacion(texto: string): Designacion | null {
 
 /** «30» es positivo directo, si es el nombre de un borne. El mismo número también puede ser un pin o una pista. */
 export const leerBorne = (texto: string): string | null => (BORNES[texto.trim()] ? mayuscula(BORNES[texto.trim()]!) : null);
+
+const CON_CONTEXTO = tabla.bornes_con_contexto as Record<string, string>;
+/** Qué es un borne que ya se sabe que lo es. «15a» y «50b» son salidas del 15 y del 50. */
+export function queEsBorne(borne: string): string | null {
+  const de = (b: string) => (b === '//' ? undefined : BORNES[b] ?? CON_CONTEXTO[b]), base = /^(\d{2})[a-z]$/.exec(borne)?.[1];
+  return de(borne) ?? (base && de(base)) ?? null;
+}
+
+/** Un borne que no se confunde con un pin, por cómo está escrito: «+30», «Linha 15», «+X». */
+export function borneEscrito(texto: string): { borne: string; que: string } | null {
+  const m = /^(?:\+\s?|(?:linha|l[ií]nea|borne|klemme|kl\.?)\s*\+?\s?)(\d{2}[a-z]?|X)$/i.exec(texto.trim()), borne = m?.[1]!.replace(/x/i, 'X'), que = borne && queEsBorne(borne);
+  return que ? { borne: borne!, que: mayuscula(que) } : null;
+}
 
 /** Al revés: los códigos de las piezas que se llaman así. «sensor de giro» → G28. */
 export function codigosPorNombre(texto: string): string[] {
