@@ -1,6 +1,7 @@
 // Una línea de la lámina, seguida de punta a punta: a qué piezas llega y dónde hay que mirar con cuidado.
 import { colorDe, nombreColor } from '../dominio/colores';
-import type { Final, Llegada } from '../dominio/lineas';
+import type { Final } from '../dominio/lineas';
+import { leerManual, lectorDe } from '../dominio/manual';
 import { leerDesignacion } from '../dominio/nomenclatura';
 import { colorImpreso, esDeCable, textosDe, textosDeLaLinea, textosDeLaPunta, type TextoPx } from '../dominio/textosLamina';
 import { enLista, verPin } from '../dominio/textos';
@@ -10,20 +11,14 @@ import { useAuto } from '../estado/selectores';
 import { nav, useEnsamblado } from '../estado/tienda';
 import type { AutoAbierto } from '../estado/tipos';
 import { useZonas } from './Circuito';
+import { CableDeLaHoja, PiezaDeLaHoja } from './FichaHoja';
 import { Sigue, dondeSiguen, queEs } from './FichaTexto';
-import { Aviso, Chip, plural } from './comunes/datos';
+import { Chip } from './comunes/datos';
 import { FilaPieza } from './comunes/FilaPieza';
 import { Icono } from './comunes/Icono';
 import { useImagen } from './comunes/Imagen';
 import { Anotar, Cabeza } from './comunes/partesFicha';
-
-const LLEGA: Record<Exclude<Llegada, 'zona' | 'caja'>, [string, string]> = {
-  linea: ['Llega a otra línea', 'No hay un punto que las una. Si quieres seguir por ahí, toca esa línea.'],
-  larga: ['Llega a una línea larga', 'Puede ser positivo, contacto o masa. Mira su número en la lámina.'],
-  masa: ['Va a masa', 'Es el símbolo de las rayas cada vez más cortas: la carrocería o el negativo de la batería.'],
-  simbolo: ['Llega a un símbolo o a un texto', 'Fíjate en la lámina qué es.'],
-  fin: ['Aquí se termina la línea', 'Puede seguir en otra lámina, o haber algo que tapa el dibujo.'],
-};
+import { CuantoConfiar, LLEGA } from './comunes/partesLinea';
 
 /** Los cables cargados que van entre las mismas piezas. */
 function cablesIguales(auto: AutoAbierto, piezas: string[]) {
@@ -37,6 +32,7 @@ export function FichaLinea({ lamina, x, y }: { lamina: Lamina; x: number; y: num
   const textos = textosDe(lamina), leidos = (v?.sueltas ?? []).flatMap((f) => textosDeLaPunta(f, textos).find((t) => leerDesignacion(t.t))?.t ?? []);
   const codigos = [...new Set([...(v?.piezas ?? []).map((id) => auto.piezas.get(id)?.codigo ?? id), ...leidos])], entera = codigos.length === 2 && v!.finales.length === 2;
   const titulo = v?.borde ? 'Una pieza sin marcar' : entera ? `Línea de ${codigos[0]} a ${codigos[1]}` : codigos.length === 1 ? `Línea que sale de ${codigos[0]}` : codigos.length ? `Línea que une ${enLista(codigos)}` : 'Línea de la lámina';
+  if (v && lectorDe(lamina, auto.datos.laminas) === leerManual) return v.borde ? <PiezaDeLaHoja lamina={lamina} caja={v.borde} url={url} /> : <CableDeLaHoja lamina={lamina} v={v} url={url} />;
   return <>
     <Cabeza titulo={titulo}><p className="gris">{lamina.titulo}</p></Cabeza>
     {v === undefined ? <p role="status">Siguiendo la línea…</p> : v === null ? <p>Aquí no se ve ninguna línea.</p> : v.borde ? <SinMarcar lamina={lamina} caja={v.borde} x={x} y={y} /> : <Seguida lamina={lamina} v={v} />}
@@ -97,13 +93,7 @@ function Seguida({ lamina, v }: { lamina: Lamina; v: LineaVista }) {
         </button>
       ); })}
     </>}
-    <h3>Cuánto confiar</h3>
-    <Aviso>La app siguió el dibujo sola. Antes de medir, repásala con el dedo{saltos + v.dudas.length ? ', sobre todo aquí:' : ': en un cruce o debajo de un texto se puede equivocar.'}</Aviso>
-    {!!(saltos + v.dudas.length) && <ul className="lista">
-      {enCorte.map((t) => <li key={t.n}>Donde se corta dice <b>{t.t}</b>. Si ahí hay un conector, son dos cables y no uno.</li>)}
-      {!!saltos && <li>En {plural(saltos, 'lugar', 'lugares')} la línea se corta, casi siempre por un texto, y la app supuso que sigue derecho. Está a puntos.</li>}
-      {!!v.dudas.length && <li>En {plural(v.dudas.length, 'lugar', 'lugares')} la toca otra línea sin un punto que las una. Están con un círculo.</li>}
-    </ul>}
+    <CuantoConfiar saltos={saltos} dudas={v.dudas.length} enCorte={enCorte} />
     <Anotar sobre={{ lamina: lamina.id }} cable />
   </>;
 }

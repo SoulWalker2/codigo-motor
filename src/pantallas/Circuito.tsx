@@ -1,11 +1,12 @@
 // El dibujo a pantalla completa: el circuito armado desde los datos, o la lámina original.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cajaDe, queToco, zonaCercana, RADIO_DEDO, type Caja } from '../dominio/geometria';
-import { leerDesignacion } from '../dominio/nomenclatura';
+import { letreroDe } from '../dominio/letreros';
+import { leerManual, lectorDe } from '../dominio/manual';
 import { textoEn, textosDe } from '../dominio/textosLamina';
 import type { Circuito as DatosCircuito, Coord, Lamina, Zona } from '../dominio/tipos';
 import { encender, useAuto, useVigentes, zonasPropias } from '../estado/selectores';
-import { leerLamina, lineaEn, useLinea, type LineaVista } from '../estado/lineas';
+import { deUnTexto, leerLamina, lineaEn, puntoDe, useLinea, type LineaVista } from '../estado/lineas';
 import { agregarDiagrama, avisar, nav, ponerEnsamblado, useEnsamblado, useVista } from '../estado/tienda';
 import { DibujoCircuito } from './DibujoCircuito';
 import { Lienzo, type CamaraGuardada, type MandoLienzo, type Margen } from './Lienzo';
@@ -74,7 +75,7 @@ export function Circuito() {
         : <div className="hoja sin-lamina"><SinLamina titulo="Todavía no hay ninguna lámina" texto="Es el diagrama original, tal como sale en el manual. Si tienes el de este carro, en PDF o en papel, agrégalo y toca sus líneas." agregar /></div>}
       {(!enLamina || lamina) && <div className="sobre abajo">
         <div className="izquierda">
-          {!vista.elegido && <span className="pista">{!enLamina ? 'Toca un cable o una pieza' : lamina!.propia ? 'Toca una línea o un código' : 'Toca una línea o una pieza marcada'}</span>}
+          {!vista.elegido && <span className="pista">{!enLamina ? 'Toca un cable o una pieza' : lectorDe(lamina!, laminas) === leerManual ? 'Toca un cable o una pieza' : lamina!.propia ? 'Toca una línea o un código' : 'Toca una línea o una pieza marcada'}</span>}
           {enLamina ? auto.piezas.size > 0 && <button className="btn" onClick={() => nav.ir({ capa: { tipo: 'zona', lamina: lamina!.id } })}><Icono de="marcar" />Marcar pieza</button>
             : <button className="btn" onClick={() => nav.ir({ capa: { tipo: 'corte' } })}>Buscar un corte</button>}
         </div>
@@ -152,7 +153,7 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
   const linea = useLinea(url, lamina, zonas, punto), encendida = linea?.tramos.length ? linea : null;
   // Se lee por adelantado, cuando la pantalla ya está quieta: el primer toque contesta enseguida.
   useEffect(() => { if (!url) return; const t = setTimeout(() => void leerLamina(url, lamina).catch(() => {}), 700); return () => clearTimeout(t); }, [url, lamina]);
-  const textos = textosDe(lamina), dicho = elegido?.tipo === 'texto' && elegido.lamina === lamina.id ? textos[elegido.n] : undefined;
+  const textos = textosDe(lamina), dicho = elegido?.tipo === 'texto' && elegido.lamina === lamina.id ? textos[elegido.n] : undefined, entero = dicho ? letreroDe(lamina, dicho).partes : [];
   useSeguirElegido(mando, id ?? (dicho ? `texto ${dicho.n}` : punto && linea ? JSON.stringify(punto) : null), () => {
     if (dicho) return { ...dicho, escalaMinima: 12 / Math.min(dicho.ancho, dicho.alto) };
     if (punto) return linea?.borde ?? (encendida && cajaDe(encendida.tramos.flatMap((t) => [t.de, t.a])));
@@ -169,13 +170,14 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
     const radio = RADIO_DEDO / escala, cerca = zonaCercana(zonas, x, y, lamina.ancho, lamina.alto, radio);
     // Adentro de una pieza marcada, es la pieza. Si no, la línea que pase cerca del dedo.
     if (zonaCercana(zonas, x, y, lamina.ancho, lamina.alto, 0.01) && abrirZona(cerca)) return;
-    const t = textoEn(textos, x, y), codigo = t && leerDesignacion(t.t);
+    const t = textoEn(textos, x, y), leer = lectorDe(lamina, auto.datos.laminas), deManual = leer === leerManual;
     // Un código («T80/12») se elige él. Lo demás que esté escrito al lado de un cable es del cable.
-    if (t && codigo) { nav.elegir({ tipo: 'texto', lamina: lamina.id, n: t.n }); return; }
+    if (t && !deManual && leer(t.t)) { nav.elegir({ tipo: 'texto', lamina: lamina.id, n: t.n }); return; }
     const tarda = setTimeout(() => setBuscando(true), 250);
     let v: LineaVista | null = null;
-    try { if (url) v = await lineaEn(url, lamina, zonas, x, y, radio); } catch { /* si la imagen no se deja leer, quedan las piezas marcadas */ } finally { clearTimeout(tarda); setBuscando(false); }
-    if (v && !(v.borde && abrirZona(cerca))) nav.elegir({ tipo: 'linea', lamina: lamina.id, x: Math.round(v.desde[0] * 10) / 10, y: Math.round(v.desde[1] * 10) / 10 });
+    // Donde las piezas están pintadas y tienen el nombre adentro, lo escrito dice qué se quiso tocar.
+    try { if (url) v = t && deManual ? await deUnTexto(url, lamina, zonas, t) : await lineaEn(url, lamina, zonas, x, y, radio); } catch { /* si la imagen no se deja leer, quedan las piezas marcadas */ } finally { clearTimeout(tarda); setBuscando(false); }
+    if (v && !(v.borde && abrirZona(cerca))) nav.elegir({ tipo: 'linea', lamina: lamina.id, ...puntoDe(v) });
     else if (!v && t) nav.elegir({ tipo: 'texto', lamina: lamina.id, n: t.n });
     else if (!v && !abrirZona(cerca)) { if (elegido) nav.cerrarFicha(); else avisar('Aquí no hay ninguna línea. Acércate y toca justo encima.'); }
   };
@@ -184,7 +186,7 @@ function VerLamina({ lamina, mando }: { lamina: Lamina; mando: React.RefObject<M
       {url && <img className={`lamina ${encendida ? 'apagada' : ''}`} src={url} width={lamina.ancho} height={lamina.alto} alt="" draggable={false} decoding="async" />}
       {url && encendida && <LineaEncendida lamina={lamina} url={url} lineas={[encendida]} />}
       <ZonasLamina lamina={lamina} zonas={zonas} elegidas={id ? [id] : linea?.piezas ?? []} />
-      {dicho && <svg className="zonas" width={lamina.ancho} height={lamina.alto} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true">{textos.filter((t) => t.t === dicho.t).map((t) => { const m = Math.min(t.ancho, t.alto) * 0.35; return <rect key={t.n} className={`dicho ${t === dicho ? 'este' : ''}`} x={t.x - m} y={t.y - m} width={t.ancho + m * 2} height={t.alto + m * 2} rx={m} />; })}</svg>}
+      {dicho && <svg className="zonas" width={lamina.ancho} height={lamina.alto} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true">{textos.filter((t) => t.t === dicho.t || entero.includes(t)).map((t) => { const m = Math.min(t.ancho, t.alto) * 0.35; return <rect key={t.n} className={`dicho ${entero.includes(t) ? 'este' : ''}`} x={t.x - m} y={t.y - m} width={t.ancho + m * 2} height={t.alto + m * 2} rx={m} />; })}</svg>}
       {linea?.borde && <svg className="zonas" width={lamina.ancho} height={lamina.alto} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true"><rect className="zona nueva" x={linea.borde.x} y={linea.borde.y} width={linea.borde.ancho} height={linea.borde.alto} /></svg>}
     </Lienzo>
     {buscando && <p className="buscando" role="status">Siguiendo la línea…</p>}
