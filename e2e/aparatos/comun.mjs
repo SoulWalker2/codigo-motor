@@ -84,6 +84,9 @@ export async function seguirEnUnPdf(page, pdf) {
 export async function unCarroConManual(page) {
   const { ANCHO, ALTO, EN, manualDePrueba } = await import('../manual-de-prueba.ts');
   const ficha = page.locator('.ficha'), violeta = async () => /violeta\s+con raya blanca/i.test(await ficha.innerText());
+  // El paso anterior puede haber dejado algo abierto por encima: así las pestañas no se pueden tocar.
+  const encima = page.locator('.capa').getByRole('button', { name: 'Cerrar', exact: true });
+  while (await encima.count()) { await encima.last().click(); await esperar(600); }
   await pestana(page, 'Carros');
   await page.locator('[data-prueba="abrir-archivo"]').first().setInputFiles(await manualDePrueba(page));
   await page.locator('[data-lamina="inyeccion"]').waitFor({ timeout: 60_000 });
