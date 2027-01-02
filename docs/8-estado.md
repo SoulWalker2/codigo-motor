@@ -119,4 +119,4 @@ La pantalla de revisión (se abre desde cada carro, con «Comparar con el diagra
 ## Datos de autos y ayudas (31/12/2026)
 
 - **Botones «?»**: listos y probados. Explican magnitudes, estados y funciones de pin. Falta sumarlos en más pantallas si hace falta.
-- **Diagramas de Simplo**: se abrió la base entera (ver repo privado `codigo-motor-datos`, `ESTADO-EXTRACCION.md`). 8829 páginas VW catalogadas; proceso láminas+OCR+pines armado; un auto de ejemplo validado (`vw-gol-gvi-10-2012`). El 01/01/2027 se corrió para todos los autos: el detalle está en ese repo. No llevan zonas marcadas: la app reconoce las piezas y los cables por los textos y las líneas de cada hoja.
+- **Los diagramas reales** van en el repositorio privado, y ahí está en qué quedó cada uno. No llevan zonas marcadas: la app reconoce las piezas y los cables por los textos y las líneas de cada hoja.
