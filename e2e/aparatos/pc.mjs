@@ -10,7 +10,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync 
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
 import { pdfDePrueba } from '../pdf-de-prueba.ts';
-import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, versionQueDice } from './comun.mjs';
+import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, unCarroConManual, versionQueDice } from './comun.mjs';
 
 const [instalador, siguiente] = process.argv.slice(2);
 if (!instalador || process.platform !== 'win32') { console.error('Uso, en Windows: node e2e/aparatos/pc.mjs <instalador.exe> [<versión siguiente>.exe]'); process.exit(2); }
@@ -120,6 +120,8 @@ await paso('La copia siguiente reemplaza la suya, y la de otra instalación qued
   exigir(copias().length === 2 && readFileSync(AJENA, 'utf8') === LO_AJENO, copias().join(', '));
   exigir(abrirNotas(readFileSync(COPIA)).length >= 1, 'La copia nueva no tiene la nota');
 }, conFoto);
+
+await paso('Un carro con el manual entero: la lista, una pieza con sus cables y un pin', async () => { const nota = await unCarroConManual(page); pantalla('5-manual'); return nota; }, conFoto);
 
 await paso('Se desinstala y la copia de las notas queda', async () => {
   await cerrar();

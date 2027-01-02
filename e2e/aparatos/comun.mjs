@@ -77,6 +77,37 @@ export async function seguirEnUnPdf(page, pdf) {
   await hasta('pasa a la otra hoja con el cable encendido', async () => (await ficha.locator('h2').innerText()).includes('J17'), 60);
 }
 
+/**
+ * Abre un carro inventado que trae el manual entero, y usa lo que depende del navegador de cada aparato: leer la hoja en otro hilo, encuadrarla,
+ * seguir los cables de una pieza e ir de un pin a su cable. Devuelve si leyó en otro hilo y cuánto llegó a trabarse la pantalla.
+ */
+export async function unCarroConManual(page) {
+  const { ANCHO, ALTO, EN, manualDePrueba } = await import('../manual-de-prueba.ts');
+  const ficha = page.locator('.ficha'), violeta = async () => /violeta\s+con raya blanca/i.test(await ficha.innerText());
+  await pestana(page, 'Carros');
+  await page.locator('[data-prueba="abrir-archivo"]').first().setInputFiles(await manualDePrueba(page));
+  await page.locator('[data-lamina="inyeccion"]').waitFor({ timeout: 60_000 });
+  await page.evaluate(() => { window.trabas = [0]; new PerformanceObserver((l) => window.trabas.push(...l.getEntries().map((e) => e.duration))).observe({ type: 'longtask' }); });
+  await page.locator('[data-lamina="inyeccion"]').click();
+  await page.locator('.lienzo .lamina').waitFor();
+  await esperar(3000);
+  const traba = Math.round(await page.evaluate(() => Math.max(...window.trabas))), aparte = page.workers().some((w) => w.url().includes('lamina-aparte'));
+  const m = await page.locator('.lienzo .mundo').boundingBox(), v = await page.locator('.lienzo').boundingBox();
+  exigir(m.x <= v.x + 1 && m.x + m.width >= v.x + v.width - 1 || m.height >= v.height * 0.5, `La hoja quedó chica: ${JSON.stringify(m)} en ${JSON.stringify(v)}`);
+  await page.mouse.click(m.x + m.width * EN.inyector1[0] / ANCHO, m.y + m.height * EN.inyector1[1] / ALTO);
+  await hasta('la pieza dice sus dos cables', async () => (await violeta()) && /Inyector 1[\s\S]*fusible 34/.test(await ficha.innerText()), 40);
+  await page.getByLabel('Cerrar ficha').click();
+  await pestana(page, 'Computadora');
+  await page.getByLabel('Buscar un pin o una señal').fill('b42');
+  await page.locator('.pin-suelto').first().click();
+  // La ficha del pin sale enseguida, y el color de su cable, cuando termina de leer la hoja.
+  const suCable = ficha.getByRole('button', { name: /Ver su cable, violeta con raya blanca/ });
+  await hasta('el pin dice el color de su cable', () => suCable.count(), 40);
+  await suCable.first().click();
+  await hasta('del pin pasa a su cable, en la hoja', async () => (await page.locator('.lienzo .lamina').count()) > 0 && (await violeta()) && /De punta a punta/.test(await ficha.innerText()), 40);
+  return `${aparte ? 'lee la hoja en otro hilo' : 'lee la hoja en la misma pantalla'}; lo más que se trabó, ${traba} ms`;
+}
+
 export const pestana = (page, nombre) => page.locator('.nav').getByRole('button', { name: nombre, exact: true }).click();
 export async function versionQueDice(page) {
   await pestana(page, 'Carros');

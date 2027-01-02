@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { _android } from '@playwright/test';
 import { X, pdfDePrueba } from '../pdf-de-prueba.ts';
-import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, versionQueDice } from './comun.mjs';
+import { CAPTURAS, abrirNotas, esperar, exigir, hasta, paso, pestana, seguirEnUnPdf, terminar, unCarroConManual, versionQueDice } from './comun.mjs';
 
 const [apk, apkNuevo] = process.argv.slice(2);
 if (!apk) { console.error('Uso: node e2e/aparatos/telefono.mjs <app.apk> [<versión siguiente>.apk]'); process.exit(2); }
@@ -276,6 +276,8 @@ await paso('La copia de la instalación anterior no se pisa: escribe otra al lad
   return t;
 }, conFoto);
 
+await paso('Un carro con el manual entero: la lista, una pieza con sus cables y un pin', async () => { const nota = await unCarroConManual(page); foto('12-manual'); return nota; }, conFoto);
+
 await paso('Está en la lista de aplicaciones, con su ícono y su nombre', async () => {
   const [ancho, alto] = /(\d+)x(\d+)/.exec(sh('wm', 'size')).slice(1).map(Number), medio = String(Math.round(ancho / 2));
   sh('input', 'keyevent', '3');
@@ -286,7 +288,7 @@ await paso('Está en la lista de aplicaciones, con su ícono y su nombre', async
     sh('input', 'swipe', medio, String(Math.round(alto * 0.75)), medio, String(Math.round(alto * 0.25)), '250');
     return false;
   }, 60 * LENTO);
-  await esperar(1000 * LENTO); foto('12-icono');
+  await esperar(1000 * LENTO); foto('13-icono');
 }, conFoto);
 
 const caidas = adb('logcat', '-d', '-b', 'crash').toString();
