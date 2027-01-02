@@ -124,11 +124,14 @@ async function deslizar(page: Page, [x, y]: [number, number], dx: number, { ms =
   await dedo('touchEnd', x + dx, ms + espera);
   await cdp.detach();
 }
-/** Espera a que el dibujo deje de moverse solo. */
+/** Espera a que el dibujo deje de moverse solo. Entre una medida y la otra pasan siempre dos cuadros: si no, recién soltado parecería quieto. */
 async function yaQuieto(page: Page) {
-  let antes = await camara(page);
-  await expect.poll(async () => { const c = await camara(page), igual = c.x === antes.x && c.y === antes.y; antes = c; return igual; }, { intervals: [200] }).toBe(true);
-  return antes;
+  for (let antes = await camara(page); ;) {
+    await page.evaluate(() => new Promise((listo) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(listo)), 150)));
+    const c = await camara(page);
+    if (c.x === antes.x && c.y === antes.y) return c;
+    antes = c;
+  }
 }
 test('al soltar en movimiento el dibujo sigue un poco; si el dedo se quedó quieto, no', async ({ page }) => {
   await abrirHoja(page);
