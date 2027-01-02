@@ -77,6 +77,16 @@ export async function seguirEnUnPdf(page, pdf) {
   await hasta('pasa a la otra hoja con el cable encendido', async () => (await ficha.locator('h2').innerText()).includes('J17'), 60);
 }
 
+/** ¿El lector de láminas anda en otro hilo en este aparato? Se le manda un pedido imposible: si contesta, aunque sea que no pudo, anda. */
+const leeAparte = (page) => page.evaluate(async () => {
+  const guion = performance.getEntriesByType('resource').find((e) => e.name.includes('lamina-aparte'))?.name;
+  if (!guion) return false;
+  const otro = new Worker(guion, { type: 'module' });
+  const contesta = await new Promise((listo) => { otro.onmessage = () => listo(true); otro.onerror = () => listo(false); setTimeout(() => listo(false), 8000); otro.postMessage({ id: 1, url: 'data:,', ancho: 1, alto: 1, rotulos: [] }); });
+  otro.terminate();
+  return contesta;
+});
+
 /**
  * Abre un carro inventado que trae el manual entero, y usa lo que depende del navegador de cada aparato: leer la hoja en otro hilo, encuadrarla,
  * seguir los cables de una pieza e ir de un pin a su cable. Devuelve si leyó en otro hilo y cuánto llegó a trabarse la pantalla.
@@ -94,7 +104,7 @@ export async function unCarroConManual(page) {
   await page.locator('[data-lamina="inyeccion"]').click();
   await page.locator('.lienzo .lamina').waitFor();
   await esperar(3000);
-  const traba = Math.round(await page.evaluate(() => Math.max(...window.trabas))), aparte = page.workers().some((w) => w.url().includes('lamina-aparte'));
+  const traba = Math.round(await page.evaluate(() => Math.max(...window.trabas))), aparte = await leeAparte(page);
   const m = await page.locator('.lienzo .mundo').boundingBox(), v = await page.locator('.lienzo').boundingBox();
   exigir(m.x <= v.x + 1 && m.x + m.width >= v.x + v.width - 1 || m.height >= v.height * 0.5, `La hoja quedó chica: ${JSON.stringify(m)} en ${JSON.stringify(v)}`);
   await page.mouse.click(m.x + m.width * EN.inyector1[0] / ANCHO, m.y + m.height * EN.inyector1[1] / ALTO);
