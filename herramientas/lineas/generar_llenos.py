@@ -1,7 +1,7 @@
 """Diagramas inventados al estilo de los manuales de taller con piezas rellenas de color: bloques con letra blanca, fusibles y redondeles
 de color en el camino, y cada cable cortado por el nombre entero de su color. Suelen ser hojas chicas y a veces altísimas.
 Uso: generar_llenos.py semilla salida [ancho] [grueso] [limpio|comprimido|foto] [secciones]"""
-import sys, json, random, io
+import os, sys, json, random, io
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 sem, sal = int(sys.argv[1]), sys.argv[2]
@@ -19,7 +19,7 @@ F = letra(14); BLANCO, NEGRO = (255, 255, 255), (28, 26, 26)
 BLOQUES = [(112, 111, 98), (121, 137, 126), (122, 114, 148), (84, 88, 104), (70, 96, 92), (196, 32, 40)]
 NOMBRES = ['Interruptor', 'Sensor de nivel', 'Motor', 'Bocina', 'Luz trasera', 'Bomba', 'Relé principal', 'Faro', 'Válvula', 'Tablero', 'Unidad de control', 'Traba']
 COLORES = ['Marrom', 'Preto', 'Vermelho', 'Branco', 'Verde', 'Azul', 'Amarelo', 'Cinza', 'Laranja', 'Lilás']
-trazos = []; comp = []; tramos = []; redes = []; textos = []
+trazos = []; comp = []; tramos = []; redes = []; textos = []; masas = []
 def pieza(x, y, w, h, **mas): comp.append(dict(id=f'c{len(comp)}', x=x, y=y, w=w, h=h, **mas)); return comp[-1]
 def escribe(x, y, t, color, ancla='lm'):
     """Escribe con el medio de la letra en `y`. Guarda el lugar, como lo daría el lector de textos."""
@@ -34,7 +34,12 @@ def cable(x1, x2, y, red, rotulo=True):
 def flecha(x, y, izq):
     a, b = (x + 37 * k, x) if izq else (x, x + 37 * k); raya(a, y, b, y, (226, 20, 110)); s = 1 if izq else -1; trazos.append(('tri', b, y, b + s * 12 * k, y - 6 * k, b + s * 12 * k, y + 6 * k, (226, 20, 110)))
 def masa(x, y, largo, izq):
-    s = -1 if izq else 1; raya(x, y, x + s * largo, y, (40, 150, 200))
+    s = -1 if izq else 1; raya(x, y, x + s * largo, y, (40, 150, 200)); masas.append([x + s * largo, y])
+    if os.environ.get('MASA') == 'tupida':
+        # Como queda en una hoja chica: cinco rayas pegadas, con gris en el medio. De lejos parece un punto de unión.
+        for i, h in enumerate((13, 9, 6, 4, 3)):
+            for g, c in ((4, (150, 205, 228)), (2, (40, 150, 200))): q = x + s * (largo + i * 4 * k); raya(q, y - h * k, q, y + h * k, c, max(1, round(g * k)))
+        return
     for i, h in enumerate((13, 9, 6, 3)): q = x + s * (largo + i * 5 * k); raya(q, y - h * k, q, y + h * k, (40, 150, 200), max(2, int((3 if i == 0 else 2) * k)))
 def nueva(*ids): redes.append(dict(ids=sorted(set(ids)), puntos=[])); return len(redes) - 1
 
@@ -98,7 +103,7 @@ for t in trazos:
     elif t[0] == 'pata': d.rectangle(t[1:5], fill=t[5])
     elif t[0] == 'tri': d.polygon([(t[1], t[2]), (t[3], t[4]), (t[5], t[6])], fill=t[7])
 for r in redes:
-    for x, q in r['puntos']: z = G * 1.5 + 1.5 * k; d.ellipse([x - z, q - z, x + z, q + z], fill=NEGRO)
+    for x, q in r['puntos']: z = G * float(os.environ.get('PUNTO', 1.5)) + 1.5 * k; d.ellipse([x - z, q - z, x + z, q + z], fill=NEGRO)
 for t in trazos:
     if t[0] == 'texto': d.text((t[1], t[2]), t[3], font=F, fill=t[4], anchor=t[5])
 if estilo != 'limpio':
@@ -106,5 +111,5 @@ if estilo != 'limpio':
     if foto: a = a * np.linspace(.8, 1, W)[None, :, None] * np.linspace(1, .85, H)[:, None, None] + azar.normal(0, 7, a.shape)
     Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(b, 'JPEG', quality=72); img = Image.open(b).convert('RGB')
 img.save(sal + '.png'); np.dstack([np.asarray(img), np.full((H, W), 255, np.uint8)]).tofile(sal + '.rgba')
-json.dump(dict(ancho=W, alto=H, rot=0, comp=[dict(id=c['id'], x=c['x'], y=c['y'], ancho=c['w'], alto=c['h']) for c in comp], redes=redes, tramos=[[float(v) for v in t[:4]] + [t[4]] for t in tramos], textos=textos), open(sal + '.json', 'w'))
+json.dump(dict(ancho=W, alto=H, rot=0, comp=[dict(id=c['id'], x=c['x'], y=c['y'], ancho=c['w'], alto=c['h']) for c in comp], redes=redes, tramos=[[float(v) for v in t[:4]] + [t[4]] for t in tramos], textos=textos, masas=masas), open(sal + '.json', 'w'))
 print(sal, W, H, len(comp), 'piezas', len(redes), 'redes')

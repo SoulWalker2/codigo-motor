@@ -1,6 +1,6 @@
 """Diagramas inventados al estilo de los de Volkswagen: cables de arriba abajo, cortados por su grueso y su color en dos renglones.
 Uso: generar_vw.py semilla salida [ancho] [grueso] [limpio|escaneo|foto]"""
-import sys, json, random, io
+import os, sys, json, random, io
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 sem, sal = int(sys.argv[1]), sys.argv[2]
@@ -54,7 +54,7 @@ while i < PISTAS:
         xm = x - paso * .45
         for a, b, c, e in ((x2, arriba, x2, ya), (x2, ya, xm, ya), (xm, ya, xm, yb), (xm, yb, x2, yb)): tramos.append((a, b, c, e, r)); d.line([(a, b), (c, e)], fill=tinta, width=G)
         cable(x2, yb, abajo, r); redes.append(dict(ids=[alta(i + 1)['id'], q['id']])); i += 2
-for (x, y) in puntos: q = G * 1.5 + 1; d.ellipse([x - q, y - q, x + q, y + q], fill=tinta)
+for (x, y) in puntos: q = G * float(os.environ.get('PUNTO', 1.5)) + 1; d.ellipse([x - q, y - q, x + q, y + q], fill=tinta)
 d.line([(100 * k, masa), (W - 100 * k, masa)], fill=tinta, width=G * 2)
 for c in comp:
     d.rectangle([c['x'], c['y'], c['x'] + c['w'], c['y'] + c['h']], fill=(252, 252, 250), outline=tinta, width=max(2, G - 1))

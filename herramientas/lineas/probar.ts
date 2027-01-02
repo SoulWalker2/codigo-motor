@@ -26,7 +26,10 @@ for (const f of process.argv.slice(2)) {
       const hay = [...new Set((v?.finales ?? []).flatMap((e) => (conZonas ? e.zona : cerca(e)) ?? []))];
       const sobra = hay.filter((z) => !r.ids.includes(z)), falta = r.ids.filter((z: string) => !hay.includes(z));
       n++; tot++;
-      if (sobra.length) { mal++; fallos.push(`${f} red ${i} en ${Math.round(x)},${Math.round(y)}: MAL, dio ${hay} y es ${r.ids}`); }
+      // Decir que va a masa donde no hay ninguna engaña tanto como unir dos cables.
+      const inventada = (v?.finales ?? []).find((e) => e.que === 'masa' && !(j.masas ?? []).some((p: [number, number]) => { const [px, py] = gira(...p); return Math.hypot(px - e.x, py - e.y) < ancho / 60; }));
+      if (inventada) { mal++; fallos.push(`${f} red ${i} en ${Math.round(x)},${Math.round(y)}: MAL, dice masa en ${Math.round(inventada.x)},${Math.round(inventada.y)} y ahí no hay`); }
+      else if (sobra.length) { mal++; fallos.push(`${f} red ${i} en ${Math.round(x)},${Math.round(y)}: MAL, dio ${hay} y es ${r.ids}`); }
       else if (falta.length) { corto++; fallos.push(`${f} red ${i} en ${Math.round(x)},${Math.round(y)}: corto, dio ${hay} y es ${r.ids}; ${v?.finales.map((e) => e.que + (e.zona ? ':' + e.zona : '') + '@' + Math.round(e.x) + ',' + Math.round(e.y)).join(' ')}${v?.borde ? ' BORDE' : ''}`); }
       else { bien++; b++; }
     }

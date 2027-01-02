@@ -1,5 +1,5 @@
 """Diagramas inventados al estilo de los de taller, con la respuesta sabida. Uso: generar.py semilla salida [ancho] [grueso] [estilo]"""
-import sys, json, random
+import os, sys, json, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np, io
 sem, sal = int(sys.argv[1]), sys.argv[2]
@@ -109,7 +109,7 @@ for (x1, y1, x2, y2, r) in tramos:
     if largo > 260 * k: etiquetas.append((x1, y1, x2, y2, txt))
 for red in redes:
     for (x, y) in red['puntos']:
-        q = G * (2.6 if estilo == 'color' else 1.5) + 1; d.ellipse([x - q, y - q, x + q, y + q], fill=tinta)
+        q = G * float(os.environ.get('PUNTO', 2.6 if estilo == 'color' else 1.5)) + 1; d.ellipse([x - q, y - q, x + q, y + q], fill=tinta)
 for (x1, y1, x2, y2, txt) in etiquetas:
     if x1 == x2:
         t = Image.new('L', (int(150 * k), int(34 * k)), 0); ImageDraw.Draw(t).text((4, 2), txt, font=F, fill=255); t = t.rotate(90, expand=True)
